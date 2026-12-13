@@ -122,7 +122,7 @@
     <div class="rules-text">
       <h4>🎯 基本規則與計分</h4>
       • 2～6人遊玩，開局每人 <b>0 分</b>，共玩 5 局，每局派 1 張新牌累積手牌。<br>
-      • 話事人可<b>挑戰未開牌玩家</b>或<b>投降（+1失分並結束本局）</b>。<br>
+      • 話事人可<b>挑戰未開牌玩家</b>或隨時<b>投降（+1失分並結束本局）</b>。<br>
       • 挑戰成功：對手 <b>+1 失分</b>並接棒話事；挑戰失敗：自己 <b>+2 失分</b>並繼續話事。<br>
       • 亮過的牌全程保持<b>明牌</b>；5 局完結後<b>失分最低者勝</b>。
       <h4>🃏 五局小遊戲玩法</h4>
@@ -156,7 +156,21 @@ let myId = sessionStorage.getItem('pk5_uid') || ('u_' + Math.random().toString(3
 sessionStorage.setItem('pk5_uid', myId);
 let roomCode = '', roomPwd = '', state = null, selectedR4Indices = [];
 let activeRooms = {}, hbTimer = null, pingTimer = null, joinTimeout = null;
-let lastResultShownId = null, modalTimer = null;
+let lastResultShownId = null, modalTimer = null, lastTurnNotified = '';
+let vibEnabled = localStorage.getItem('pk5_vib') !== 'off';
+
+function toggleVib() {
+  vibEnabled = !vibEnabled;
+  localStorage.setItem('pk5_vib', vibEnabled ? 'on' : 'off');
+  if (vibEnabled && navigator.vibrate) navigator.vibrate(80);
+  render();
+}
+
+function triggerVibrate(pattern) {
+  if (vibEnabled && navigator.vibrate) {
+    try { navigator.vibrate(pattern); } catch (e) {}
+  }
+}
 
 function openRules() { document.getElementById('rules-modal').classList.remove('hidden'); }
 function closeRules() { document.getElementById('rules-modal').classList.add('hidden'); }
@@ -221,6 +235,8 @@ function initLobby() {
     } catch (e) {}
   });
 }
+const savedName = localStorage.getItem('pk5_name');
+if (savedName) document.getElementById('player-name').value = savedName;
 window.addEventListener('load', initLobby);
 
 setInterval(() => {
@@ -293,7 +309,9 @@ function createDeck() {
 
 function createRoom() {
   if (!client || !client.connected) return alert('正在連接大廳伺服器，請稍等兩秒再試！');
-  const name = document.getElementById('player-name').value.trim() || '玩家1';
+  const rawName = document.getElementById('player-name').value.trim();
+  localStorage.setItem('pk5_name', rawName);
+  const name = rawName || '玩家1';
   const pwd = document.getElementById('create-pwd-input').value.trim();
   if (pwd && !/^\d{4}$/.test(pwd)) return alert('密碼必須為 4 位數字，或者留空！');
   roomPwd = pwd;
@@ -340,6 +358,7 @@ function publishLobby() {
 function joinRoom() {
   if (!client || !client.connected) return alert('正在連接大廳伺服器，請稍等兩秒再試！');
   const name = document.getElementById('player-name').value.trim();
+  localStorage.setItem('pk5_name', name);
   roomCode = document.getElementById('room-id-input').value.trim();
   const pwd = document.getElementById('join-pwd-input').value.trim();
   if (roomCode.length !== 4) return alert('請輸入 4 位數房號');
@@ -604,7 +623,7 @@ function handleClientAction(senderId, action) {
     return;
   }
 
-  if (action.type === 'SURRENDER' && state.phase === 'playing' && senderId === state.turnId) {
+  if (action.type === 'SURRENDER' && state.phase !== 'waiting' && state.phase !== 'gameover' && senderId === state.turnId) {
     const p = existingP;
     p.score += 1;
     state.lastPenalizedId = p.id;
@@ -966,6 +985,13 @@ function render() {
   document.getElementById('game-view').classList.remove('hidden');
   document.getElementById('room-mini').innerText = '房號: ' + roomCode + (state.pwd ? ' | 密碼: ' + state.pwd : '');
 
+  const topBtns = document.querySelector('#game-view .round-hero div > div');
+  if (topBtns) {
+    topBtns.innerHTML = '<button class="help-btn" style="padding:2px 7px; font-size:0.74rem;" onclick="toggleVib()">' + (vibEnabled ? '📳 震動開' : '📴 震動關') + '</button>' +
+      '<button class="help-btn" style="padding:2px 7px; font-size:0.74rem;" onclick="openStats()">📊 戰績</button>' +
+      '<button class="help-btn" style="padding:2px 7px; font-size:0.74rem;" onclick="openRules()">？規則</button>';
+  }
+
   const specBanner = document.getElementById('spectator-banner');
   const amSpec = state.spectators.some(s => s.id === myId);
   if (amSpec || state.spectators.length > 0) {
@@ -986,6 +1012,12 @@ function render() {
   document.getElementById('turn-banner').innerText = state.phase === 'gameover'
     ? '五局全部結束！'
     : '目前話事人：【' + (turnPlayer ? turnPlayer.name : '') + '】';
+
+  const turnKey = state.round + '_' + state.phase + '_' + state.turnId;
+  if (state.phase !== 'gameover' && state.turnId === myId && lastTurnNotified !== turnKey) {
+    lastTurnNotified = turnKey;
+    triggerVibrate([120, 60, 120]);
+  }
   const container = document.getElementById('players-container');
   container.innerHTML = state.players.map(p => {
     const isMe = p.id === myId;
@@ -1052,22 +1084,30 @@ function render() {
   const me = state.players.find(p => p.id === myId);
   if (!me) return;
 
-  if (state.phase === 'r4_pick' && !me.r4Picked) {
-    panel.classList.remove('hidden');
-    panel.innerHTML = '<div>請點擊上方你的手牌，揀選 <strong>3 張</strong> 出戰（已選 ' + selectedR4Indices.length + '/3 張）：</div>' +
-      '<button style="margin-top:8px;" ' + (selectedR4Indices.length !== 3 ? 'disabled' : '') + ' onclick="confirmR4()">鎖定這 3 張牌</button>';
+  const surrenderBtn = (state.turnId === myId)
+    ? '<button class="danger" style="margin-top:8px;" onclick="sendAction({type:\'SURRENDER\'})">🏳️ 投降（+1 失分，結束本局）</button>'
+    : '';
+
+  if (state.phase === 'r4_pick') {
+    if (!me.r4Picked) {
+      panel.classList.remove('hidden');
+      panel.innerHTML = '<div>請點擊上方你的手牌，揀選 <strong>3 張</strong> 出戰（已選 ' + selectedR4Indices.length + '/3 張）：</div>' +
+        '<button style="margin-top:8px;" ' + (selectedR4Indices.length !== 3 ? 'disabled' : '') + ' onclick="confirmR4()">鎖定這 3 張牌</button>' + surrenderBtn;
+    } else if (state.turnId === myId) {
+      panel.classList.remove('hidden');
+      panel.innerHTML = '<div>已鎖定出戰牌，等待其他玩家選牌（或你可直接投降）：</div>' + surrenderBtn;
+    }
   } else if (state.phase === 'r5_choose' && state.turnId === myId) {
     panel.classList.remove('hidden');
     panel.innerHTML = '<div>你是上局最後輸家，請選擇第 5 局玩法：</div>' +
       '<div class="grid-2" style="margin-top:8px;">' +
       '<button onclick="sendAction({type:\'R5_MODE\', mode:\'bull\'})">🐂 玩鬥牛</button>' +
-      '<button class="secondary" onclick="sendAction({type:\'R5_MODE\', mode:\'holdem\'})">♠️ 玩德州撲克</button></div>';
+      '<button class="secondary" onclick="sendAction({type:\'R5_MODE\', mode:\'holdem\'})">♠️ 玩德州撲克</button></div>' + surrenderBtn;
   } else if (state.phase === 'playing' && state.turnId === myId) {
     const targets = state.players.filter(p => p.id !== myId && !p.roundDone);
     panel.classList.remove('hidden');
     panel.innerHTML = '<div style="margin-bottom:8px;">輪到你話事！選擇挑戰未開牌對手，或直接投降：</div>' +
-      targets.map(t => '<button onclick="sendAction({type:\'CHALLENGE\', targetId:\'' + t.id + '\'})">⚔️ 挑戰 ' + t.name + '</button>').join('') +
-      '<button class="danger" style="margin-top:6px;" onclick="sendAction({type:\'SURRENDER\'})">🏳️ 投降（+1 失分，結束本局）</button>';
+      targets.map(t => '<button onclick="sendAction({type:\'CHALLENGE\', targetId:\'' + t.id + '\'})">⚔️ 挑戰 ' + t.name + '</button>').join('') + surrenderBtn;
   }
 }
 
