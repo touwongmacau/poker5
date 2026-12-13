@@ -609,8 +609,8 @@ function render() {
   container.innerHTML = state.players.map(p => {
     const isMe = p.id === myId;
     const isTurn = p.id === state.turnId && state.phase !== 'gameover';
-    const cardsHtml = p.cards.map((c, idx) => {
-      if (c.hidden && !isMe && state.phase !== 'gameover') {
+       const cardsHtml = p.cards.map((c, idx) => {
+      if ((c.hidden || (!isMe && !c.public)) && state.phase !== 'gameover') {
         return '<div class="card back"></div>';
       }
       const isRed = c.suit === '♥' || c.suit === '♦';
