@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>poker5</title>
+<title>以"李"會友 Poker5</title>
 <style>
   :root { --bg: #0f3822; --card-w: 54px; --card-h: 78px; }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -18,7 +18,7 @@
   button.secondary { background: #3b82f6; color: #fff; }
   button.success { background: #10b981; color: #000; }
   button.mini-btn { width: auto; padding: 4px 9px; font-size: 0.76rem; margin: 0 0 0 6px; background: #ef4444; color: #fff; }
-  button.help-btn { width: auto; padding: 5px 10px; font-size: 0.8rem; margin: 0; background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+  button.help-btn { width: auto; padding: 5px 10px; font-size: 0.8rem; margin: 0 0 0 4px; background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
   .hidden { display: none !important; }
   .round-hero { background: linear-gradient(135deg, #b45309, #d97706); padding: 12px; border-radius: 10px; text-align: center; margin-bottom: 8px; border: 2px solid #fde047; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
   .round-hero-title { font-size: 1.45rem; font-weight: 900; color: #fff; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
@@ -53,7 +53,7 @@
 
 <div id="lobby-view" class="box">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-    <h2 style="margin:0;">🃏 poker5</h2>
+    <h2 style="margin:0;">🃏 以"李"會友 Poker5</h2>
     <button class="help-btn" onclick="openRules()">📖 遊戲說明</button>
   </div>
   <input id="player-name" placeholder="輸入你的暱稱（留空自動命名為玩家1/2...）" maxlength="10">
@@ -73,7 +73,10 @@
 <div id="waiting-view" class="box hidden">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
     <h3 style="margin:0;">房號：<span id="display-room-id" style="color:#f59e0b; font-size:1.35rem;"></span> <span id="display-room-pwd" style="font-size:0.8rem; color:#93c5fd;"></span></h3>
-    <button class="help-btn" onclick="openRules()">📖 規則</button>
+    <div>
+      <button class="help-btn" onclick="openStats()">📊 戰績</button>
+      <button class="help-btn" onclick="openRules()">📖 規則</button>
+    </div>
   </div>
   <p style="font-size:0.82rem; color:#d1d5db; margin:0 0 10px 0;">2至6人且全員準備好即可開局（開局0分，失分最低為勝）</p>
   <div id="waiting-players"></div>
@@ -84,7 +87,10 @@
   <div class="round-hero">
     <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:#fef3c7; margin-bottom:4px;">
       <span id="room-mini"></span>
-      <button class="help-btn" style="padding:2px 8px; font-size:0.75rem;" onclick="openRules()">？規則</button>
+      <div>
+        <button class="help-btn" style="padding:2px 8px; font-size:0.75rem;" onclick="openStats()">📊 戰績</button>
+        <button class="help-btn" style="padding:2px 8px; font-size:0.75rem;" onclick="openRules()">？規則</button>
+      </div>
     </div>
     <div id="round-title" class="round-hero-title">第 1 局：單張比大</div>
     <div id="turn-banner" style="margin-top:4px; font-size:0.9rem; color:#fef08a; font-weight:bold;"></div>
@@ -110,9 +116,9 @@
   </div>
 </div>
 
-<div id="rules-modal" class="modal-overlay hidden" onclick="closeRules(event)">
+<div id="rules-modal" class="modal-overlay hidden" onclick="closeRules()">
   <div class="modal-card" onclick="event.stopPropagation()">
-    <h3 style="color:#f59e0b; margin-bottom:8px;">📖 poker5 遊戲規則說明</h3>
+    <h3 style="color:#f59e0b; margin-bottom:8px;">📖 以"李"會友 Poker5 規則說明</h3>
     <div class="rules-text">
       <h4>🎯 基本規則與計分</h4>
       • 2～6人遊玩，開局每人 <b>0 分</b>，共玩 5 局，每局派 1 張新牌累積手牌。<br>
@@ -130,11 +136,18 @@
   </div>
 </div>
 
+<div id="stats-modal" class="modal-overlay hidden" onclick="closeStats()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h3 style="color:#f59e0b; margin-bottom:8px;">📊 本房歷史戰績統計</h3>
+    <div id="stats-list" style="text-align:left; font-size:0.9rem;"></div>
+    <button style="margin-top:12px;" onclick="closeStats()">關閉戰績</button>
+  </div>
+</div>
+
 <script>
 const s = document.createElement('script');
 s.src = 'https://unpkg.' + 'com/mqtt@5.10.1/dist/mqtt.min.js';
 document.head.appendChild(s);
-
 const SUITS = ['♠', '♥', '♣', '♦'];
 const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const TOPIC_PREFIX = 'touwongmacau/poker5/';
@@ -147,6 +160,22 @@ let lastResultShownId = null, modalTimer = null;
 
 function openRules() { document.getElementById('rules-modal').classList.remove('hidden'); }
 function closeRules() { document.getElementById('rules-modal').classList.add('hidden'); }
+function openStats() {
+  const listEl = document.getElementById('stats-list');
+  const stats = (state && state.historyStats) ? state.historyStats : {};
+  const entries = Object.entries(stats).sort((a, b) => b[1].wins - a[1].wins || a[1].totalLoss - b[1].totalLoss);
+  if (entries.length === 0) {
+    listEl.innerHTML = '<div style="color:#9ca3af; text-align:center; padding:12px 0;">暫無完整五局戰績紀錄，完成一場遊戲後自動統計！</div>';
+  } else {
+    listEl.innerHTML = entries.map(([name, s]) =>
+      '<div class="player-row" style="flex-direction:row; justify-content:space-between; align-items:center;">' +
+      '<span>👤 <strong>' + name + '</strong> <span style="font-size:0.78rem; color:#d1d5db;">(' + s.games + '場)</span></span>' +
+      '<span style="color:#fde047; font-weight:bold;">🏆 ' + s.wins + '勝 · 總失' + s.totalLoss + '分</span></div>'
+    ).join('');
+  }
+  document.getElementById('stats-modal').classList.remove('hidden');
+}
+function closeStats() { document.getElementById('stats-modal').classList.add('hidden'); }
 
 function initLobby() {
   if (typeof mqtt === 'undefined') { setTimeout(initLobby, 200); return; }
@@ -242,7 +271,6 @@ function quickJoin(code, hasPwd) {
     document.getElementById('conn-status').innerText = '已選取房間 ' + code + '，請輸入 4 位數字密碼後按「加入房間」';
   }
 }
-
 function logMsg(msg) {
   if (!state) return;
   state.logs.unshift(msg);
@@ -274,7 +302,7 @@ function createRoom() {
   state = {
     phase: 'waiting', round: 0, deck: [], pwd: roomPwd, hostId: myId,
     players: [{ id: myId, name, score: 0, cards: [], roundDone: false, r4Picked: null, ready: true, lastSeen: Date.now(), offline: false }],
-    spectators: [], turnId: null, lastPenalizedId: null, r5Mode: null, lastResult: null,
+    spectators: [], turnId: null, lastPenalizedId: null, r5Mode: null, lastResult: null, historyStats: {},
     logs: ['房間已建立，等待玩家準備...']
   };
   startHostLoops();
@@ -374,7 +402,6 @@ function broadcastState() {
   });
 }
 
-
 function showWaiting() {
   document.getElementById('lobby-view').classList.add('hidden');
   document.getElementById('waiting-view').classList.remove('hidden');
@@ -413,7 +440,15 @@ function startNextRound() {
   if (state.round > 5) {
     state.phase = 'gameover';
     state.players.forEach(p => { p.ready = false; });
-    logMsg('🎉 5 局全部完結！請大家按「準備好」或離開房間。');
+    if (!state.historyStats) state.historyStats = {};
+    const minScore = Math.min(...state.players.map(p => p.score));
+    state.players.forEach(p => {
+      if (!state.historyStats[p.name]) state.historyStats[p.name] = { games: 0, wins: 0, totalLoss: 0 };
+      state.historyStats[p.name].games += 1;
+      state.historyStats[p.name].totalLoss += p.score;
+      if (p.score === minScore) state.historyStats[p.name].wins += 1;
+    });
+    logMsg('🎉 5 局全部完結！已更新戰績統計，請按「準備好」或離開房間。');
     broadcastState();
     return;
   }
@@ -523,12 +558,20 @@ function handleClientAction(senderId, action) {
       broadcastState();
       return;
     }
-    let finalName = (action.name || '').trim();
-    if (!finalName) {
-      const usedNames = [...state.players, ...state.spectators].map(x => x.name);
+    const usedNames = [...state.players, ...state.spectators].map(x => x.name);
+    let baseName = (action.name || '').trim();
+    let finalName = '';
+    if (!baseName) {
       let num = 1;
       while (usedNames.includes('玩家' + num)) num++;
       finalName = '玩家' + num;
+    } else {
+      finalName = baseName;
+      let suffix = 2;
+      while (usedNames.includes(finalName)) {
+        finalName = baseName + '(' + suffix + ')';
+        suffix++;
+      }
     }
     if (state.phase === 'waiting' && state.players.length < 6) {
       state.players.push({ id: senderId, name: finalName, score: 0, cards: [], roundDone: false, r4Picked: null, ready: false, lastSeen: Date.now(), offline: false });
@@ -721,6 +764,7 @@ function getHandDescription(player, round, r5Mode) {
   return '';
 }
 
+
 function getHighCardScore(cards, aceHigh) {
   let best = -1;
   cards.forEach(c => {
@@ -841,8 +885,6 @@ function comparePlayers(p1, p2, round, r5Mode) {
   }
   return false;
 }
-
-
 function checkResultModal() {
   if (!state || !state.lastResult || state.lastResult.id === lastResultShownId) return;
   lastResultShownId = state.lastResult.id;
@@ -944,7 +986,6 @@ function render() {
   document.getElementById('turn-banner').innerText = state.phase === 'gameover'
     ? '五局全部結束！'
     : '目前話事人：【' + (turnPlayer ? turnPlayer.name : '') + '】';
-
   const container = document.getElementById('players-container');
   container.innerHTML = state.players.map(p => {
     const isMe = p.id === myId;
