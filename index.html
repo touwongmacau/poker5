@@ -79,7 +79,7 @@
     </div>
   </div>
   <p style="font-size:0.82rem; color:#d1d5db; margin:0 0 10px 0;">2至6人且全員準備好即可開局（開局0分，失分最低為勝）</p>
-  <button class="secondary" style="margin-bottom:10px;" onclick="shareInvite()">📤 分享邀請連結（複製發給微信好友）</button>
+  <button class="secondary" style="margin-bottom:10px;" onclick="shareInvite()">📤 分享邀請連結（複製發給好友）</button>
   <div id="waiting-players"></div>
   <div id="waiting-controls" style="margin-top:8px;"></div>
 </div>
@@ -344,10 +344,10 @@ function shareInvite() {
     navigator.clipboard.writeText(shareText).then(() => {
       alert('✅ 已複製邀請訊息與入房連結！\n直接去微信貼上發送畀朋友就得！');
     }).catch(() => {
-      prompt('請長按複製以下邀請連結發送給微信好友：', shareText);
+      prompt('請長按複製以下邀請連結發送給好友：', shareText);
     });
   } else {
-    prompt('請長按複製以下邀請連結發送給微信好友：', shareText);
+    prompt('請長按複製以下邀請連結發送給好友：', shareText);
   }
 }
 
@@ -427,7 +427,7 @@ function joinRoom() {
   roomCode = document.getElementById('room-id-input').value.trim();
   const pwd = document.getElementById('join-pwd-input').value.trim();
   if (roomCode.length !== 4) return alert('請輸入 4 位數房號');
-  document.getElementById('conn-status').innerText = '正在連線至房間 ' + roomCode + '（若房主正切換微信，將於房主返回後自動進入）...';
+  document.getElementById('conn-status').innerText = '正在連線至房間 ' + roomCode + '（房主忙緊，請等等！將於房主返回後自動進入）...';
 
   const sendJoinPacket = () => {
     if (!state && client && client.connected) {
