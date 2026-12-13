@@ -18,7 +18,7 @@
   button.secondary { background: #3b82f6; color: #fff; }
   button.success { background: #10b981; color: #000; }
   button.mini-btn { width: auto; padding: 4px 9px; font-size: 0.76rem; margin: 0 0 0 6px; background: #ef4444; color: #fff; }
-  button.help-btn { width: auto; padding: 5px 10px; font-size: 0.8rem; margin: 0 0 0 4px; background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
+  button.help-btn { width: auto; padding: 5px 9px; font-size: 0.78rem; margin: 0 0 0 4px; background: rgba(255,255,255,0.18); color: #fff; border: 1px solid rgba(255,255,255,0.3); }
   .hidden { display: none !important; }
   .round-hero { background: linear-gradient(135deg, #b45309, #d97706); padding: 12px; border-radius: 10px; text-align: center; margin-bottom: 8px; border: 2px solid #fde047; box-shadow: 0 4px 12px rgba(0,0,0,0.4); }
   .round-hero-title { font-size: 1.45rem; font-weight: 900; color: #fff; letter-spacing: 1px; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
@@ -52,9 +52,12 @@
 <body>
 
 <div id="lobby-view" class="box">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-    <h2 style="margin:0;">🃏 以"李"會友 Poker5</h2>
-    <button class="help-btn" onclick="openRules()">📖 遊戲說明</button>
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:4px;">
+    <h2 style="margin:0; font-size:1.05rem;">🃏 以"李"會友 Poker5</h2>
+    <div style="display:flex; flex-shrink:0;">
+      <button class="help-btn vib-btn" onclick="toggleVib()">📳 震動開</button>
+      <button class="help-btn" onclick="openRules()">📖 說明</button>
+    </div>
   </div>
   <input id="player-name" placeholder="輸入你的暱稱（留空自動命名為玩家1/2...）" maxlength="10">
   <input id="create-pwd-input" placeholder="設定 4 位數字密碼（可留空免密碼）" type="tel" maxlength="4">
@@ -71,9 +74,10 @@
 </div>
 
 <div id="waiting-view" class="box hidden">
-  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-    <h3 style="margin:0;">房號：<span id="display-room-id" style="color:#f59e0b; font-size:1.35rem;"></span> <span id="display-room-pwd" style="font-size:0.8rem; color:#93c5fd;"></span></h3>
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:4px;">
+    <h3 style="margin:0;">房號：<span id="display-room-id" style="color:#f59e0b; font-size:1.3rem;"></span> <span id="display-room-pwd" style="font-size:0.78rem; color:#93c5fd;"></span></h3>
     <div>
+      <button class="help-btn vib-btn" onclick="toggleVib()">📳 震動開</button>
       <button class="help-btn" onclick="openStats()">📊 戰績</button>
       <button class="help-btn" onclick="openRules()">📖 規則</button>
     </div>
@@ -88,8 +92,9 @@
     <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; color:#fef3c7; margin-bottom:4px;">
       <span id="room-mini"></span>
       <div>
-        <button class="help-btn" style="padding:2px 8px; font-size:0.75rem;" onclick="openStats()">📊 戰績</button>
-        <button class="help-btn" style="padding:2px 8px; font-size:0.75rem;" onclick="openRules()">？規則</button>
+        <button class="help-btn vib-btn" style="padding:2px 7px; font-size:0.74rem;" onclick="toggleVib()">📳 震動開</button>
+        <button class="help-btn" style="padding:2px 7px; font-size:0.74rem;" onclick="openStats()">📊 戰績</button>
+        <button class="help-btn" style="padding:2px 7px; font-size:0.74rem;" onclick="openRules()">？規則</button>
       </div>
     </div>
     <div id="round-title" class="round-hero-title">第 1 局：單張比大</div>
@@ -159,11 +164,18 @@ let activeRooms = {}, hbTimer = null, pingTimer = null, joinTimeout = null;
 let lastResultShownId = null, modalTimer = null, lastTurnNotified = '';
 let vibEnabled = localStorage.getItem('pk5_vib') !== 'off';
 
+function updateVibButtons() {
+  document.querySelectorAll('.vib-btn').forEach(btn => {
+    btn.innerText = vibEnabled ? '📳 震動開' : '📴 震動關';
+  });
+}
+
 function toggleVib() {
   vibEnabled = !vibEnabled;
   localStorage.setItem('pk5_vib', vibEnabled ? 'on' : 'off');
   if (vibEnabled && navigator.vibrate) navigator.vibrate(80);
-  render();
+  updateVibButtons();
+  if (state) render();
 }
 
 function triggerVibrate(pattern) {
@@ -237,6 +249,7 @@ function initLobby() {
 }
 const savedName = localStorage.getItem('pk5_name');
 if (savedName) document.getElementById('player-name').value = savedName;
+updateVibButtons();
 window.addEventListener('load', initLobby);
 
 setInterval(() => {
@@ -420,7 +433,6 @@ function broadcastState() {
     client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/state', JSON.stringify({ type: 'STATE', targetId: uid, state: safeState }));
   });
 }
-
 function showWaiting() {
   document.getElementById('lobby-view').classList.add('hidden');
   document.getElementById('waiting-view').classList.remove('hidden');
@@ -683,7 +695,6 @@ function handleClientAction(senderId, action) {
     }
   }
 }
-
 function revealForRound(player, round) {
   if (round === 4 && player.r4Picked) {
     player.r4Picked.forEach(idx => { player.cards[idx].public = true; });
@@ -782,7 +793,6 @@ function getHandDescription(player, round, r5Mode) {
   }
   return '';
 }
-
 
 function getHighCardScore(cards, aceHigh) {
   let best = -1;
@@ -923,7 +933,7 @@ function dismissResultModal() {
 function getMyHintText(me) {
   if (!me || !me.cards || me.cards.length === 0) return '';
   if (state.round === 4 && state.phase === 'r4_pick') {
-    if (selectedR4Indices.length !== 3) return '💡 請揀選 3 張牌以計算 21 點點數';
+    if (selectedR4Indices.length === 0) return '💡 請點擊上方手牌揀選 3 張出戰（即時計算點數）';
     const pickedCards = selectedR4Indices.map(i => me.cards[i]);
     let sum = 0, aces = 0;
     pickedCards.forEach(c => {
@@ -932,7 +942,9 @@ function getMyHintText(me) {
       else sum += c.rankVal;
     });
     while (sum > 21 && aces > 0) { sum -= 10; aces--; }
-    return '💡 已選 3 張點數：' + sum + ' 點' + (sum > 21 ? ' (爆煲)' : '');
+    const remain = 3 - selectedR4Indices.length;
+    const extraTag = remain > 0 ? '（請再選 ' + remain + ' 張）' : (sum > 21 ? ' (爆煲!)' : '');
+    return '💡 已選 ' + selectedR4Indices.length + ' 張點數：' + sum + ' 點' + extraTag;
   }
   if (state.round === 5 && !state.r5Mode) {
     const bullStr = getHandDescription(me, 5, 'bull').split('→ ')[1].replace(/<[^>]+>/g, '');
@@ -945,6 +957,7 @@ function getMyHintText(me) {
 function render() {
   if (!state) return;
   checkResultModal();
+  updateVibButtons();
 
   if (state.phase === 'waiting') {
     document.getElementById('lobby-view').classList.add('hidden');
@@ -984,13 +997,6 @@ function render() {
   document.getElementById('waiting-view').classList.add('hidden');
   document.getElementById('game-view').classList.remove('hidden');
   document.getElementById('room-mini').innerText = '房號: ' + roomCode + (state.pwd ? ' | 密碼: ' + state.pwd : '');
-
-  const topBtns = document.querySelector('#game-view .round-hero div > div');
-  if (topBtns) {
-    topBtns.innerHTML = '<button class="help-btn" style="padding:2px 7px; font-size:0.74rem;" onclick="toggleVib()">' + (vibEnabled ? '📳 震動開' : '📴 震動關') + '</button>' +
-      '<button class="help-btn" style="padding:2px 7px; font-size:0.74rem;" onclick="openStats()">📊 戰績</button>' +
-      '<button class="help-btn" style="padding:2px 7px; font-size:0.74rem;" onclick="openRules()">？規則</button>';
-  }
 
   const specBanner = document.getElementById('spectator-banner');
   const amSpec = state.spectators.some(s => s.id === myId);
@@ -1089,13 +1095,15 @@ function render() {
     : '';
 
   if (state.phase === 'r4_pick') {
+    panel.classList.remove('hidden');
     if (!me.r4Picked) {
-      panel.classList.remove('hidden');
       panel.innerHTML = '<div>請點擊上方你的手牌，揀選 <strong>3 張</strong> 出戰（已選 ' + selectedR4Indices.length + '/3 張）：</div>' +
-        '<button style="margin-top:8px;" ' + (selectedR4Indices.length !== 3 ? 'disabled' : '') + ' onclick="confirmR4()">鎖定這 3 張牌</button>' + surrenderBtn;
+        '<button style="margin-top:8px;" ' + (selectedR4Indices.length !== 3 ? 'disabled' : '') + ' onclick="confirmR4()">鎖定這 3 張牌</button>' +
+        surrenderBtn;
     } else if (state.turnId === myId) {
-      panel.classList.remove('hidden');
       panel.innerHTML = '<div>已鎖定出戰牌，等待其他玩家選牌（或你可直接投降）：</div>' + surrenderBtn;
+    } else {
+      panel.classList.add('hidden');
     }
   } else if (state.phase === 'r5_choose' && state.turnId === myId) {
     panel.classList.remove('hidden');
