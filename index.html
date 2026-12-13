@@ -51,6 +51,20 @@
 </head>
 <body>
 
+<div id="wx-guide" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
+  <div style="position:fixed; top:14px; right:20px; font-size:2.2rem; color:#fde047; font-weight:bold;">↗</div>
+  <div style="position:fixed; top:56px; right:16px; background:#f59e0b; color:#111; padding:6px 12px; border-radius:8px; font-weight:bold; font-size:0.9rem;">點擊右上角「...」</div>
+  <div style="background:#14452b; border:2px solid #f59e0b; border-radius:16px; padding:24px 18px; max-width:340px;">
+    <h2 style="color:#fde047; margin-bottom:10px;">⚠️ 請用手機瀏覽器打開</h2>
+    <p style="font-size:0.95rem; line-height:1.6; color:#e5e7eb; margin:0;">
+      為避免微信內建網頁切出覆訊息時斷線，本遊戲必須使用手機瀏覽器遊玩：<br><br>
+      1. 點擊右上角 <b>「...」</b><br>
+      2. 選擇 <b>「在瀏覽器中打開」</b>（Safari / Chrome）<br><br>
+      <span style="font-size:0.82rem; color:#93c5fd;">（跳轉後會自動保留房號，無需重新輸入）</span>
+    </p>
+  </div>
+</div>
+
 <div id="lobby-view" class="box">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
     <h2 style="margin:0;">🃏 以"李"會友 Poker5</h2>
@@ -279,7 +293,12 @@ function initLobby() {
 }
 const savedName = localStorage.getItem('pk5_name');
 if (savedName) document.getElementById('player-name').value = savedName;
-window.addEventListener('load', initLobby);
+if (/micromessenger/i.test(navigator.userAgent)) {
+  document.getElementById('wx-guide').classList.remove('hidden');
+} else {
+  window.addEventListener('load', initLobby);
+}
+
 
 setInterval(() => {
   const now = Date.now();
