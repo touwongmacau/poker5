@@ -16,6 +16,7 @@
   button:disabled { background: #6b7280; color: #d1d5db; cursor: not-allowed; }
   button.danger { background: #ef4444; color: #fff; }
   button.secondary { background: #3b82f6; color: #fff; }
+  button.mini-btn { width: auto; padding: 4px 10px; font-size: 0.78rem; margin: 0 0 0 8px; background: #ef4444; color: #fff; }
   .hidden { display: none !important; }
   .player-row { display: flex; flex-direction: column; background: rgba(255,255,255,0.08); padding: 10px; border-radius: 10px; margin-bottom: 8px; }
   .player-row.active-turn { border: 2px solid #f59e0b; background: rgba(245,158,11,0.15); }
@@ -30,6 +31,7 @@
   .card.public-tag::after { content: "明"; position: absolute; top: 2px; right: 3px; font-size: 0.6rem; background: #ef4444; color: #fff; padding: 1px 3px; border-radius: 3px; }
   .log { font-size: 0.85rem; color: #d1fae5; max-height: 90px; overflow-y: auto; line-height: 1.4; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .spec-bar { font-size: 0.85rem; color: #fde68a; background: rgba(245,158,11,0.18); padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; }
 </style>
 </head>
 <body>
@@ -37,16 +39,20 @@
 <div id="lobby-view" class="box">
   <h2>🃏 五局制心理博弈撲克</h2>
   <input id="player-name" placeholder="輸入你的暱稱（例如：阿明）" maxlength="10">
+  <input id="create-pwd-input" placeholder="設定 4 位數字密碼（可留空免密碼）" type="tel" maxlength="4">
   <button onclick="createRoom()">建立新房間（做房主）</button>
   <hr style="border-color:rgba(255,255,255,0.1); margin: 12px 0;">
-  <input id="room-id-input" placeholder="輸入 4 位數房號加入房間" type="tel" maxlength="4">
+  <div class="grid-2">
+    <input id="room-id-input" placeholder="4 位數房號" type="tel" maxlength="4">
+    <input id="join-pwd-input" placeholder="密碼（無則留空）" type="tel" maxlength="4">
+  </div>
   <button class="secondary" onclick="joinRoom()">加入房間</button>
   <div id="conn-status" style="font-size:0.85rem; color:#fcd34d; margin-top:6px;"></div>
 </div>
 
 <div id="waiting-view" class="box hidden">
-  <h3>房間號碼：<span id="display-room-id" style="color:#f59e0b; font-size:1.4rem;"></span></h3>
-  <p style="font-size:0.85rem; color:#d1d5db;">將房號發畀朋友，2至6人即可開局（開局0分，失分最低為勝）</p>
+  <h3>房號：<span id="display-room-id" style="color:#f59e0b; font-size:1.4rem;"></span> <span id="display-room-pwd" style="font-size:0.85rem; color:#93c5fd;"></span></h3>
+  <p style="font-size:0.85rem; color:#d1d5db;">2至6人即可開局（開局0分，失分最低為勝）</p>
   <div id="waiting-players"></div>
   <button id="start-btn" class="hidden" onclick="hostStartGame()">開始第 1 局遊戲</button>
 </div>
@@ -59,13 +65,14 @@
     </div>
     <div id="turn-banner" style="margin-top:6px; font-size:0.9rem; color:#fef08a;"></div>
   </div>
+  <div id="spectator-banner" class="spec-bar hidden"></div>
   <div class="box log" id="game-log"></div>
   <div id="players-container"></div>
   <div id="action-panel" class="box hidden"></div>
   <div id="gameover-panel" class="box hidden">
     <h3>🏆 五局完結 — 最終失分榜（越低越勝）</h3>
     <div id="final-scores"></div>
-    <button id="restart-btn" class="hidden" onclick="hostStartGame()">再玩一場（全部重置 0 分）</button>
+    <button id="restart-btn" class="hidden" onclick="hostStartGame()">再玩一場（觀戰者自動加入）</button>
   </div>
 </div>
 
@@ -73,10 +80,9 @@
 const s = document.createElement('script');
 s.src = 'https://unpkg.' + 'com/peerjs@1.5.4/dist/peerjs.min.js';
 document.head.appendChild(s);
-
 const SUITS = ['♠', '♥', '♣', '♦'];
 const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-let peer = null, conn = null, connections = [], isHost = false, myId = '', roomCode = '';
+let peer = null, conn = null, connections = [], isHost = false, myId = '', roomCode = '', roomPwd = '';
 let state = null, selectedR4Indices = [];
 
 function logMsg(msg) {
@@ -101,15 +107,19 @@ function createDeck() {
 
 function createRoom() {
   const name = document.getElementById('player-name').value.trim() || '玩家1';
+  const pwd = document.getElementById('create-pwd-input').value.trim();
+  if (pwd && !/^\d{4}$/.test(pwd)) return alert('密碼必須為 4 位數字，或者留空！');
+  roomPwd = pwd;
   roomCode = Math.floor(1000 + Math.random() * 9000).toString();
   document.getElementById('conn-status').innerText = '正在建立房間...';
   peer = new Peer('pk5-' + roomCode);
   peer.on('open', id => {
     isHost = true; myId = id;
     state = {
-      phase: 'waiting', round: 0, deck: [],
+      phase: 'waiting', round: 0, deck: [], pwd: roomPwd,
       players: [{ id: myId, name, score: 0, cards: [], roundDone: false, r4Picked: null }],
-      turnId: null, r5Mode: null, logs: ['房間已建立，等待玩家加入...']
+      spectators: [], turnId: null, lastPenalizedId: null, r5Mode: null,
+      logs: ['房間已建立，等待玩家加入...']
     };
     showWaiting();
   });
@@ -118,34 +128,34 @@ function createRoom() {
     else document.getElementById('conn-status').innerText = '連線錯誤：' + err.type;
   });
   peer.on('connection', c => {
-    if (state.phase !== 'waiting' || state.players.length >= 6) { c.close(); return; }
     connections.push(c);
-    c.on('data', data => handleClientAction(c.peer, data));
-    c.on('close', () => {
-      connections = connections.filter(x => x.peer !== c.peer);
-      state.players = state.players.filter(p => p.id !== c.peer);
-      broadcastState();
-    });
+    c.on('data', data => handleClientAction(c, data));
+    c.on('close', () => handleDisconnect(c.peer));
   });
 }
 
 function joinRoom() {
   const name = document.getElementById('player-name').value.trim() || '玩家';
   roomCode = document.getElementById('room-id-input').value.trim();
+  const pwd = document.getElementById('join-pwd-input').value.trim();
   if (roomCode.length !== 4) return alert('請輸入 4 位數房號');
   document.getElementById('conn-status').innerText = '正在連線至房間 ' + roomCode + '...';
   peer = new Peer();
   peer.on('open', id => {
     myId = id;
     conn = peer.connect('pk5-' + roomCode);
-    conn.on('open', () => conn.send({ type: 'JOIN', name }));
-    conn.on('data', data => { if (data.type === 'STATE') { state = data.state; render(); } });
-    conn.on('close', () => alert('與房主斷開連線'));
+    conn.on('open', () => conn.send({ type: 'JOIN', name, pwd }));
+    conn.on('data', data => {
+      if (data.type === 'ERR') { alert(data.msg); conn.close(); document.getElementById('conn-status').innerText = data.msg; }
+      if (data.type === 'KICKED') { alert('你已被房主踢出房間！'); location.reload(); }
+      if (data.type === 'STATE') { state = data.state; render(); }
+    });
+    conn.on('close', () => { document.getElementById('conn-status').innerText = '已斷開連線'; });
   });
 }
 
 function sendAction(action) {
-  if (isHost) handleClientAction(myId, action);
+  if (isHost) handleClientAction({ peer: myId }, action);
   else if (conn) conn.send(action);
 }
 
@@ -167,14 +177,21 @@ function showWaiting() {
   document.getElementById('lobby-view').classList.add('hidden');
   document.getElementById('waiting-view').classList.remove('hidden');
   document.getElementById('display-room-id').innerText = roomCode;
+  document.getElementById('display-room-pwd').innerText = roomPwd ? '(密碼: ' + roomPwd + ')' : '(免密碼)';
   if (isHost) document.getElementById('start-btn').classList.remove('hidden');
   render();
 }
 
 function hostStartGame() {
-  if (!isHost || state.players.length < 2) return alert('最少需要 2 名玩家！');
+  if (!isHost) return;
+  while (state.spectators.length > 0 && state.players.length < 6) {
+    const sp = state.spectators.shift();
+    state.players.push({ id: sp.id, name: sp.name, score: 0, cards: [], roundDone: false, r4Picked: null });
+  }
+  if (state.players.length < 2) return alert('最少需要 2 名玩家！');
   state.deck = createDeck();
   state.round = 0;
+  state.lastPenalizedId = null;
   state.players.forEach(p => { p.score = 0; p.cards = []; p.roundDone = false; p.r4Picked = null; });
   state.logs = ['新遊戲開始！全員初始失分為 0 分。'];
   state.turnId = state.players[Math.floor(Math.random() * state.players.length)].id;
@@ -205,14 +222,76 @@ function startNextRound() {
 }
 
 function getPlayerName(id) {
-  const p = state.players.find(x => x.id === id);
+  const p = state.players.find(x => x.id === id) || state.spectators.find(x => x.id === id);
   return p ? p.name : '';
 }
 
-function handleClientAction(senderId, action) {
+function kickPlayer(targetId) {
+  if (!isHost || targetId === myId) return;
+  if (state.phase === 'waiting') {
+    const targetConn = connections.find(c => c.peer === targetId);
+    if (targetConn) { targetConn.send({ type: 'KICKED' }); setTimeout(() => targetConn.close(), 100); }
+    state.players = state.players.filter(p => p.id !== targetId);
+    state.spectators = state.spectators.filter(s => s.id !== targetId);
+    broadcastState();
+    return;
+  }
+  const idx = state.players.findIndex(p => p.id === targetId);
+  if (idx === -1) return;
+  const kicked = state.players.splice(idx, 1)[0];
+  state.spectators.push({ id: kicked.id, name: kicked.name });
+  logMsg('👢 房主已將【' + kicked.name + '】踢入觀戰模式！');
+
+  if (state.players.length < 2) {
+    state.phase = 'gameover';
+    logMsg('場上不足 2 人，遊戲提前結束！');
+    broadcastState();
+    return;
+  }
+  if (state.turnId === targetId) {
+    const validLast = state.players.find(p => p.id === state.lastPenalizedId);
+    state.turnId = validLast ? validLast.id : myId;
+    logMsg('話事權轉移至【' + getPlayerName(state.turnId) + '】。');
+  }
+  if (state.phase === 'r4_pick' && state.players.every(x => x.r4Picked !== null)) {
+    state.phase = 'playing';
+    logMsg('其餘玩家已選牌完畢，第 4 局比牌開始！');
+  } else if (state.phase === 'playing' && state.players.filter(p => !p.roundDone).length === 0) {
+    logMsg('場上所有玩家均已開牌，第 ' + state.round + ' 局結束！');
+    startNextRound();
+    return;
+  }
+  broadcastState();
+}
+
+function handleDisconnect(peerId) {
+  connections = connections.filter(x => x.peer !== peerId);
+  if (!state) return;
+  state.spectators = state.spectators.filter(s => s.id !== peerId);
+  const p = state.players.find(x => x.id === peerId);
+  if (p) {
+    if (state.phase === 'waiting') {
+      state.players = state.players.filter(x => x.id !== peerId);
+      broadcastState();
+    } else {
+      kickPlayer(peerId);
+    }
+  }
+}
+function handleClientAction(c, action) {
   if (!isHost) return;
+  const senderId = c.peer;
   if (action.type === 'JOIN') {
-    state.players.push({ id: senderId, name: action.name, score: 0, cards: [], roundDone: false, r4Picked: null });
+    if (state.pwd && action.pwd !== state.pwd) {
+      c.send({ type: 'ERR', msg: '房間密碼錯誤！' });
+      return;
+    }
+    if (state.phase === 'waiting' && state.players.length < 6) {
+      state.players.push({ id: senderId, name: action.name, score: 0, cards: [], roundDone: false, r4Picked: null });
+    } else {
+      state.spectators.push({ id: senderId, name: action.name });
+      logMsg('👀 【' + action.name + '】加入觀戰，將於下一場新遊戲參戰。');
+    }
     broadcastState();
     return;
   }
@@ -239,6 +318,7 @@ function handleClientAction(senderId, action) {
   if (action.type === 'SURRENDER' && state.phase === 'playing' && senderId === state.turnId) {
     const p = state.players.find(x => x.id === senderId);
     p.score += 1;
+    state.lastPenalizedId = p.id;
     logMsg('🏳️ 【' + p.name + '】選擇投降（+1 失分），本局即時結束！');
     startNextRound();
     return;
@@ -255,10 +335,12 @@ function handleClientAction(senderId, action) {
     if (challengerWins) {
       target.score += 1;
       state.turnId = target.id;
+      state.lastPenalizedId = target.id;
       logMsg('⚔️ 【' + challenger.name + '】挑戰【' + target.name + '】成功！【' + target.name + '】+1 失分並接棒話事。');
     } else {
       challenger.score += 2;
       state.turnId = challenger.id;
+      state.lastPenalizedId = challenger.id;
       logMsg('💥 【' + challenger.name + '】挑戰【' + target.name + '】失敗！【' + challenger.name + '】+2 失分並繼續話事。');
     }
     if (state.players.filter(p => !p.roundDone).length === 0) {
@@ -277,6 +359,7 @@ function revealForRound(player, round) {
     player.cards[round - 1].public = true;
   }
 }
+
 function getHighCardScore(cards, aceHigh) {
   let best = -1;
   cards.forEach(c => {
@@ -403,8 +486,12 @@ function render() {
     document.getElementById('lobby-view').classList.add('hidden');
     document.getElementById('waiting-view').classList.remove('hidden');
     document.getElementById('display-room-id').innerText = roomCode;
+    document.getElementById('display-room-pwd').innerText = state.pwd ? '(密碼: ' + state.pwd + ')' : '(免密碼)';
     document.getElementById('waiting-players').innerHTML = state.players.map((p, i) =>
-      '<div class="player-row">👤 ' + p.name + (i === 0 ? ' <span class="badge">房主</span>' : '') + '</div>'
+      '<div class="player-row" style="flex-direction:row; justify-content:space-between; align-items:center;">' +
+      '<span>👤 ' + p.name + (i === 0 ? ' <span class="badge">房主</span>' : '') + '</span>' +
+      (isHost && p.id !== myId ? '<button class="mini-btn" onclick="kickPlayer(\'' + p.id + '\')">踢出</button>' : '') +
+      '</div>'
     ).join('');
     return;
   }
@@ -412,7 +499,18 @@ function render() {
   document.getElementById('lobby-view').classList.add('hidden');
   document.getElementById('waiting-view').classList.add('hidden');
   document.getElementById('game-view').classList.remove('hidden');
-  document.getElementById('room-mini').innerText = '房號: ' + roomCode;
+  document.getElementById('room-mini').innerText = '房號: ' + roomCode + (state.pwd ? ' | 密碼: ' + state.pwd : '');
+
+  const specBanner = document.getElementById('spectator-banner');
+  const amSpec = state.spectators.some(s => s.id === myId);
+  if (amSpec || state.spectators.length > 0) {
+    specBanner.classList.remove('hidden');
+    const names = state.spectators.map(s => s.name).join('、');
+    specBanner.innerText = (amSpec ? '👀 你目前處於【觀戰模式】，將於下一場新遊戲自動加入！ | ' : '') +
+      '觀戰中 (' + state.spectators.length + '人)：' + names;
+  } else {
+    specBanner.classList.add('hidden');
+  }
 
   const r5Text = state.r5Mode === 'bull' ? '鬥牛' : (state.r5Mode === 'holdem' ? '德州撲克' : '終局二選一');
   const roundNames = ['', '第 1 局：單張比大', '第 2 局：兩張十點半', '第 3 局：三公', '第 4 局：4選3 廿一點', '第 5 局：' + r5Text];
@@ -438,11 +536,13 @@ function render() {
       return '<div class="card ' + (isRed ? 'red' : '') + ' ' + (c.public ? 'public-tag' : '') + ' ' + (isSel ? 'selected' : '') + '" ' + clickAttr + '><div>' + c.suit + '</div><div>' + c.rank + '</div></div>';
     }).join('');
 
+    const kickBtn = (isHost && !isMe) ? '<button class="mini-btn" onclick="kickPlayer(\'' + p.id + '\')">踢入觀戰</button>' : '';
+
     return '<div class="player-row ' + (isTurn ? 'active-turn' : '') + '">' +
       '<div class="player-header"><span>' + p.name + (isMe ? ' (你)' : '') +
       (isTurn ? '<span class="badge turn">話事中</span>' : '') +
       (p.roundDone ? '<span class="badge" style="background:#9ca3af;">已開牌</span>' : '') +
-      '</span><span style="color:#fca5a5;">失分：' + p.score + ' 分</span></div>' +
+      '</span><div><span style="color:#fca5a5;">失分：' + p.score + ' 分</span>' + kickBtn + '</div></div>' +
       '<div class="cards-row">' + cardsHtml + '</div></div>';
   }).join('');
 
@@ -498,4 +598,3 @@ function confirmR4() {
 </script>
 </body>
 </html>
-
