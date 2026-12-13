@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>五局制心理博弈撲克</title>
+<title>poker5</title>
 <style>
   :root { --bg: #0f3822; --card-w: 56px; --card-h: 80px; }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -32,16 +32,20 @@
   .log { font-size: 0.85rem; color: #d1fae5; max-height: 90px; overflow-y: auto; line-height: 1.4; }
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .spec-bar { font-size: 0.85rem; color: #fde68a; background: rgba(245,158,11,0.18); padding: 8px 10px; border-radius: 8px; margin-bottom: 8px; }
+  .room-card { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.1); padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; cursor: pointer; border: 1px solid rgba(255,255,255,0.15); }
+  .room-card:hover { background: rgba(245,158,11,0.25); border-color: #f59e0b; }
 </style>
 </head>
 <body>
 
 <div id="lobby-view" class="box">
-  <h2>🃏 五局制心理博弈撲克</h2>
+  <h2>🃏 poker5</h2>
   <input id="player-name" placeholder="輸入你的暱稱（例如：阿明）" maxlength="10">
   <input id="create-pwd-input" placeholder="設定 4 位數字密碼（可留空免密碼）" type="tel" maxlength="4">
   <button onclick="createRoom()">建立新房間（做房主）</button>
   <hr style="border-color:rgba(255,255,255,0.1); margin: 12px 0;">
+  <h3>🏠 目前開放房間（點擊直接加入）</h3>
+  <div id="room-list" style="margin-bottom: 10px; font-size: 0.9rem; color: #d1d5db;">正在搜尋大廳房間...</div>
   <div class="grid-2">
     <input id="room-id-input" placeholder="4 位數房號" type="tel" maxlength="4">
     <input id="join-pwd-input" placeholder="密碼（無則留空）" type="tel" maxlength="4">
@@ -78,12 +82,93 @@
 
 <script>
 const s = document.createElement('script');
-s.src = 'https://unpkg.' + 'com/peerjs@1.5.4/dist/peerjs.min.js';
+s.src = 'https://unpkg.' + 'com/mqtt@5.10.1/dist/mqtt.min.js';
 document.head.appendChild(s);
 const SUITS = ['♠', '♥', '♣', '♦'];
 const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-let peer = null, conn = null, connections = [], isHost = false, myId = '', roomCode = '', roomPwd = '';
-let state = null, selectedR4Indices = [];
+const TOPIC_PREFIX = 'touwongmacau/poker5/';
+let client = null, isHost = false, myId = 'u_' + Math.random().toString(36).slice(2, 9);
+let roomCode = '', roomPwd = '', state = null, selectedR4Indices = [];
+let activeRooms = {}, hbTimer = null, joinTimeout = null;
+
+function initLobby() {
+  if (typeof mqtt === 'undefined') { setTimeout(initLobby, 200); return; }
+  const brokerUrl = 'wss://broker.' + 'emqx.io:8084/mqtt';
+  client = mqtt.connect(brokerUrl, { clientId: 'pk5_' + myId });
+  client.on('connect', () => {
+    document.getElementById('conn-status').innerText = '已連上遊戲大廳';
+    client.subscribe(TOPIC_PREFIX + 'lobby/+');
+  });
+  client.on('message', (topic, payload) => {
+    try {
+      const data = JSON.parse(payload.toString());
+      if (topic.startsWith(TOPIC_PREFIX + 'lobby/')) {
+        const code = topic.split('/').pop();
+        if (data.closed) delete activeRooms[code];
+        else activeRooms[code] = { ...data, ts: Date.now() };
+        renderRoomList();
+        return;
+      }
+      if (isHost && topic === TOPIC_PREFIX + 'room/' + roomCode + '/act') {
+        handleClientAction(data.senderId, data.action);
+      } else if (!isHost && topic === TOPIC_PREFIX + 'room/' + roomCode + '/state') {
+        if (data.targetId && data.targetId !== myId) return;
+        if (data.type === 'ERR') {
+          clearTimeout(joinTimeout);
+          alert(data.msg);
+          document.getElementById('conn-status').innerText = data.msg;
+          client.unsubscribe(TOPIC_PREFIX + 'room/' + roomCode + '/state');
+        } else if (data.type === 'KICKED') {
+          alert('你已被房主踢出房間！');
+          location.reload();
+        } else if (data.type === 'STATE') {
+          clearTimeout(joinTimeout);
+          state = data.state;
+          render();
+        }
+      }
+    } catch (e) {}
+  });
+}
+window.addEventListener('load', initLobby);
+
+setInterval(() => {
+  const now = Date.now();
+  let changed = false;
+  for (let k in activeRooms) {
+    if (now - activeRooms[k].ts > 10000) { delete activeRooms[k]; changed = true; }
+  }
+  if (changed) renderRoomList();
+}, 3000);
+
+function renderRoomList() {
+  const listEl = document.getElementById('room-list');
+  if (!listEl) return;
+  const codes = Object.keys(activeRooms);
+  if (codes.length === 0) {
+    listEl.innerHTML = '<div style="color:#9ca3af;">暫時未有開放房間，你可以直接建立新房間！</div>';
+    return;
+  }
+  listEl.innerHTML = codes.map(code => {
+    const r = activeRooms[code];
+    const lock = r.hasPwd ? '🔒' : '🔓';
+    const statusText = r.phase === 'waiting' ? '等待中' : '遊戲中(可觀戰)';
+    return '<div class="room-card" onclick="quickJoin(\'' + code + '\',' + r.hasPwd + ')">' +
+      '<div><strong>' + lock + ' 房號 ' + code + '</strong> <span style="font-size:0.8rem; color:#fcd34d;">(' + r.hostName + ')</span></div>' +
+      '<div style="font-size:0.8rem;">' + r.count + '/6人 · ' + statusText + '</div></div>';
+  }).join('');
+}
+
+function quickJoin(code, hasPwd) {
+  document.getElementById('room-id-input').value = code;
+  if (!hasPwd) {
+    document.getElementById('join-pwd-input').value = '';
+    joinRoom();
+  } else {
+    document.getElementById('join-pwd-input').focus();
+    document.getElementById('conn-status').innerText = '已選取房間 ' + code + '，請輸入 4 位數字密碼後按「加入房間」';
+  }
+}
 
 function logMsg(msg) {
   if (!state) return;
@@ -106,70 +191,75 @@ function createDeck() {
 }
 
 function createRoom() {
+  if (!client || !client.connected) return alert('正在連接大廳伺服器，請稍等兩秒再試！');
   const name = document.getElementById('player-name').value.trim() || '玩家1';
   const pwd = document.getElementById('create-pwd-input').value.trim();
   if (pwd && !/^\d{4}$/.test(pwd)) return alert('密碼必須為 4 位數字，或者留空！');
   roomPwd = pwd;
   roomCode = Math.floor(1000 + Math.random() * 9000).toString();
-  document.getElementById('conn-status').innerText = '正在建立房間...';
-  peer = new Peer('pk5-' + roomCode);
-  peer.on('open', id => {
-    isHost = true; myId = id;
-    state = {
-      phase: 'waiting', round: 0, deck: [], pwd: roomPwd,
-      players: [{ id: myId, name, score: 0, cards: [], roundDone: false, r4Picked: null }],
-      spectators: [], turnId: null, lastPenalizedId: null, r5Mode: null,
-      logs: ['房間已建立，等待玩家加入...']
-    };
-    showWaiting();
+  isHost = true;
+  state = {
+    phase: 'waiting', round: 0, deck: [], pwd: roomPwd,
+    players: [{ id: myId, name, score: 0, cards: [], roundDone: false, r4Picked: null }],
+    spectators: [], turnId: null, lastPenalizedId: null, r5Mode: null,
+    logs: ['房間已建立，等待玩家加入...']
+  };
+  client.subscribe(TOPIC_PREFIX + 'room/' + roomCode + '/act');
+  publishLobby();
+  hbTimer = setInterval(publishLobby, 3000);
+  window.addEventListener('beforeunload', () => {
+    client.publish(TOPIC_PREFIX + 'lobby/' + roomCode, JSON.stringify({ closed: true }), { retain: true });
   });
-  peer.on('error', err => {
-    if (err.type === 'unavailable-id') createRoom();
-    else document.getElementById('conn-status').innerText = '連線錯誤：' + err.type;
-  });
-  peer.on('connection', c => {
-    connections.push(c);
-    c.on('data', data => handleClientAction(c, data));
-    c.on('close', () => handleDisconnect(c.peer));
-  });
+  showWaiting();
+}
+
+function publishLobby() {
+  if (!isHost || !state || !client) return;
+  const info = {
+    hostName: state.players[0] ? state.players[0].name : '房主',
+    hasPwd: !!state.pwd,
+    count: state.players.length,
+    phase: state.phase
+  };
+  client.publish(TOPIC_PREFIX + 'lobby/' + roomCode, JSON.stringify(info), { retain: true });
 }
 
 function joinRoom() {
+  if (!client || !client.connected) return alert('正在連接大廳伺服器，請稍等兩秒再試！');
   const name = document.getElementById('player-name').value.trim() || '玩家';
   roomCode = document.getElementById('room-id-input').value.trim();
   const pwd = document.getElementById('join-pwd-input').value.trim();
   if (roomCode.length !== 4) return alert('請輸入 4 位數房號');
   document.getElementById('conn-status').innerText = '正在連線至房間 ' + roomCode + '...';
-  peer = new Peer();
-  peer.on('open', id => {
-    myId = id;
-    conn = peer.connect('pk5-' + roomCode);
-    conn.on('open', () => conn.send({ type: 'JOIN', name, pwd }));
-    conn.on('data', data => {
-      if (data.type === 'ERR') { alert(data.msg); conn.close(); document.getElementById('conn-status').innerText = data.msg; }
-      if (data.type === 'KICKED') { alert('你已被房主踢出房間！'); location.reload(); }
-      if (data.type === 'STATE') { state = data.state; render(); }
-    });
-    conn.on('close', () => { document.getElementById('conn-status').innerText = '已斷開連線'; });
+  client.subscribe(TOPIC_PREFIX + 'room/' + roomCode + '/state', () => {
+    client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/act', JSON.stringify({ senderId: myId, action: { type: 'JOIN', name, pwd } }));
   });
+  clearTimeout(joinTimeout);
+  joinTimeout = setTimeout(() => {
+    if (!state) document.getElementById('conn-status').innerText = '房間 ' + roomCode + ' 無回應（可能房號錯誤或房主已離線）';
+  }, 5000);
 }
 
 function sendAction(action) {
-  if (isHost) handleClientAction({ peer: myId }, action);
-  else if (conn) conn.send(action);
+  if (isHost) handleClientAction(myId, action);
+  else if (client) client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/act', JSON.stringify({ senderId: myId, action }));
 }
 
 function broadcastState() {
   render();
-  connections.forEach(c => {
+  publishLobby();
+  if (!client) return;
+  const allIds = [...state.players.map(p => p.id), ...state.spectators.map(s => s.id)];
+  allIds.forEach(uid => {
+    if (uid === myId) return;
     const safeState = JSON.parse(JSON.stringify(state));
     safeState.deck = [];
     safeState.players.forEach(p => {
-      if (p.id !== c.peer && safeState.phase !== 'gameover') {
+      if (p.id !== uid && safeState.phase !== 'gameover') {
         p.cards = p.cards.map(card => card.public ? card : { hidden: true });
       }
     });
-    c.send({ type: 'STATE', state: safeState });
+    client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/state', JSON.stringify({ type: 'STATE', targetId: uid, state: safeState }));
   });
 }
 
@@ -229,8 +319,7 @@ function getPlayerName(id) {
 function kickPlayer(targetId) {
   if (!isHost || targetId === myId) return;
   if (state.phase === 'waiting') {
-    const targetConn = connections.find(c => c.peer === targetId);
-    if (targetConn) { targetConn.send({ type: 'KICKED' }); setTimeout(() => targetConn.close(), 100); }
+    client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/state', JSON.stringify({ type: 'KICKED', targetId }));
     state.players = state.players.filter(p => p.id !== targetId);
     state.spectators = state.spectators.filter(s => s.id !== targetId);
     broadcastState();
@@ -264,26 +353,15 @@ function kickPlayer(targetId) {
   broadcastState();
 }
 
-function handleDisconnect(peerId) {
-  connections = connections.filter(x => x.peer !== peerId);
-  if (!state) return;
-  state.spectators = state.spectators.filter(s => s.id !== peerId);
-  const p = state.players.find(x => x.id === peerId);
-  if (p) {
-    if (state.phase === 'waiting') {
-      state.players = state.players.filter(x => x.id !== peerId);
-      broadcastState();
-    } else {
-      kickPlayer(peerId);
-    }
-  }
-}
-function handleClientAction(c, action) {
+function handleClientAction(senderId, action) {
   if (!isHost) return;
-  const senderId = c.peer;
   if (action.type === 'JOIN') {
     if (state.pwd && action.pwd !== state.pwd) {
-      c.send({ type: 'ERR', msg: '房間密碼錯誤！' });
+      client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/state', JSON.stringify({ type: 'ERR', targetId: senderId, msg: '房間密碼錯誤！' }));
+      return;
+    }
+    if (state.players.some(p => p.id === senderId) || state.spectators.some(s => s.id === senderId)) {
+      broadcastState();
       return;
     }
     if (state.phase === 'waiting' && state.players.length < 6) {
@@ -359,7 +437,6 @@ function revealForRound(player, round) {
     player.cards[round - 1].public = true;
   }
 }
-
 function getHighCardScore(cards, aceHigh) {
   let best = -1;
   cards.forEach(c => {
