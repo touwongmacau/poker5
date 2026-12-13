@@ -873,7 +873,11 @@ function getMyHintText(me) {
     while (sum > 21 && aces > 0) { sum -= 10; aces--; }
     return '💡 已選 3 張點數：' + sum + ' 點' + (sum > 21 ? ' (爆煲)' : '');
   }
-  if (state.round === 5 && !state.r5Mode) return '💡 等待決定第 5 局玩法（鬥牛 / 德州撲克）';
+  if (state.round === 5 && !state.r5Mode) {
+    const bullStr = getHandDescription(me, 5, 'bull').split('→ ')[1].replace(/<[^>]+>/g, '');
+    const holdemStr = getHandDescription(me, 5, 'holdem').split('→ ')[1].replace(/<[^>]+>/g, '');
+    return '💡 牌力預覽：鬥牛【' + bullStr + '】 ｜ 德州撲克【' + holdemStr + '】';
+  }
   return '💡 你的牌力提示：' + getHandDescription(me, state.round, state.r5Mode).replace(/<[^>]+>/g, '');
 }
 
