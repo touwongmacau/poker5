@@ -1616,7 +1616,7 @@ function buildTableHtml(isWaiting) {
         const isNewCard = shouldDealAnim && isLastIdx;
         const animStyle = hideBeforeDeal ? 'style="visibility:hidden;"' : (isNewCard ? 'style="animation-delay:' + (visualPos * 0.18) + 's;"' : '');
         const animClass = isNewCard ? 'deal-anim' : '';
-        const isR4Chosen = (state.round === 4 && (state.phase === 'r4_pick' || state.phase === 'playing') && Array.isArray(p.r4Picked) && p.r4Picked.includes(idx));
+                const isR4Chosen = (state.round === 4 && ((me && me.r4Picked !== null && (state.phase === 'r4_pick' || state.phase === 'playing')) || (!me && state.phase === 'playing')) && Array.isArray(p.r4Picked) && p.r4Picked.includes(idx));
         if ((c.hidden || (!isMe && !c.public)) && state.phase !== 'gameover') {
           return '<div class="card back ' + (isR4Chosen ? 'r4-picked' : '') + ' ' + animClass + '" ' + animStyle + '></div>';
         }
