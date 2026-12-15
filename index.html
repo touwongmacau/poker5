@@ -65,12 +65,12 @@
   @keyframes floatPenalty { 0% { opacity: 1; transform: translateY(0) scale(0.85); } 40% { opacity: 1; transform: translateY(-18px) scale(1.2); } 100% { opacity: 0; transform: translateY(-34px) scale(1); } }
   .penalty-float { position: absolute; top: -20px; right: -4px; color: #ff4d4f; font-weight: 900; font-size: 1.1rem; text-shadow: 0 1px 4px #000, 0 0 6px #000; z-index: 35; pointer-events: none; animation: floatPenalty 2.2s ease-out forwards; }
 
-  .cards-row { display: flex; gap: 3px; justify-content: center; margin-top: 4px; flex-wrap: nowrap; }
+  .cards-row { display: flex; gap: 3px; justify-content: center; margin-top: 5px; flex-wrap: nowrap; }
   .cards-row.seat-fan .card { margin-left: -13px; box-shadow: -2px 2px 5px rgba(0,0,0,0.65); }
   .cards-row.seat-fan .card:first-child { margin-left: 0; }
   @media (min-width: 620px) { .cards-row.seat-fan .card { margin-left: 0; } }
   .seat-pos-0 .cards-row { gap: 6px; margin-top: 6px; }
-  .card { width: 35px; height: 50px; background: #fff; color: #111; border-radius: 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-weight: 900; font-size: 0.85rem; line-height: 1.05; position: relative; box-shadow: 0 2px 5px rgba(0,0,0,0.55); user-select: none; }
+  .card { width: 35px; height: 50px; background: #fff; color: #111; border-radius: 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-weight: 900; font-size: 0.85rem; line-height: 1.05; position: relative; box-shadow: 0 2px 5px rgba(0,0,0,0.55); user-select: none; transition: transform 0.2s; }
   .seat-pos-0 .card { width: 54px; height: 76px; font-size: 1.15rem; border-radius: 6px; }
   .card.mini-card { width: 44px; height: 62px; font-size: 0.92rem; border-radius: 5px; flex-shrink: 0; }
   .cards-row.overlap .card.mini-card { margin-left: -15px; box-shadow: -2px 2px 5px rgba(0,0,0,0.45); }
@@ -78,6 +78,8 @@
   .card.red { color: #dc2626; }
   .card.back { background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 4px, #1d4ed8 4px, #1d4ed8 8px); color: transparent; border: 1.5px solid #fff; }
   .card.selected { transform: translateY(-8px); border: 3px solid #f59e0b; }
+  .card.r4-picked { transform: translateY(-5px); border: 2px solid #fbbf24; box-shadow: 0 3px 6px rgba(251,191,36,0.55); }
+  .seat-pos-0 .card.r4-picked { transform: translateY(-7px); border: 3px solid #fbbf24; }
   .card.public-tag::after { content: "明"; position: absolute; top: 1px; right: 1px; font-size: 0.52rem; background: #ef4444; color: #fff; padding: 0 2px; border-radius: 2px; }
 
   @keyframes dealFly { 0% { opacity: 0; transform: translateY(-35px) rotate(-18deg) scale(0.6); } 100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); } }
@@ -243,7 +245,7 @@
       <div class="shuffle-card c2"></div>
     </div>
     <div id="stage-main-title" style="font-size:1.6rem; font-weight:900; color:#fde047; margin:8px 0;"></div>
-    <div id="stage-sub-desc" style="font-size:0.92rem; color:#e5e7eb; line-height:1.5;"></div>
+    <div id="stage-sub-desc" style="font-size:0.92rem; color:#e5e7eb; line-height:1.5; white-space:pre-line;"></div>
     <button style="margin-top:12px;" onclick="dismissStageModal()">立即開始</button>
   </div>
 </div>
@@ -311,7 +313,7 @@ let roomCode = '', roomPwd = '', state = null, selectedR4Indices = [];
 let activeRooms = {}, hbTimer = null, pingTimer = null, joinRetryTimer = null;
 let lastResultShownId = null, lastStageShownId = null, pendingStageData = null;
 let vsTimers = [], stageTimers = [], wakeLock = null;
-let animatedRound = 0, aiTimer = null, vsAnimFinished = false;
+let animatedRound = 0, dealAnimReadyRound = 0, aiTimer = null, vsAnimFinished = false;
 
 function updateAvatarPreview() {
   const el = document.getElementById('avatar-preview');
@@ -525,6 +527,7 @@ function quickJoin(code, hasPwd) {
     document.getElementById('conn-status').innerText = '已選取房間 ' + code + '，請輸入 4 位數字密碼後按「加入房間」';
   }
 }
+
 const AI_NAMES = ['🤖阿強', '🤖細明', '🤖大文', '🤖阿珍', '🤖發哥'];
 
 function getFreeSeatIndex() {
@@ -1050,7 +1053,18 @@ function handleClientAction(senderId, action) {
   if (action.type === 'R5_MODE' && state.phase === 'r5_choose' && senderId === state.turnId) {
     state.r5Mode = action.mode;
     state.phase = 'playing';
-    logMsg('【' + getPlayerName(senderId) + '】決定第 5 局玩【' + (action.mode === 'bull' ? '鬥牛' : '德州撲克') + '】！');
+    const isBull = action.mode === 'bull';
+    const modeTitle = isBull ? '🐂 第 5 局：鬥牛' : '♠️ 第 5 局：德州撲克';
+    const modeDesc = isBull
+      ? '五花牛 > 炸彈牛 > 牛牛 > 牛九..牛一 > 沒牛'
+      : '同花順 > 四條 > 葫蘆 > 同花 > 順子 > 三條 > 兩對 > 一對 > 高牌';
+    state.stageNotice = {
+      id: Date.now() + '_' + Math.random(),
+      shuffle: false,
+      title: modeTitle,
+      desc: '【' + getPlayerName(senderId) + '】決定本局玩' + (isBull ? '鬥牛' : '德州撲克') + '！\n' + modeDesc
+    };
+    logMsg('【' + getPlayerName(senderId) + '】決定第 5 局玩【' + (isBull ? '鬥牛' : '德州撲克') + '】！');
     broadcastState();
     scheduleAITick();
     return;
@@ -1127,6 +1141,7 @@ function handleClientAction(senderId, action) {
     }
   }
 }
+
 
 function revealForRound(player, round) {
   if (round === 4 && player.r4Picked) {
@@ -1347,8 +1362,6 @@ function comparePlayers(p1, p2, round, r5Mode) {
   }
   return false;
 }
-
-
 function renderMiniCardsHtml(cards) {
   return (cards || []).map(c => {
     const isRed = c.suit === '♥' || c.suit === '♦';
@@ -1514,7 +1527,10 @@ function dismissStageModal() {
   stageTimers.forEach(t => clearTimeout(t));
   stageTimers = [];
   document.getElementById('stage-modal').classList.add('hidden');
-  if (state) render();
+  if (state) {
+    dealAnimReadyRound = state.round;
+    render();
+  }
 }
 
 function getMyHintText(me) {
@@ -1547,7 +1563,8 @@ function buildTableHtml(isWaiting) {
   const now = Date.now();
   const canIChallenge = !isWaiting && state.phase === 'playing' && state.turnId === myId;
   const canModifySeats = isWaiting || state.phase === 'gameover';
-  const shouldDealAnim = !isWaiting && state.round > 0 && state.phase !== 'gameover' && animatedRound !== state.round;
+  const isStageOpen = !document.getElementById('stage-modal').classList.contains('hidden');
+  const shouldDealAnim = !isWaiting && !isStageOpen && state.round > 0 && state.phase !== 'gameover' && dealAnimReadyRound === state.round && animatedRound !== state.round;
 
   let seatsHtml = '<div class="poker-felt"><div class="center-deck"></div>' +
     '<div class="table-watermark"><div class="wm-line1">以李會友</div><div class="wm-line2">POKER 5</div></div></div>';
@@ -1594,16 +1611,19 @@ function buildTableHtml(isWaiting) {
     if (!isWaiting && p.cards && p.cards.length > 0) {
       const fanClass = (!isMe && p.cards.length >= 3) ? 'seat-fan' : '';
       cardsHtml = '<div class="cards-row ' + fanClass + '">' + p.cards.map((c, idx) => {
-        const isNewCard = shouldDealAnim && (idx === p.cards.length - 1);
-        const animStyle = isNewCard ? 'style="animation-delay:' + (visualPos * 0.1) + 's;"' : '';
+        const isLastIdx = (idx === p.cards.length - 1) && (state.round === p.cards.length);
+        const hideBeforeDeal = isLastIdx && isStageOpen;
+        const isNewCard = shouldDealAnim && isLastIdx;
+        const animStyle = hideBeforeDeal ? 'style="visibility:hidden;"' : (isNewCard ? 'style="animation-delay:' + (visualPos * 0.18) + 's;"' : '');
         const animClass = isNewCard ? 'deal-anim' : '';
+        const isR4Chosen = (state.round === 4 && (state.phase === 'r4_pick' || state.phase === 'playing') && Array.isArray(p.r4Picked) && p.r4Picked.includes(idx));
         if ((c.hidden || (!isMe && !c.public)) && state.phase !== 'gameover') {
-          return '<div class="card back ' + animClass + '" ' + animStyle + '></div>';
+          return '<div class="card back ' + (isR4Chosen ? 'r4-picked' : '') + ' ' + animClass + '" ' + animStyle + '></div>';
         }
         const isRed = c.suit === '♥' || c.suit === '♦';
         const isSel = isMe && state.phase === 'r4_pick' && selectedR4Indices.includes(idx);
         const cardClick = (isMe && state.phase === 'r4_pick' && !p.r4Picked) ? 'onclick="toggleR4Card(' + idx + ')"' : '';
-        return '<div class="card ' + (isRed ? 'red' : '') + ' ' + (c.public ? 'public-tag' : '') + ' ' + (isSel ? 'selected' : '') + ' ' + animClass + '" ' + animStyle + ' ' + cardClick + '><div>' + c.suit + '</div><div>' + c.rank + '</div></div>';
+        return '<div class="card ' + (isRed ? 'red' : '') + ' ' + (c.public ? 'public-tag' : '') + ' ' + (isSel ? 'selected' : '') + ' ' + (isR4Chosen ? 'r4-picked' : '') + ' ' + animClass + '" ' + animStyle + ' ' + cardClick + '><div>' + c.suit + '</div><div>' + c.rank + '</div></div>';
       }).join('') + '</div>';
     }
 
@@ -1675,7 +1695,8 @@ function render() {
     : '目前話事人：【' + (turnPlayer ? turnPlayer.name : '') + '】';
 
   document.getElementById('game-table').innerHTML = buildTableHtml(false);
-  if (state.round > 0 && state.phase !== 'gameover') {
+  const stageStillOpen = !document.getElementById('stage-modal').classList.contains('hidden');
+  if (!stageStillOpen && state.round > 0 && state.phase !== 'gameover' && dealAnimReadyRound === state.round) {
     animatedRound = state.round;
   }
 
