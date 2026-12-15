@@ -36,6 +36,8 @@
   .duel-banner.counter { background: linear-gradient(135deg, #581c87, #7e22ce); border-color: #f0abfc; }
   .duel-banner-title { font-size: 0.92rem; font-weight: 900; color: #fde047; margin-bottom: 2px; }
   .duel-banner-sub { font-size: 0.76rem; color: #fff; font-weight: bold; }
+  .table-target-popup { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: rgba(15, 35, 24, 0.96); border: 2.5px solid #fde047; border-radius: 16px; padding: 12px; z-index: 40; width: 235px; text-align: center; box-shadow: 0 8px 25px rgba(0,0,0,0.9); animation: popIn 0.18s ease-out; }
+  .table-target-popup button { margin-bottom: 6px; padding: 9px; font-size: 0.9rem; }
 
   .seat-node { position: absolute; width: 132px; display: flex; flex-direction: column; align-items: center; z-index: 10; }
   .seat-pos-0 { bottom: 0; left: 50%; transform: translateX(-50%); width: 290px; }
@@ -48,6 +50,7 @@
   .seat-card-box { background: linear-gradient(180deg, rgba(20,45,32,0.92), rgba(10,24,17,0.95)); border: 1.5px solid rgba(253,224,71,0.35); border-radius: 12px; padding: 5px 8px; display: flex; align-items: center; gap: 6px; box-shadow: 0 4px 10px rgba(0,0,0,0.65); position: relative; max-width: 100%; backdrop-filter: blur(4px); }
   .seat-card-box.is-turn { border: 2px solid #fde047; box-shadow: 0 0 14px rgba(253,224,71,0.9); background: linear-gradient(180deg, rgba(146,64,14,0.95), rgba(92,38,8,0.95)); }
   .seat-card-box.targetable { border: 2px solid #ef4444; box-shadow: 0 0 15px rgba(239,68,68,0.95); cursor: pointer; animation: targetPulse 1.1s infinite; }
+  .seat-card-box.selected-target { border: 2.5px solid #fde047; box-shadow: 0 0 18px #fde047; }
   @keyframes targetPulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.05); } }
   .target-tag { position: absolute; top: -16px; left: 50%; transform: translateX(-50%); background: #ef4444; color: #fff; font-size: 0.68rem; font-weight: bold; padding: 1px 7px; border-radius: 8px; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,0.6); }
 
@@ -62,7 +65,6 @@
   .seat-name { font-size: 0.78rem; font-weight: bold; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 86px; color: #fff; }
   .seat-pos-0 .seat-name { max-width: 140px; font-size: 0.86rem; }
   .seat-score { font-size: 0.7rem; color: #fca5a5; font-weight: bold; }
-
   .chat-bubble { position: absolute; background: #fff; color: #111; padding: 5px 12px; border-radius: 14px; font-size: 0.95rem; font-weight: 900; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.7); border: 2px solid #f59e0b; z-index: 30; animation: popIn 0.2s ease-out; pointer-events: none; }
   .seat-pos-0 .chat-bubble, .seat-pos-1 .chat-bubble, .seat-pos-2 .chat-bubble { left: 6px; top: -34px; }
   .seat-pos-4 .chat-bubble, .seat-pos-5 .chat-bubble { right: 6px; top: -34px; }
@@ -75,7 +77,7 @@
   .cards-row.seat-fan .card:first-child { margin-left: 0; }
   @media (min-width: 620px) { .cards-row.seat-fan .card { margin-left: 0; } }
   .seat-pos-0 .cards-row { gap: 6px; margin-top: 6px; }
-  .card { width: 35px; height: 50px; background: #fff; color: #111; border-radius: 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-weight: 900; font-size: 0.85rem; line-height: 1.05; position: relative; box-shadow: 0 2px 5px rgba(0,0,0,0.55); user-select: none; transition: transform 0.2s; }
+  .card { width: 35px; height: 50px; background: #fff; color: #111; border-radius: 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-weight: 900; font-size: 0.85rem; line-height: 1.05; position: relative; box-shadow: 0 2px 5px rgba(0,0,0,0.55); user-select: none; transition: transform 0.2s, opacity 0.2s; }
   .seat-pos-0 .card { width: 54px; height: 76px; font-size: 1.15rem; border-radius: 6px; }
   .card.mini-card { width: 44px; height: 62px; font-size: 0.92rem; border-radius: 5px; flex-shrink: 0; }
   .cards-row.overlap .card.mini-card { margin-left: -15px; box-shadow: -2px 2px 5px rgba(0,0,0,0.45); }
@@ -85,6 +87,7 @@
   .card.selected { transform: translateY(-8px); border: 3px solid #f59e0b; }
   .card.r4-picked { transform: translateY(-5px); border: 2px solid #fbbf24; box-shadow: 0 3px 6px rgba(251,191,36,0.55); }
   .seat-pos-0 .card.r4-picked { transform: translateY(-7px); border: 3px solid #fbbf24; }
+  .card.r4-discarded { opacity: 0.42; transform: scale(0.88) translateY(3px); }
   .card.public-tag::after { content: "明"; position: absolute; top: 1px; right: 1px; font-size: 0.52rem; background: #ef4444; color: #fff; padding: 0 2px; border-radius: 2px; }
 
   @keyframes dealFly { 0% { opacity: 0; transform: translateY(-35px) rotate(-18deg) scale(0.6); } 100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); } }
@@ -101,6 +104,7 @@
 
   .quick-chat-bar { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 5px; margin-bottom: 5px; }
   .quick-btn { width: auto; padding: 5px 10px; font-size: 0.8rem; margin: 0; background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 14px; white-space: nowrap; flex-shrink: 0; }
+  .quick-btn:disabled { opacity: 0.45; cursor: not-allowed; }
   .badge { font-size: 0.66rem; padding: 1px 4px; border-radius: 3px; background: #10b981; color: #000; margin-left: 2px; }
   .badge.turn { background: #f59e0b; }
   .badge.wait { background: #6b7280; color: #fff; }
@@ -159,7 +163,10 @@
 <div id="lobby-view" class="box">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
     <h2 style="margin:0;">🃏 以李會友 Poker5</h2>
-    <button class="help-btn" onclick="openRules()">📖 遊戲說明</button>
+      <div>
+     <button class="help-btn" onclick="changeUid()">🔄 重設身份</button>
+     <button class="help-btn" onclick="openRules()">📖 遊戲說明</button>
+    </div>
   </div>
   <div style="display:flex; align-items:center; gap:12px; margin-bottom:10px;">
     <img id="avatar-preview" class="avatar-lg" alt="頭像">
@@ -227,6 +234,7 @@
   </div>
   <div class="box log" id="game-log"></div>
 </div>
+
 <div id="result-modal" class="modal-overlay hidden">
   <div class="modal-card">
     <div id="res-mult-pill" class="mult-pill">⚔️ 普通開牌決戰</div>
@@ -289,6 +297,7 @@
   </div>
 </div>
 
+
 <script>
 const s = document.createElement('script');
 s.src = 'https://unpkg.' + 'com/mqtt@5.10.1/dist/mqtt.min.js';
@@ -318,15 +327,22 @@ const AI_AVATAR = (() => {
 })();
 
 let client = null, isHost = false;
-let myId = sessionStorage.getItem('pk5_uid') || ('u_' + Math.random().toString(36).slice(2, 9));
-sessionStorage.setItem('pk5_uid', myId);
+let myId = localStorage.getItem('pk5_uid') || ('u_' + Math.random().toString(36).slice(2, 9));
+localStorage.setItem('pk5_uid', myId);
 let myAvatar = localStorage.getItem('pk5_avatar') || '';
 let roomCode = '', roomPwd = '', state = null, selectedR4Indices = [];
 let activeRooms = {}, hbTimer = null, pingTimer = null, joinRetryTimer = null;
 let lastResultShownId = null, lastStageShownId = null, pendingStageData = null;
 let vsTimers = [], stageTimers = [], wakeLock = null;
 let animatedRound = 0, dealAnimReadyRound = 0, aiTimer = null, vsAnimFinished = false;
-let pendingTargetId = null;
+let pendingTargetId = null, chatCooldownUntil = 0;
+
+function changeUid() {
+  if (!confirm('確定要重設玩家身份嗎？（若同一裝置開分頁測試，重設後即可當成新玩家加入同一間房）')) return;
+  myId = 'u_' + Math.random().toString(36).slice(2, 9);
+  localStorage.setItem('pk5_uid', myId);
+  alert('✅ 已生成全新玩家身份 ID！');
+}
 
 function updateAvatarPreview() {
   const el = document.getElementById('avatar-preview');
@@ -402,6 +418,7 @@ function handleWakeUp() {
 document.addEventListener('visibilitychange', handleWakeUp);
 window.addEventListener('pageshow', handleWakeUp);
 window.addEventListener('focus', handleWakeUp);
+
 
 function openRules() { document.getElementById('rules-modal').classList.remove('hidden'); }
 function closeRules() { document.getElementById('rules-modal').classList.add('hidden'); }
@@ -513,6 +530,7 @@ setInterval(() => {
   }
 }, 3000);
 
+
 function renderRoomList() {
   const listEl = document.getElementById('room-list');
   if (!listEl) return;
@@ -577,6 +595,13 @@ function shareInvite() {
 
 function sendQuickChat(text) {
   if (!state) return;
+  const now = Date.now();
+  if (now < chatCooldownUntil) return;
+  chatCooldownUntil = now + 2000;
+  document.querySelectorAll('.quick-btn').forEach(b => b.disabled = true);
+  setTimeout(() => {
+    document.querySelectorAll('.quick-btn').forEach(b => b.disabled = false);
+  }, 2000);
   sendAction({ type: 'CHAT', text });
 }
 
@@ -649,6 +674,7 @@ function publishLobby() {
   };
   client.publish(TOPIC_PREFIX + 'lobby/' + roomCode, JSON.stringify(info));
 }
+
 
 function joinRoom() {
   if (!client || !client.connected) return alert('正在連接大廳伺服器，請稍等兩秒再試！');
@@ -758,6 +784,7 @@ function startNewGame() {
   state.lastPenalizedId = null;
   state.lastResult = null;
   state.duel = null;
+  selectedR4Indices = [];
   state.players.forEach(p => { p.score = 0; p.cards = []; p.roundDone = false; p.r4Picked = null; p.ready = p.isAI; p.chat = null; p.penaltyNotice = null; });
   state.logs = ['新遊戲開始！全員初始失分為 0 分。'];
   state.turnId = state.players[Math.floor(Math.random() * state.players.length)].id;
@@ -767,6 +794,7 @@ function startNewGame() {
 function startNextRound() {
   state.round++;
   state.duel = null;
+  selectedR4Indices = [];
   if (state.round > 5) {
     state.phase = 'gameover';
     state.stageNotice = null;
@@ -816,6 +844,7 @@ function startNextRound() {
   broadcastState();
   scheduleAITick();
 }
+
 
 function scheduleAITick() {
   clearTimeout(aiTimer);
@@ -958,6 +987,7 @@ function kickPlayer(targetId) {
   broadcastState();
   scheduleAITick();
 }
+
 
 function getRevealedCardsForResult(player, round) {
   if (round === 4 && player.r4Picked) {
@@ -1114,6 +1144,7 @@ function handleClientAction(senderId, action) {
     const p = existingP;
     p.score += 1;
     p.penaltyNotice = { text: '+1 失分', ts: Date.now() };
+    state.players.forEach(pl => { pl.r4Picked = null; });
     state.lastPenalizedId = p.id;
     state.lastResult = {
       id: Date.now() + '_' + Math.random(),
@@ -1243,7 +1274,6 @@ function resolveShowdown(challenger, target, mult) {
   }
 }
 
-
 function revealForRound(player, round) {
   if (round === 4 && player.r4Picked) {
     player.r4Picked.forEach(idx => { player.cards[idx].public = true; });
@@ -1343,7 +1373,6 @@ function getHandDescription(player, round, r5Mode) {
   return '';
 }
 
-
 function getHighCardScore(cards, aceHigh) {
   let best = -1;
   cards.forEach(c => {
@@ -1353,6 +1382,13 @@ function getHighCardScore(cards, aceHigh) {
     if (val > best) best = val;
   });
   return best;
+}
+
+function getHoldemTieScore(cards) {
+  const sorted = [...cards].sort((a, b) => b.rankVal - a.rankVal || b.suitVal - a.suitVal);
+  let score = 0;
+  sorted.forEach(c => { score = score * 15 + c.rankVal; });
+  return score * 10 + sorted[0].suitVal;
 }
 
 function comparePlayers(p1, p2, round, r5Mode) {
@@ -1454,7 +1490,7 @@ function comparePlayers(p1, p2, round, r5Mode) {
         else if (groups[0].cnt === 2 && groups[1].cnt === 2) tier = 2;
         else if (groups[0].cnt === 2) tier = 1;
         const groupScore = groups.reduce((acc, g) => acc * 15 + g.r, 0);
-        return { tier, sub: isStraight ? straightHigh : groupScore, tie: getHighCardScore(cards, true) };
+        return { tier, sub: isStraight ? straightHigh : groupScore, tie: getHoldemTieScore(cards) };
       };
       const a = evalHoldem(p1.cards), b = evalHoldem(p2.cards);
       if (a.tier !== b.tier) return a.tier > b.tier;
@@ -1464,6 +1500,9 @@ function comparePlayers(p1, p2, round, r5Mode) {
   }
   return false;
 }
+
+
+
 function renderMiniCardsHtml(cards) {
   return (cards || []).map(c => {
     const isRed = c.suit === '♥' || c.suit === '♦';
@@ -1600,6 +1639,7 @@ function dismissResultModal() {
     playStageModal(sData);
   }
 }
+
 function checkStageModal() {
   if (!state || !state.stageNotice || state.stageNotice.id === lastStageShownId) return;
   lastStageShownId = state.stageNotice.id;
@@ -1677,7 +1717,6 @@ function selectTargetForDuel(targetId) {
   pendingTargetId = targetId;
   render();
 }
-
 function buildTableHtml(isWaiting) {
   const me = state.players.find(p => p.id === myId);
   const mySeat = me ? me.seat : 0;
@@ -1687,19 +1726,28 @@ function buildTableHtml(isWaiting) {
   const isStageOpen = !document.getElementById('stage-modal').classList.contains('hidden');
   const shouldDealAnim = !isWaiting && !isStageOpen && state.round > 0 && state.phase !== 'gameover' && dealAnimReadyRound === state.round && animatedRound !== state.round;
 
-  let duelBannerHtml = '';
+  let centerOverlayHtml = '';
   if (!isWaiting && state.phase === 'playing' && state.duel) {
     const cName = getPlayerName(state.duel.challengerId);
     const tName = getPlayerName(state.duel.targetId);
     if (state.duel.stage === 'pi_wait') {
-      duelBannerHtml = '<div class="duel-banner"><div class="duel-banner-title">🔥 劈局對峙（2倍失分）</div><div class="duel-banner-sub">【' + cName + '】劈向【' + tName + '】！等待回應...</div></div>';
+      centerOverlayHtml = '<div class="duel-banner"><div class="duel-banner-title">🔥 劈局對峙（2倍失分）</div><div class="duel-banner-sub">【' + cName + '】劈向【' + tName + '】！等待回應...</div></div>';
     } else {
-      duelBannerHtml = '<div class="duel-banner counter"><div class="duel-banner-title">⚡ 怒吼反劈（4倍決戰）</div><div class="duel-banner-sub">【' + tName + '】反劈【' + cName + '】！等待回應...</div></div>';
+      centerOverlayHtml = '<div class="duel-banner counter"><div class="duel-banner-title">⚡ 怒吼反劈（4倍決戰）</div><div class="duel-banner-sub">【' + tName + '】反劈【' + cName + '】！等待回應...</div></div>';
+    }
+  } else if (canIChallenge && pendingTargetId) {
+    const targetObj = state.players.find(p => p.id === pendingTargetId && !p.roundDone);
+    if (targetObj) {
+      centerOverlayHtml = '<div class="table-target-popup">' +
+        '<div style="font-size:0.9rem; font-weight:900; color:#fde047; margin-bottom:8px;">🎯 對決【' + targetObj.name + '】</div>' +
+        '<button onclick="launchDuel(\'kai\')">⚔️ 開（普通比牌）</button>' +
+        '<button class="danger" onclick="launchDuel(\'pi\')">🔥 劈（加倍博弈）</button>' +
+        '<button class="help-btn" style="width:100%; margin:2px 0 0 0; padding:6px;" onclick="selectTargetForDuel(null)">✖️ 取消選擇</button></div>';
     }
   }
 
   let seatsHtml = '<div class="poker-felt"><div class="center-deck"></div>' +
-    '<div class="table-watermark"><div class="wm-line1">以李會友</div><div class="wm-line2">POKER 5</div></div></div>' + duelBannerHtml;
+    '<div class="table-watermark"><div class="wm-line1">以李會友</div><div class="wm-line2">POKER 5</div></div></div>' + centerOverlayHtml;
 
   for (let visualPos = 0; visualPos < 6; visualPos++) {
     const realSeat = (mySeat + visualPos) % 6;
@@ -1719,12 +1767,13 @@ function buildTableHtml(isWaiting) {
     const isMe = p.id === myId;
     const isTurn = !isWaiting && p.id === state.turnId && state.phase !== 'gameover';
     const isTargetable = canIChallenge && !isMe && !p.roundDone;
+    const isSelectedTarget = isTargetable && pendingTargetId === p.id;
     const hasChat = p.chat && (now - p.chat.ts < 3500);
     const hasPenalty = !isWaiting && p.penaltyNotice && (now - p.penaltyNotice.ts < 2800);
 
     const chatHtml = hasChat ? '<div class="chat-bubble">' + p.chat.text + '</div>' : '';
     const penHtml = hasPenalty ? '<div class="penalty-float">' + p.penaltyNotice.text + '</div>' : '';
-    const targetTag = isTargetable ? '<div class="target-tag">⚔️ 點擊選目標</div>' : '';
+    const targetTag = isTargetable ? '<div class="target-tag">' + (isSelectedTarget ? '🔥 已選中' : '⚔️ 點擊選目標') + '</div>' : '';
     const clickAttr = isTargetable ? 'onclick="selectTargetForDuel(\'' + p.id + '\')"' : '';
 
     let subText = '';
@@ -1742,27 +1791,30 @@ function buildTableHtml(isWaiting) {
     let cardsHtml = '';
     if (!isWaiting && p.cards && p.cards.length > 0) {
       const fanClass = (!isMe && p.cards.length >= 3) ? 'seat-fan' : '';
+      const canSeeR4Pick = (state.round === 4 && Array.isArray(p.r4Picked) && ((me && me.r4Picked !== null && (state.phase === 'r4_pick' || state.phase === 'playing')) || (!me && state.phase === 'playing')));
       cardsHtml = '<div class="cards-row ' + fanClass + '">' + p.cards.map((c, idx) => {
         const isLastIdx = (idx === p.cards.length - 1) && (state.round === p.cards.length);
         const hideBeforeDeal = isLastIdx && isStageOpen;
         const isNewCard = shouldDealAnim && isLastIdx;
         const animStyle = hideBeforeDeal ? 'style="visibility:hidden;"' : (isNewCard ? 'style="animation-delay:' + (visualPos * 0.18) + 's;"' : '');
         const animClass = isNewCard ? 'deal-anim' : '';
-        const isR4Chosen = (state.round === 4 && ((me && me.r4Picked !== null && (state.phase === 'r4_pick' || state.phase === 'playing')) || (!me && state.phase === 'playing')) && Array.isArray(p.r4Picked) && p.r4Picked.includes(idx));
+        const isR4Chosen = canSeeR4Pick && p.r4Picked.includes(idx);
+        const isR4Discard = canSeeR4Pick && !p.r4Picked.includes(idx) && p.roundDone;
+        const r4Class = isR4Chosen ? 'r4-picked' : (isR4Discard ? 'r4-discarded' : '');
         if ((c.hidden || (!isMe && !c.public)) && state.phase !== 'gameover') {
-          return '<div class="card back ' + (isR4Chosen ? 'r4-picked' : '') + ' ' + animClass + '" ' + animStyle + '></div>';
+          return '<div class="card back ' + r4Class + ' ' + animClass + '" ' + animStyle + '></div>';
         }
         const isRed = c.suit === '♥' || c.suit === '♦';
         const isSel = isMe && state.phase === 'r4_pick' && selectedR4Indices.includes(idx);
         const cardClick = (isMe && state.phase === 'r4_pick' && !p.r4Picked) ? 'onclick="toggleR4Card(' + idx + ')"' : '';
-        return '<div class="card ' + (isRed ? 'red' : '') + ' ' + (c.public ? 'public-tag' : '') + ' ' + (isSel ? 'selected' : '') + ' ' + (isR4Chosen ? 'r4-picked' : '') + ' ' + animClass + '" ' + animStyle + ' ' + cardClick + '><div>' + c.suit + '</div><div>' + c.rank + '</div></div>';
+        return '<div class="card ' + (isRed ? 'red' : '') + ' ' + (c.public ? 'public-tag' : '') + ' ' + (isSel ? 'selected' : '') + ' ' + r4Class + ' ' + animClass + '" ' + animStyle + ' ' + cardClick + '><div>' + c.suit + '</div><div>' + c.rank + '</div></div>';
       }).join('') + '</div>';
     }
 
     const hintHtml = (!isWaiting && isMe && state.phase !== 'gameover') ? '<div class="my-hint">' + getMyHintText(p) + '</div>' : '';
 
     seatsHtml += '<div class="seat-node seat-pos-' + visualPos + '">' +
-      '<div class="seat-card-box ' + (isTurn ? 'is-turn' : '') + ' ' + (isTargetable ? 'targetable' : '') + '" ' + clickAttr + '>' +
+      '<div class="seat-card-box ' + (isTurn ? 'is-turn' : '') + ' ' + (isTargetable ? 'targetable' : '') + ' ' + (isSelectedTarget ? 'selected-target' : '') + '" ' + clickAttr + '>' +
       chatHtml + penHtml + targetTag +
       '<img class="avatar" src="' + (p.avatar || DEFAULT_AVATAR) + '">' +
       '<div class="seat-meta"><div class="seat-name">' + offlineDot + p.name + '</div><div class="seat-score">' + subText + '</div></div>' +
@@ -1770,7 +1822,6 @@ function buildTableHtml(isWaiting) {
   }
   return seatsHtml;
 }
-
 function launchDuel(mode) {
   if (!pendingTargetId) return;
   const tid = pendingTargetId;
@@ -1887,6 +1938,7 @@ function render() {
     goCtrl.innerHTML = btnsHtml;
     return;
   }
+
   chatBar.classList.remove('hidden');
   const me = state.players.find(p => p.id === myId);
   if (!me) return;
