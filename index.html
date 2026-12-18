@@ -67,7 +67,7 @@
   .game-badge-p { background: #f59e0b; color: #111; font-size: 0.72rem; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
   .game-badge-t { background: #38bdf8; color: #082f49; font-size: 0.72rem; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
   #wx-mask {
-    display: none; position: fixed; inset: 0; background: rgba(5, 10, 15, 0.94);
+    display: none; position: fixed; inset: 0; background: rgba(5, 10, 15, 0.95);
     z-index: 99999; flex-direction: column; justify-content: center; align-items: center;
     padding: 24px; text-align: center; backdrop-filter: blur(6px);
   }
@@ -80,10 +80,7 @@
     background: #eab308; color: #0f172a; font-weight: bold; font-size: 14px;
     padding: 6px 14px; border-radius: 10px; box-shadow: 0 4px 12px rgba(234, 179, 8, 0.4);
   }
-  @keyframes wxBounce {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
-  }
+  @keyframes wxBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   .wx-card {
     background: #0d3b26; border: 2px solid #eab308; border-radius: 18px;
     padding: 26px 22px; max-width: 340px; width: 100%; color: #f8fafc;
@@ -96,6 +93,18 @@
     font-size: 14px; line-height: 1.8; color: #fff; font-weight: bold; margin-bottom: 14px;
   }
   .wx-note { font-size: 12px; color: #94a3b8; }
+  /* iPhone Safari 轉入後彈出加入主畫面全屏教學 */
+  #ios-tip {
+    display: none; position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
+    width: 92%; max-width: 340px; background: rgba(15, 23, 42, 0.98);
+    border: 2px solid #38bdf8; color: #e2e8f0; padding: 14px 16px; border-radius: 14px;
+    font-size: 13px; line-height: 1.55; z-index: 9000; box-shadow: 0 12px 35px rgba(0,0,0,0.95);
+  }
+  .safari-guide { margin: 8px 0; background: #1c222d; border-radius: 12px; padding: 8px 12px; border: 1px solid #334155; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .safari-url { width: 100%; background: #2c3340; border-radius: 8px; padding: 4px 8px; font-size: 11px; color: #cbd5e1; text-align: center; font-family: monospace; }
+  .safari-icons { width: 100%; display: flex; justify-content: space-around; align-items: center; color: #94a3b8; font-size: 14px; padding-top: 2px; }
+  .share-circle { display: inline-flex; justify-content: center; align-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid #ff2a55; color: #fff; box-shadow: 0 0 10px #ff2a55; animation: pulseRing 1.4s infinite; }
+  @keyframes pulseRing { 0% { transform: scale(0.95); } 50% { transform: scale(1.08); } 100% { transform: scale(0.95); } }
 </style>
 </head>
 <body>
@@ -114,10 +123,32 @@
     <div class="wx-note">（跳轉後會自動保留房號，無需重新輸入）</div>
   </div>
 </div>
+
+<div id="ios-tip" onclick="this.style.display='none'">
+  📱 <b>建議先加入主畫面（100% 全屏無網址列）：</b>
+  <div class="safari-guide">
+    <div class="safari-url">touwongmacau.github.io</div>
+    <div class="safari-icons">
+      <span>‹</span><span>›</span>
+      <span class="share-circle"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></span>
+      <span>📖</span><span>❐</span>
+    </div>
+  </div>
+  1. 點擊正下方紅圈 <b>分享鍵 (⬆️)</b><br>
+  2. 往下拉選 <b>「加入主畫面」</b><br>
+  3. 從桌面圖示打開即變無邊框全屏遊戲平台！<br>
+  <div style="color:#38bdf8; font-weight:bold; text-align:center; margin-top:6px;">[ 已了解 / 暫不加入，點擊關閉 ]</div>
+</div>
+
 <script>
-(function checkWeChat() {
-  if (/MicroMessenger/i.test(navigator.userAgent)) {
+(function checkEnv() {
+  const isWX = /MicroMessenger/i.test(navigator.userAgent);
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isStandalone = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
+  if (isWX) {
     document.getElementById('wx-mask').style.display = 'flex';
+  } else if (isIOS && !isStandalone) {
+    document.getElementById('ios-tip').style.display = 'block';
   }
 })();
 </script>

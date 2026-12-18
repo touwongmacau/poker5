@@ -132,6 +132,14 @@
   .rules-text { text-align: left; font-size: 0.85rem; line-height: 1.5; color: #e5e7eb; }
   .rules-text h4 { color: #fbbf24; margin: 10px 0 4px 0; font-size: 0.92rem; }
 
+  #portrait-warning {
+    display: none; position: fixed; inset: 0; background: #050a0f; z-index: 9998;
+    flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 24px; color: #f8fafc;
+  }
+  @media screen and (orientation: landscape) and (max-height: 550px) {
+    #portrait-warning { display: flex; }
+  }
+
   @media (min-width: 620px) {
     .poker-table-wrap { max-width: 720px; height: 600px; }
     .poker-felt { inset: 54px 48px 82px 48px; }
@@ -151,7 +159,11 @@
 </style>
 </head>
 <body>
-
+<div id="portrait-warning">
+  <div style="font-size:44px; margin-bottom:12px;">📱</div>
+  <h2 style="color:#fde047; font-size:20px; margin-bottom:8px;">請將手機打直遊玩</h2>
+  <p style="color:#94a3b8; font-size:14px;">Poker5 為直屏單手設計，請豎起手機繼續</p>
+</div>
 
 <div id="wx-guide" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
   <div style="position:fixed; top:14px; right:20px; font-size:2.2rem; color:#fde047; font-weight:bold;">↗</div>
@@ -245,8 +257,6 @@
     <div class="log" id="game-log" style="padding:0;"></div>
   </div>
 </div>
-
-
 <div id="cannon-layer" class="cannon-layer hidden" onclick="skipCannonNow()">
   <div id="cannon-title" class="cannon-title"></div>
   <div id="cannon-turret" class="cannon-turret">💣</div>

@@ -389,12 +389,10 @@ const isStandalone = (window.navigator.standalone === true) || window.matchMedia
 
 (function initDeviceTip() {
     const btn = document.getElementById('btn-fullscreen');
-    const tip = document.getElementById('ios-tip');
     if (isStandalone) {
         if (btn) btn.style.display = 'none';
     } else if (isIOS) {
         if (btn) btn.innerText = '📱 全屏教學';
-        if (tip) tip.style.display = 'block';
     }
 })();
 
@@ -463,7 +461,6 @@ function generateChaoticMap() {
     }
     return shapes;
 }
-
 let inRoom = false;
 let isHost = false;
 let mySlot = 0;
