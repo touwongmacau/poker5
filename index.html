@@ -114,6 +114,28 @@
             position: absolute; bottom: 18px; width: 100%; text-align: center;
             font-size: 11px; color: rgba(255, 255, 255, 0.28); pointer-events: none;
         }
+        .safari-guide {
+            margin: 8px 0; background: #1c222d; border-radius: 12px; padding: 8px 12px;
+            border: 1px solid #334155; display: flex; flex-direction: column; align-items: center; gap: 6px;
+        }
+        .safari-url {
+            width: 100%; background: #2c3340; border-radius: 8px; padding: 4px 8px;
+            font-size: 11px; color: #cbd5e1; text-align: center; font-family: monospace;
+        }
+        .safari-icons {
+            width: 100%; display: flex; justify-content: space-around; align-items: center;
+            color: #94a3b8; font-size: 14px; padding-top: 2px;
+        }
+        .share-circle {
+            position: relative; display: inline-flex; justify-content: center; align-items: center;
+            width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid #ff2a55;
+            color: #fff; box-shadow: 0 0 10px #ff2a55; animation: pulseRing 1.4s infinite;
+        }
+        @keyframes pulseRing {
+            0% { transform: scale(0.95); box-shadow: 0 0 4px #ff2a55; }
+            50% { transform: scale(1.08); box-shadow: 0 0 14px #ff2a55; }
+            100% { transform: scale(0.95); box-shadow: 0 0 4px #ff2a55; }
+        }
         @media screen and (max-height: 360px) {
             .lobby-box { padding: 10px 14px; gap: 10px; max-width: 94vw; }
             h2 { font-size: 14px; margin-bottom: 2px; }
@@ -137,9 +159,23 @@
 <div id="rotate-warning"><h2>📱 請將手機打橫遊玩</h2><p style="margin-top:8px; color:#94a3b8;">請開啟自動旋轉以使用雙搖桿</p></div>
 <button id="btn-fullscreen" onclick="toggleFullscreen()">⛶ 全屏</button>
 <div id="ios-tip" onclick="this.style.display='none'">
-    📱 <b>偵測到 iPhone 瀏覽器：</b><br>
-    想獲得 100% 無網址列全屏體驗，請按下方／上方 <b>分享鍵 (⬆️)</b> → 選 <b>「加入主畫面」</b>，再從桌面圖示打開即變全屏遊戲 App！<br>
-    <span style="color:#38bdf8; font-weight:bold;">[ 點擊此處關閉提示 ]</span>
+    📱 <b>iPhone 100% 全屏教學：</b>
+    <div class="safari-guide">
+        <div class="safari-url">touwongmacau.github.io</div>
+        <div class="safari-icons">
+            <span>‹</span>
+            <span>›</span>
+            <span class="share-circle">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+            </span>
+            <span>📖</span>
+            <span>❐</span>
+        </div>
+    </div>
+    1. 點擊下方紅圈 <b>分享鍵</b><br>
+    2. 往下拉選 <b>「加入主畫面」</b><br>
+    3. 從桌面圖示打開即變無邊框全屏 App！<br>
+    <div style="color:#38bdf8; font-weight:bold; text-align:center; margin-top:4px;">[ 點擊此處關閉 ]</div>
 </div>
 <div id="lobby">
     <div class="lobby-box">
