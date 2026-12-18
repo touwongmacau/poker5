@@ -95,14 +95,25 @@
         .spec-label { font-size: 13px; color: #94a3b8; font-weight: bold; }
         .spec-btn { width: auto; padding: 5px 12px; font-size: 13px; border-radius: 14px; background: #1e293b; border: 1px solid transparent; }
         .spec-btn.active { border-color: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.3); }
-        .joystick-zone {
-            position: absolute; bottom: 22px; width: 125px; height: 125px;
-            border-radius: 50%; background: rgba(255, 255, 255, 0.06); border: 2px solid rgba(255, 255, 255, 0.18); touch-action: none;
+        .touch-half {
+            position: absolute; top: 55px; bottom: 0; width: 50%; touch-action: none; z-index: 30;
         }
-        #joy-move { left: 32px; }
-        #joy-aim { right: 32px; }
-        .joystick-knob { position: absolute; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); top: 36px; left: 36px; pointer-events: none; }
-        .joy-label { position: absolute; width: 100%; text-align: center; top: -20px; font-size: 11px; color: rgba(255,255,255,0.4); pointer-events: none; }
+        #zone-left { left: 0; }
+        #zone-right { right: 0; }
+        .joystick-base {
+            display: none; position: fixed; width: 110px; height: 110px;
+            margin-left: -55px; margin-top: -55px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.08); border: 2px solid rgba(255, 255, 255, 0.25);
+            pointer-events: none; z-index: 35;
+        }
+        .joystick-knob {
+            position: absolute; width: 44px; height: 44px; border-radius: 50%;
+            background: rgba(255, 255, 255, 0.38); top: 31px; left: 31px; pointer-events: none;
+        }
+        .touch-hint {
+            position: absolute; bottom: 18px; width: 100%; text-align: center;
+            font-size: 11px; color: rgba(255, 255, 255, 0.28); pointer-events: none;
+        }
         @media screen and (max-height: 520px) {
             .lobby-box { padding: 10px 14px; gap: 10px; max-width: 94vw; }
             h2 { font-size: 14px; margin-bottom: 2px; }
@@ -119,10 +130,6 @@
             #zone-alert { top: 34px; font-size: 11px; padding: 3px 10px; }
             #kill-feed { top: 36px; right: 10px; }
             .kill-msg { font-size: 11px; padding: 3px 8px; }
-            .joystick-zone { bottom: 14px; width: 102px; height: 102px; }
-            #joy-move { left: 18px; }
-            #joy-aim { right: 18px; }
-            .joystick-knob { width: 40px; height: 40px; top: 29px; left: 29px; }
         }
     </style>
 </head>
@@ -137,7 +144,7 @@
         <div class="col">
             <div><h2>1. 開房 / 邀請朋友</h2><div class="id-box" id="my-id">連線元件載入中...</div><button class="btn-sub" onclick="copyId()" style="margin-top:6px;">複製我的房間 ID</button></div>
             <div><h2>或加入朋友房間</h2><input type="text" id="peer-id-input" placeholder="貼上房主 ID"><button onclick="joinRoom()" style="margin-top:6px;">加入對戰</button></div>
-            <div class="pc-hint">💻 電腦：WASD/方向鍵移動 · 滑鼠瞄準 · 左鍵/空白鍵射擊<br>📱 手機：左搖桿移動 · 右搖桿按住連發 / 放開單發</div>
+            <div class="pc-hint">💻 電腦：WASD/方向鍵移動 · 滑鼠瞄準 · 左鍵/空白鍵射擊<br>📱 手機：左半屏拖動移動 · 右半屏按住連發 / 放開單發</div>
         </div>
         <div class="col" style="border-left: 1px solid #28374d; padding-left: 15px;">
             <div><h2>2. 參戰名單 (最多4部)</h2><div class="slot-list" id="slot-list"></div></div>
@@ -150,8 +157,10 @@
     <button id="btn-exit" onclick="exitGame()">✕ 退出大廳</button>
     <div id="scoreboard"></div><div id="zone-alert"></div><div id="kill-feed"></div><div id="round-banner"></div><div id="spectator-bar"></div>
     <canvas id="gameCanvas" width="1000" height="560"></canvas>
-    <div id="joy-move" class="joystick-zone"><div class="joy-label">移動</div><div class="joystick-knob" id="knob-move"></div></div>
-    <div id="joy-aim" class="joystick-zone"><div class="joy-label">瞄準 / 按住連發</div><div class="joystick-knob" id="knob-aim"></div></div>
+    <div id="zone-left" class="touch-half"><div class="touch-hint">左半屏任意位置拖動移動</div></div>
+    <div id="zone-right" class="touch-half"><div class="touch-hint">右半屏任意位置瞄準射擊</div></div>
+    <div id="base-move" class="joystick-base"><div class="joystick-knob" id="knob-move"></div></div>
+    <div id="base-aim" class="joystick-base"><div class="joystick-knob" id="knob-aim"></div></div>
 </div>
 <script>
 function toggleFullscreen() {
@@ -422,49 +431,63 @@ function returnToLobby(msg) {
 const BASE_ZOOM = ('ontouchstart' in window) ? 0.58 : 0.65;
 let spectateSlot = null;
 
-function setupJoystick(zoneId, knobId, onUpdate, onRelease) {
+function setupDynamicJoystick(zoneId, baseId, knobId, onUpdate, onRelease) {
     const zone = document.getElementById(zoneId);
+    const base = document.getElementById(baseId);
     const knob = document.getElementById(knobId);
-    const maxDist = 38;
+    const maxDist = 42;
     let touchId = null;
+    let originX = 0, originY = 0;
 
     zone.addEventListener('touchstart', e => {
         e.preventDefault();
         const t = e.changedTouches.item(0);
-        if (touchId === null && t) { touchId = t.identifier; handleMove(t); }
+        if (touchId === null && t) {
+            touchId = t.identifier;
+            originX = t.clientX;
+            originY = t.clientY;
+            base.style.left = originX + 'px';
+            base.style.top = originY + 'px';
+            base.style.display = 'block';
+            knob.style.transform = 'translate(0px, 0px)';
+            onUpdate(0, 0, localInput.aimAngle, false);
+        }
     });
+
     zone.addEventListener('touchmove', e => {
         e.preventDefault();
-        for (let t of e.changedTouches) if (t.identifier === touchId) handleMove(t);
+        for (let t of e.changedTouches) {
+            if (t.identifier === touchId) {
+                let dx = t.clientX - originX;
+                let dy = t.clientY - originY;
+                const dist = Math.hypot(dx, dy);
+                if (dist > maxDist) { dx = (dx / dist) * maxDist; dy = (dy / dist) * maxDist; }
+                knob.style.transform = `translate(${dx}px, ${dy}px)`;
+                onUpdate(dx / maxDist, dy / maxDist, Math.atan2(dy, dx), dist > 10);
+            }
+        }
     });
+
     const endTouch = e => {
         for (let t of e.changedTouches) {
             if (t.identifier === touchId) {
-                touchId = null; knob.style.transform = 'translate(0px, 0px)';
+                touchId = null;
+                base.style.display = 'none';
+                knob.style.transform = 'translate(0px, 0px)';
                 if (onRelease) onRelease();
             }
         }
     };
     zone.addEventListener('touchend', endTouch);
     zone.addEventListener('touchcancel', endTouch);
-
-    function handleMove(touch) {
-        const rect = zone.getBoundingClientRect();
-        let dx = touch.clientX - (rect.left + rect.width / 2);
-        let dy = touch.clientY - (rect.top + rect.height / 2);
-        const dist = Math.hypot(dx, dy);
-        if (dist > maxDist) { dx = (dx / dist) * maxDist; dy = (dy / dist) * maxDist; }
-        knob.style.transform = `translate(${dx}px, ${dy}px)`;
-        onUpdate(dx / maxDist, dy / maxDist, Math.atan2(dy, dx), dist > 12);
-    }
 }
 
-setupJoystick('joy-move', 'knob-move', (nx, ny) => {
+setupDynamicJoystick('zone-left', 'base-move', 'knob-move', (nx, ny) => {
     localInput.moveX = nx; localInput.moveY = ny;
 }, () => { localInput.moveX = 0; localInput.moveY = 0; });
 
 let isAiming = false;
-setupJoystick('joy-aim', 'knob-aim', (nx, ny, angle, active) => {
+setupDynamicJoystick('zone-right', 'base-aim', 'knob-aim', (nx, ny, angle, active) => {
     if (active) {
         localInput.aimAngle = angle; localInput.holding = true; isAiming = true;
     } else {
@@ -481,8 +504,10 @@ let usingPC = false;
 function hideTouchJoysticks() {
     if (!usingPC) {
         usingPC = true;
-        document.getElementById('joy-move').style.display = 'none';
-        document.getElementById('joy-aim').style.display = 'none';
+        document.getElementById('zone-left').style.display = 'none';
+        document.getElementById('zone-right').style.display = 'none';
+        document.getElementById('base-move').style.display = 'none';
+        document.getElementById('base-aim').style.display = 'none';
     }
 }
 
@@ -704,13 +729,18 @@ function updateSpectatorUI() {
         lastSpecState = '';
         bar.style.display = 'none';
         if (!usingPC && gameStarted && !roundEnding) {
-            document.getElementById('joy-move').style.display = 'block';
-            document.getElementById('joy-aim').style.display = 'block';
+            document.getElementById('zone-left').style.display = 'block';
+            document.getElementById('zone-right').style.display = 'block';
         }
         return;
     }
     if (spectateSlot === null || (spectateSlot !== 'all' && !alive.some(p => p.slot === spectateSlot))) spectateSlot = alive.at(0).slot;
-    if (!usingPC) { document.getElementById('joy-move').style.display = 'none'; document.getElementById('joy-aim').style.display = 'none'; }
+    if (!usingPC) {
+        document.getElementById('zone-left').style.display = 'none';
+        document.getElementById('zone-right').style.display = 'none';
+        document.getElementById('base-move').style.display = 'none';
+        document.getElementById('base-aim').style.display = 'none';
+    }
     bar.style.display = 'flex';
     const currentState = `${spectateSlot}_${usingPC}_${alive.map(p => p.slot).join(',')}`;
     if (currentState !== lastSpecState) {
