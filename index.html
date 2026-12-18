@@ -66,9 +66,61 @@
   .live-room-item:hover { border-color: #fde047; }
   .game-badge-p { background: #f59e0b; color: #111; font-size: 0.72rem; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
   .game-badge-t { background: #38bdf8; color: #082f49; font-size: 0.72rem; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
+  #wx-mask {
+    display: none; position: fixed; inset: 0; background: rgba(5, 10, 15, 0.94);
+    z-index: 99999; flex-direction: column; justify-content: center; align-items: center;
+    padding: 24px; text-align: center; backdrop-filter: blur(6px);
+  }
+  .wx-arrow-box {
+    position: fixed; top: 14px; right: 16px; display: flex; flex-direction: column;
+    align-items: flex-end; gap: 6px; animation: wxBounce 1.2s infinite;
+  }
+  .wx-arrow { font-size: 32px; color: #facc15; line-height: 1; font-weight: bold; }
+  .wx-tag {
+    background: #eab308; color: #0f172a; font-weight: bold; font-size: 14px;
+    padding: 6px 14px; border-radius: 10px; box-shadow: 0 4px 12px rgba(234, 179, 8, 0.4);
+  }
+  @keyframes wxBounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-6px); }
+  }
+  .wx-card {
+    background: #0d3b26; border: 2px solid #eab308; border-radius: 18px;
+    padding: 26px 22px; max-width: 340px; width: 100%; color: #f8fafc;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+  }
+  .wx-title { font-size: 20px; font-weight: bold; color: #facc15; margin-bottom: 12px; }
+  .wx-desc { font-size: 14px; color: #cbd5e1; line-height: 1.6; margin-bottom: 16px; }
+  .wx-steps {
+    background: rgba(0, 0, 0, 0.35); border-radius: 12px; padding: 12px 14px;
+    font-size: 14px; line-height: 1.8; color: #fff; font-weight: bold; margin-bottom: 14px;
+  }
+  .wx-note { font-size: 12px; color: #94a3b8; }
 </style>
 </head>
 <body>
+<div id="wx-mask">
+  <div class="wx-arrow-box">
+    <div class="wx-arrow">↗</div>
+    <div class="wx-tag">點擊右上角「...」</div>
+  </div>
+  <div class="wx-card">
+    <div class="wx-title">⚠️ 請用手機瀏覽器打開</div>
+    <div class="wx-desc">為避免微信內建網頁切出覆訊息時斷線，本平台必須使用手機瀏覽器遊玩：</div>
+    <div class="wx-steps">
+      1. 點擊右上角「...」<br>
+      2. 選擇「在瀏覽器中打開」（Safari / Chrome）
+    </div>
+    <div class="wx-note">（跳轉後會自動保留房號，無需重新輸入）</div>
+  </div>
+</div>
+<script>
+(function checkWeChat() {
+  if (/MicroMessenger/i.test(navigator.userAgent)) {
+    document.getElementById('wx-mask').style.display = 'flex';
+  }
+})();
+</script>
 <div class="container">
   <div class="header">
     <h1>🎮 以李會友 遊戲平台</h1>
@@ -174,7 +226,7 @@ updatePreview();
 function saveGlobalName() { localStorage.setItem('pk5_name', nameInp.value.trim()); }
 
 function handleAvatarUpload(e) {
-  const file = e.target.files[0];
+  const file = e.target.files.item(0);
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(ev) {
@@ -265,4 +317,3 @@ setInterval(renderPlatformRooms, 4000);
 </script>
 </body>
 </html>
-
