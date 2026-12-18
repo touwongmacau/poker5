@@ -185,8 +185,13 @@
                     <img id="lobby-my-avatar" class="avatar-sm" alt="頭像">
                     <input type="text" id="tank-name-input" placeholder="輸入暱稱（留空自動命名）" maxlength="10" oninput="saveTankName()">
                 </div>
-                <div class="id-box" id="my-id">連線元件載入中...</div>
-                <button class="btn-sub" onclick="shareTankRoom()" style="margin-top:4px;">📤 分享 4 位數邀請連結</button>
+                <div id="pre-room-panel">
+                    <button class="btn-start" style="margin-top:0;" onclick="createTankRoom()">➕ 開設新房間</button>
+                </div>
+                <div id="in-room-panel" class="hidden">
+                    <div class="id-box" id="my-id">連線元件載入中...</div>
+                    <button class="btn-sub" onclick="shareTankRoom()" style="margin-top:4px;">📤 分享 4 位數邀請連結</button>
+                </div>
             </div>
             <div>
                 <div style="font-size:12px; color:#93c5fd; font-weight:bold; margin-bottom:3px;">🏠 開放房間（點擊加入或輸入房號）</div>
@@ -202,10 +207,11 @@
                 <h2><span>2. 參戰名單 (最多4部)</span><button class="nav-pill" onclick="openFullLogs()">📜 複盤</button></h2>
                 <div class="slot-list" id="slot-list"></div>
             </div>
-            <div id="host-controls">
+            <div id="host-controls" class="hidden">
                 <button class="btn-sub" onclick="addAI()">+ 加入 AI 電腦對手</button>
                 <button class="btn-start" onclick="startGame()">🚀 開始對戰</button>
             </div>
+            <button id="btn-leave-room" class="btn-sub hidden" style="background:#7f1d1d;" onclick="leaveTankRoom()">🚪 離開房間</button>
             <p id="status-text" style="font-size: 12px; color: #fde047; text-align: center; min-height:16px;"></p>
         </div>
     </div>
@@ -264,7 +270,6 @@
         <button style="margin-top:12px;" onclick="closeFullLogs()">關閉複盤</button>
     </div>
 </div>
-
 <script>
 (function buildAppIconFallback() {
     const c = document.createElement('canvas'); c.width = 512; c.height = 512;
@@ -405,9 +410,10 @@ function generateChaoticMap() {
     return shapes;
 }
 
-let isHost = true;
+let inRoom = false;
+let isHost = false;
 let mySlot = 0;
-let roomCode = Math.floor(1000 + Math.random() * 9000).toString();
+let roomCode = '';
 let gameStarted = false;
 let roundEnding = false;
 let matchStartTime = 0;
@@ -473,9 +479,26 @@ function openFullLogs() {
 }
 function closeFullLogs() { document.getElementById('logs-modal').classList.add('hidden'); }
 
-function resetHostState() {
+function resetToIdleLobby() {
+    inRoom = false;
+    isHost = false;
+    mySlot = 0;
+    roomCode = '';
+    players = Array.of();
+    document.getElementById('pre-room-panel').classList.remove('hidden');
+    document.getElementById('in-room-panel').classList.add('hidden');
+    document.getElementById('host-controls').classList.add('hidden');
+    document.getElementById('btn-leave-room').classList.add('hidden');
+    renderLobby();
+    renderTankRoomList();
+}
+resetToIdleLobby();
+
+function createTankRoom() {
+    inRoom = true;
     isHost = true;
     mySlot = 0;
+    roomCode = Math.floor(1000 + Math.random() * 9000).toString();
     const myPeerId = (peer && peer.id) ? peer.id : 'local';
     const customName = document.getElementById('tank-name-input').value.trim();
     players = Array.of({
@@ -483,16 +506,21 @@ function resetHostState() {
         name: customName || '玩家1 (房主)', avatar: myAvatar,
         color: PALETTE.at(0).hex, score: 0, kills: 0, ready: false, chatText: '', chatTs: 0
     });
-    document.getElementById('host-controls').style.display = 'block';
+    document.getElementById('pre-room-panel').classList.add('hidden');
+    document.getElementById('in-room-panel').classList.remove('hidden');
+    document.getElementById('host-controls').classList.remove('hidden');
+    document.getElementById('btn-leave-room').classList.remove('hidden');
+    document.getElementById('my-id').innerText = (peer && peer.id) ? ('房號：' + roomCode + '（已連線）') : ('房號：' + roomCode + '（離線單機）');
+    document.getElementById('status-text').innerText = '已開設房間，可分享房號或加入 AI';
     renderLobby();
+    publishTankLobby();
 }
-resetHostState();
 
 (function loadLibs() {
     const s1 = document.createElement('script');
     s1.src = 'https://' + 'unpkg' + '.com/peerjs@1.5.2/dist/peerjs.min.js';
     s1.onload = initPeerNetwork;
-    s1.onerror = () => { document.getElementById('my-id').innerText = '離線模式 (可加 AI 單機玩)'; };
+    s1.onerror = () => { if (inRoom && isHost) document.getElementById('my-id').innerText = '離線模式 (可加 AI 單機玩)'; };
     document.head.appendChild(s1);
 
     const s2 = document.createElement('script');
@@ -531,7 +559,7 @@ function initTankMqtt() {
 }
 
 function publishTankLobby() {
-    if (!isHost || !mqttClient || !mqttClient.connected || !peer || !peer.id) return;
+    if (!inRoom || !isHost || !roomCode || !mqttClient || !mqttClient.connected || !peer || !peer.id) return;
     const hostP = players.at(0);
     const info = {
         hostName: hostP ? hostP.name : '房主',
@@ -547,13 +575,15 @@ function initPeerNetwork() {
     if (typeof Peer === 'undefined') return;
     peer = new Peer();
     peer.on('open', id => {
-        document.getElementById('my-id').innerText = '房號：' + roomCode + '（已連線）';
-        const hostP = players.at(0);
-        if (isHost && hostP) { hostP.peerId = id; renderLobby(); publishTankLobby(); }
+        if (inRoom && isHost) {
+            document.getElementById('my-id').innerText = '房號：' + roomCode + '（已連線）';
+            const hostP = players.at(0);
+            if (hostP) { hostP.peerId = id; renderLobby(); publishTankLobby(); }
+        }
     });
-    peer.on('error', () => { document.getElementById('my-id').innerText = '連線受限 (可加 AI 單機玩)'; });
+    peer.on('error', () => { if (inRoom && isHost) document.getElementById('my-id').innerText = '連線受限 (可加 AI 單機玩)'; });
     peer.on('connection', conn => {
-        if (!isHost || gameStarted || players.length >= 4) { conn.close(); return; }
+        if (!inRoom || !isHost || gameStarted || players.length >= 4) { conn.close(); return; }
         conn.on('open', () => {
             const slot = players.length;
             connections.set(conn.peer, conn);
@@ -594,8 +624,6 @@ function initPeerNetwork() {
         });
     });
 }
-
-
 function renderTankRoomList() {
     const el = document.getElementById('tank-room-list');
     if (!el) return;
@@ -603,7 +631,7 @@ function renderTankRoomList() {
     const list = Array.of();
     lobbyRoomsMap.forEach((r, k) => {
         if (now - r.ts > 600000) lobbyRoomsMap.delete(k);
-        else if (r.code !== roomCode) list.push(r);
+        else if (!inRoom || r.code !== roomCode) list.push(r);
     });
     if (list.length === 0) {
         el.innerHTML = '<div style="color:#64748b; text-align:center; padding:4px 0;">暫無其他開放房間</div>';
@@ -631,13 +659,19 @@ function joinRoomByCode() {
         document.getElementById('status-text').innerText = '正在搜尋房號 ' + code + '（請確認房主在線）...';
         return;
     }
-    if (isHost && mqttClient && mqttClient.connected) {
+    if (inRoom && isHost && roomCode && mqttClient && mqttClient.connected) {
         mqttClient.publish('touwongmacau/tank/lobby/' + roomCode, JSON.stringify({ closed: true }));
     }
+    inRoom = true;
     isHost = false;
     roomCode = code;
-    document.getElementById('host-controls').style.display = 'none';
+    document.getElementById('pre-room-panel').classList.add('hidden');
+    document.getElementById('in-room-panel').classList.remove('hidden');
+    document.getElementById('host-controls').classList.add('hidden');
+    document.getElementById('btn-leave-room').classList.remove('hidden');
+    document.getElementById('my-id').innerText = '已加入房號：' + code;
     document.getElementById('status-text').innerText = '正在連入房號 ' + code + '...';
+
     hostConn = peer.connect(roomInfo.peerId);
     hostConn.on('open', () => {
         const customName = document.getElementById('tank-name-input').value.trim();
@@ -659,7 +693,10 @@ function joinRoomByCode() {
         }
         if (data.type === 'kill') { addKillFeed(data.html); recordBattleLog(data.html); }
         if (data.type === 'fx') spawnExplosion(data.x, data.y, data.color, data.count, data.shake);
-        if (data.type === 'exit') returnToLobby('房主已結束對戰');
+        if (data.type === 'exit') {
+            resetToIdleLobby();
+            document.getElementById('status-text').innerText = '房主已解散房間';
+        }
         if (data.type === 'state') {
             players = data.players; bullets = data.bullets; currentWalls = data.walls;
             elapsedSec = data.elapsedSec || 0;
@@ -670,11 +707,30 @@ function joinRoomByCode() {
             if (roundEnding) refreshRoundBanner(); else showBanner('');
         }
     });
-    hostConn.on('close', () => returnToLobby('已與房主斷開連線'));
+    hostConn.on('close', () => {
+        if (gameStarted) returnToLobby('已與房主斷開連線');
+        resetToIdleLobby();
+        document.getElementById('status-text').innerText = '已與房主斷開連線';
+    });
+}
+
+function leaveTankRoom() {
+    if (isHost) {
+        if (roomCode && mqttClient && mqttClient.connected) {
+            mqttClient.publish('touwongmacau/tank/lobby/' + roomCode, JSON.stringify({ closed: true }));
+        }
+        connections.forEach(c => { if (c.open) { c.send({ type: 'exit' }); c.close(); } });
+        connections.clear();
+    } else if (hostConn) {
+        hostConn.close();
+        hostConn = null;
+    }
+    resetToIdleLobby();
+    document.getElementById('status-text').innerText = '已離開房間';
 }
 
 function addAI() {
-    if (!isHost || players.length >= 4) return;
+    if (!inRoom || !isHost || players.length >= 4) return;
     const slot = players.length;
     players.push({
         slot, type: 'ai', peerId: null, name: '🤖 AI 電腦 ' + slot, avatar: AI_AVATAR,
@@ -684,7 +740,7 @@ function addAI() {
 }
 
 function removeSlot(idx) {
-    if (!isHost || idx === 0) return;
+    if (!inRoom || !isHost || idx === 0) return;
     const removed = players.splice(idx, 1).at(0);
     if (removed && removed.peerId && connections.has(removed.peerId)) {
         connections.get(removed.peerId).close();
@@ -702,6 +758,10 @@ function broadcastLobby() {
 
 function renderLobby() {
     const list = document.getElementById('slot-list');
+    if (!inRoom || players.length === 0) {
+        list.innerHTML = '<div style="color:#64748b; text-align:center; padding:32px 8px; font-size:12px;">請先在左側「➕ 開設新房間」<br>或點擊開放房間加入</div>';
+        return;
+    }
     list.innerHTML = players.map((p, i) => {
         const avSrc = p.avatar || (p.type === 'ai' ? AI_AVATAR : DEFAULT_AVATAR);
         const kickTag = (isHost && i > 0) ? '<span onclick="removeSlot(' + i + ')" style="color:#ef4444; font-weight:bold; cursor:pointer; padding:0 6px;">✕</span>' : '';
@@ -726,7 +786,7 @@ function shareTankRoom() {
 }
 
 function startGame() {
-    if (!isHost) return;
+    if (!inRoom || !isHost) return;
     if (players.length < 2) { document.getElementById('status-text').innerText = '至少需要 2 部坦克（可加 AI）'; return; }
     players.forEach(p => { p.score = 0; p.kills = 0; p.alive = true; p.chatText = ''; p.chatTs = 0; });
     battleLogs = Array.of('🚀 坦克大戰正式開戰！共 ' + players.length + ' 名玩家參戰。');
@@ -743,11 +803,11 @@ function exitGame() {
     if (isHost) {
         players.forEach(p => { p.score = 0; p.kills = 0; });
         connections.forEach(c => { if (c.open) c.send({ type: 'exit' }); });
-        returnToLobby('已退出對戰返回大廳');
+        returnToLobby('已退出對戰返回房間');
     } else {
         if (hostConn) { hostConn.close(); hostConn = null; }
-        resetHostState();
-        returnToLobby('已退出房間');
+        returnToLobby('已退出對戰');
+        resetToIdleLobby();
     }
 }
 
@@ -767,8 +827,6 @@ function returnToLobby(msg) {
     renderLobby();
     publishTankLobby();
 }
-
-
 const BASE_ZOOM = isStandalone ? 0.68 : (('ontouchstart' in window) ? 0.58 : 0.65);
 let spectateSlot = null;
 
