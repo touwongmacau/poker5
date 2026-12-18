@@ -103,6 +103,27 @@
         #joy-aim { right: 32px; }
         .joystick-knob { position: absolute; width: 48px; height: 48px; border-radius: 50%; background: rgba(255, 255, 255, 0.3); top: 36px; left: 36px; pointer-events: none; }
         .joy-label { position: absolute; width: 100%; text-align: center; top: -20px; font-size: 11px; color: rgba(255,255,255,0.4); pointer-events: none; }
+        @media screen and (max-height: 520px) {
+            .lobby-box { padding: 10px 14px; gap: 10px; max-width: 94vw; }
+            h2 { font-size: 14px; margin-bottom: 2px; }
+            .id-box { padding: 5px; font-size: 11px; }
+            input { padding: 5px; font-size: 12px; }
+            button { padding: 6px; font-size: 12px; }
+            .btn-sub { padding: 5px; font-size: 11px; }
+            .btn-start { font-size: 13px; margin-top: 2px; }
+            .slot-list { min-height: 76px; padding: 5px; gap: 3px; }
+            .slot-item { font-size: 11px; padding: 3px 6px; }
+            .pc-hint { display: none; }
+            #btn-exit, #btn-fullscreen { top: 6px; padding: 4px 10px; font-size: 11px; }
+            #scoreboard { top: 6px; padding: 3px 12px; font-size: 12px; gap: 8px; }
+            #zone-alert { top: 34px; font-size: 11px; padding: 3px 10px; }
+            #kill-feed { top: 36px; right: 10px; }
+            .kill-msg { font-size: 11px; padding: 3px 8px; }
+            .joystick-zone { bottom: 14px; width: 102px; height: 102px; }
+            #joy-move { left: 18px; }
+            #joy-aim { right: 18px; }
+            .joystick-knob { width: 40px; height: 40px; top: 29px; left: 29px; }
+        }
     </style>
 </head>
 <body>
@@ -133,36 +154,37 @@
     <div id="joy-aim" class="joystick-zone"><div class="joy-label">瞄準 / 按住連發</div><div class="joystick-knob" id="knob-aim"></div></div>
 </div>
 <script>
+function toggleFullscreen() {
+    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIOS) {
+        const tip = document.getElementById('ios-tip');
+        tip.style.display = (tip.style.display === 'block') ? 'none' : 'block';
+        return;
+    }
+    const docEl = document.documentElement;
+    const reqFS = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
+    const exitFS = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    const isFS = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!isFS && reqFS) {
+        reqFS.call(docEl).catch(() => { alert('請按瀏覽器右上角選單切換全屏，或按 F11'); });
+    } else if (isFS && exitFS) {
+        exitFS.call(document);
+    }
+}
+
 const canvas = document.getElementById('gameCanvas');
 const ctx = canvas.getContext('2d');
 const WORLD_W = 1600;
 const WORLD_H = 1000;
 
-function toggleFullscreen() {
-    const docEl = document.documentElement;
-    const reqFS = docEl.requestFullscreen || docEl.webkitRequestFullscreen || docEl.msRequestFullscreen;
-    const exitFS = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
-    const isFS = document.fullscreenElement || document.webkitFullscreenElement;
-    if (reqFS) {
-        if (!isFS) {
-            reqFS.call(docEl).catch(() => { document.getElementById('ios-tip').style.display = 'block'; });
-        } else if (exitFS) {
-            exitFS.call(document);
-        }
-    } else {
-        const tip = document.getElementById('ios-tip');
-        tip.style.display = (tip.style.display === 'block') ? 'none' : 'block';
-    }
-}
-
-const PALETTE = new Array(
+const PALETTE = Array.of(
     { name: '電光藍', hex: '#00e5ff' },
     { name: '亮金黃', hex: '#ffe600' },
     { name: '洋紅粉', hex: '#ff2a85' },
     { name: '冰晶白', hex: '#f1f5f9' }
 );
 
-const SPAWNS = new Array(
+const SPAWNS = Array.of(
     { x: 110, y: 110, angle: 0.6 },
     { x: WORLD_W - 110, y: WORLD_H - 110, angle: -2.5 },
     { x: WORLD_W - 110, y: 110, angle: 2.5 },
@@ -170,8 +192,8 @@ const SPAWNS = new Array(
 );
 
 function generateChaoticMap() {
-    const shapes = new Array();
-    const centers = new Array();
+    const shapes = Array.of();
+    const centers = Array.of();
     let attempts = 0;
     while (centers.length < 11 && attempts < 150) {
         attempts++;
@@ -209,17 +231,17 @@ let roundEnding = false;
 let roundTimer = null;
 let matchStartTime = 0;
 let elapsedSec = 0;
-let currentWalls = new Array();
-let players = new Array();
-let bullets = new Array();
-let particles = new Array();
+let currentWalls = Array.of();
+let players = Array.of();
+let bullets = Array.of();
+let particles = Array.of();
 let shakeTime = 0;
-let connections = {};
+let connections = new Map();
 let hostConn = null;
-let inputs = new Array();
+let inputs = Array.of();
 let localInput = { moveX: 0, moveY: 0, aimAngle: 0, shoot: false, holding: false };
 let peer = null;
-let cam = { x: 0, y: 0, zoom: 0.72 };
+let cam = { x: 0, y: 0, zoom: 0.65 };
 
 let zone = {
     left: 16, right: WORLD_W - 16, top: 16, bottom: WORLD_H - 16,
@@ -231,7 +253,7 @@ function resetHostState() {
     isHost = true;
     mySlot = 0;
     const myPeerId = (peer && peer.id) ? peer.id : 'local';
-    players = new Array({ slot: 0, type: 'human', peerId: myPeerId, name: '玩家1 (房主)', color: PALETTE.at(0).hex, score: 0, ready: false });
+    players = Array.of({ slot: 0, type: 'human', peerId: myPeerId, name: '玩家1 (房主)', color: PALETTE.at(0).hex, score: 0, ready: false });
     document.getElementById('host-controls').style.display = 'block';
     renderLobby();
 }
@@ -258,7 +280,7 @@ function initPeerNetwork() {
         if (!isHost || gameStarted || players.length >= 4) { conn.close(); return; }
         conn.on('open', () => {
             const slot = players.length;
-            connections[conn.peer] = conn;
+            connections.set(conn.peer, conn);
             players.push({ slot, type: 'human', peerId: conn.peer, name: `玩家${slot + 1}`, color: PALETTE.at(slot).hex, score: 0, ready: false });
             conn.send({ type: 'welcome', slot });
             broadcastLobby();
@@ -277,7 +299,7 @@ function initPeerNetwork() {
             if (data.type === 'ready') markPlayerReady(p.slot);
         });
         conn.on('close', () => {
-            delete connections[conn.peer];
+            connections.delete(conn.peer);
             const idx = players.findIndex(x => x.peerId === conn.peer);
             if (idx > 0) removeSlot(idx);
         });
@@ -297,7 +319,7 @@ function joinRoom() {
         if (data.type === 'start') {
             players = data.players;
             elapsedSec = 0;
-            particles = new Array();
+            particles = Array.of();
             document.getElementById('lobby').style.display = 'none';
             document.getElementById('round-banner').style.display = 'none';
             document.getElementById('kill-feed').innerHTML = '';
@@ -330,9 +352,9 @@ function addAI() {
 function removeSlot(idx) {
     if (!isHost || idx === 0) return;
     const removed = players.splice(idx, 1).at(0);
-    if (removed && removed.peerId && connections[removed.peerId]) {
-        connections[removed.peerId].close();
-        delete connections[removed.peerId];
+    if (removed && removed.peerId && connections.has(removed.peerId)) {
+        connections.get(removed.peerId).close();
+        connections.delete(removed.peerId);
     }
     players.forEach((p, i) => { p.slot = i; p.color = PALETTE.at(i).hex; });
     broadcastLobby();
@@ -340,7 +362,7 @@ function removeSlot(idx) {
 
 function broadcastLobby() {
     renderLobby();
-    Object.values(connections).forEach(c => { if (c.open) c.send({ type: 'lobby', players }); });
+    connections.forEach(c => { if (c.open) c.send({ type: 'lobby', players }); });
 }
 
 function renderLobby() {
@@ -367,14 +389,14 @@ function startGame() {
     document.getElementById('lobby').style.display = 'none';
     gameStarted = true;
     initRound();
-    Object.values(connections).forEach(c => { if (c.open) c.send({ type: 'start', players }); });
+    connections.forEach(c => { if (c.open) c.send({ type: 'start', players }); });
 }
 
 function exitGame() {
     if (roundTimer) { clearTimeout(roundTimer); roundTimer = null; }
     if (isHost) {
         players.forEach(p => p.score = 0);
-        Object.values(connections).forEach(c => { if (c.open) c.send({ type: 'exit' }); });
+        connections.forEach(c => { if (c.open) c.send({ type: 'exit' }); });
         returnToLobby('已退出對戰返回大廳');
     } else {
         if (hostConn) { hostConn.close(); hostConn = null; }
@@ -386,8 +408,8 @@ function exitGame() {
 function returnToLobby(msg) {
     gameStarted = false;
     roundEnding = false;
-    bullets = new Array();
-    particles = new Array();
+    bullets = Array.of();
+    particles = Array.of();
     players.forEach(p => p.score = 0);
     document.getElementById('round-banner').style.display = 'none';
     document.getElementById('spectator-bar').style.display = 'none';
@@ -397,8 +419,7 @@ function returnToLobby(msg) {
     document.getElementById('status-text').innerText = msg || '';
     renderLobby();
 }
-
-const BASE_ZOOM = 0.72;
+const BASE_ZOOM = ('ontouchstart' in window) ? 0.58 : 0.65;
 let spectateSlot = null;
 
 function setupJoystick(zoneId, knobId, onUpdate, onRelease) {
@@ -543,7 +564,7 @@ function updateAI(p) {
 
     if (isBlockedPoint(frontX, frontY) || stuck || p.aiTimer <= 0) {
         const centerAngle = Math.atan2(WORLD_H / 2 - p.y, WORLD_W / 2 - p.x);
-        const candidates = new Array();
+        const candidates = Array.of();
         for (let k = 0; k < 8; k++) {
             const ang = (Math.PI * 2 * k) / 8 + (Math.random() - 0.5) * 0.3;
             const tx = p.x + Math.cos(ang) * 70;
@@ -580,196 +601,132 @@ function updateAI(p) {
         if (angleDiff < 0.25 && p.cd <= 0 && minDist < 1050 && Math.random() < 0.08) inp.shoot = true;
     }
 }
+let bannerText = '';
+let lastSpecState = '';
+let lastBannerHtml = '';
+let roundWinTitle = '';
 
-const BASE_ZOOM = 0.72;
-let spectateSlot = null;
-
-function setupJoystick(zoneId, knobId, onUpdate, onRelease) {
-    const zone = document.getElementById(zoneId);
-    const knob = document.getElementById(knobId);
-    const maxDist = 38;
-    let touchId = null;
-
-    zone.addEventListener('touchstart', e => {
-        e.preventDefault();
-        const t = e.changedTouches.item(0);
-        if (touchId === null && t) { touchId = t.identifier; handleMove(t); }
-    });
-    zone.addEventListener('touchmove', e => {
-        e.preventDefault();
-        for (let t of e.changedTouches) if (t.identifier === touchId) handleMove(t);
-    });
-    const endTouch = e => {
-        for (let t of e.changedTouches) {
-            if (t.identifier === touchId) {
-                touchId = null; knob.style.transform = 'translate(0px, 0px)';
-                if (onRelease) onRelease();
-            }
-        }
-    };
-    zone.addEventListener('touchend', endTouch);
-    zone.addEventListener('touchcancel', endTouch);
-
-    function handleMove(touch) {
-        const rect = zone.getBoundingClientRect();
-        let dx = touch.clientX - (rect.left + rect.width / 2);
-        let dy = touch.clientY - (rect.top + rect.height / 2);
-        const dist = Math.hypot(dx, dy);
-        if (dist > maxDist) { dx = (dx / dist) * maxDist; dy = (dy / dist) * maxDist; }
-        knob.style.transform = `translate(${dx}px, ${dy}px)`;
-        onUpdate(dx / maxDist, dy / maxDist, Math.atan2(dy, dx), dist > 12);
-    }
-}
-
-setupJoystick('joy-move', 'knob-move', (nx, ny) => {
-    localInput.moveX = nx; localInput.moveY = ny;
-}, () => { localInput.moveX = 0; localInput.moveY = 0; });
-
-let isAiming = false;
-setupJoystick('joy-aim', 'knob-aim', (nx, ny, angle, active) => {
-    if (active) {
-        localInput.aimAngle = angle; localInput.holding = true; isAiming = true;
+function showBanner(text) {
+    const el = document.getElementById('round-banner');
+    if (text) {
+        if (text !== lastBannerHtml) { lastBannerHtml = text; el.innerHTML = text; }
+        el.style.display = 'block';
     } else {
-        localInput.holding = false;
-    }
-}, () => {
-    localInput.holding = false;
-    if (isAiming) { localInput.shoot = true; isAiming = false; }
-});
-
-const keysPressed = {};
-let usingPC = false;
-
-function hideTouchJoysticks() {
-    if (!usingPC) {
-        usingPC = true;
-        document.getElementById('joy-move').style.display = 'none';
-        document.getElementById('joy-aim').style.display = 'none';
+        lastBannerHtml = ''; el.style.display = 'none';
     }
 }
 
-window.addEventListener('keydown', e => {
-    hideTouchJoysticks();
-    keysPressed[e.code] = true;
-    if (e.code === 'Space' && gameStarted && !roundEnding) { localInput.shoot = true; localInput.holding = true; }
-    if (gameStarted && spectateSlot !== null) {
-        if (e.code === 'KeyQ') cycleSpectate(-1);
-        if (e.code === 'KeyE') cycleSpectate(1);
+function updateZoneAlertUI() {
+    const el = document.getElementById('zone-alert');
+    if (gameStarted && !roundEnding && zone.alertText) {
+        el.innerText = zone.alertText; el.style.display = 'block';
+    } else {
+        el.style.display = 'none';
     }
-    updateKeyboardMove();
-});
-
-window.addEventListener('keyup', e => {
-    keysPressed[e.code] = false;
-    if (e.code === 'Space') localInput.holding = false;
-    updateKeyboardMove();
-});
-
-function updateKeyboardMove() {
-    let mx = 0, my = 0;
-    if (keysPressed.KeyW || keysPressed.ArrowUp) my -= 1;
-    if (keysPressed.KeyS || keysPressed.ArrowDown) my += 1;
-    if (keysPressed.KeyA || keysPressed.ArrowLeft) mx -= 1;
-    if (keysPressed.KeyD || keysPressed.ArrowRight) mx += 1;
-    const len = Math.hypot(mx, my);
-    localInput.moveX = len > 0 ? mx / len : 0;
-    localInput.moveY = len > 0 ? my / len : 0;
 }
 
-canvas.addEventListener('mousemove', e => {
-    hideTouchJoysticks();
+function triggerExplosion(x, y, color, count, shake) {
+    spawnExplosion(x, y, color, count, shake);
+    if (isHost) connections.forEach(c => { if (c.open) c.send({ type: 'fx', x, y, color, count, shake }); });
+}
+
+function spawnExplosion(x, y, color, count, shake) {
+    if (shake > 0) shakeTime = Math.max(shakeTime, shake);
+    for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = (count > 10 ? 1.8 : 1.0) + Math.random() * (count > 10 ? 5.2 : 2.8);
+        particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: (count > 10 ? 28 : 14) + Math.random() * 14, maxLife: 42, size: (count > 10 ? 2.5 : 1.5) + Math.random() * 2.5, color });
+    }
+}
+
+function confirmNextRound() {
+    if (!roundEnding) return;
+    if (isHost) {
+        markPlayerReady(0);
+    } else if (hostConn && hostConn.open) {
+        hostConn.send({ type: 'ready' });
+        const me = players.find(p => p.slot === mySlot);
+        if (me) me.ready = true;
+        refreshRoundBanner();
+    }
+}
+
+function markPlayerReady(slot) {
+    if (!isHost || !roundEnding) return;
+    const p = players.find(x => x.slot === slot);
+    if (p) p.ready = true;
+    refreshRoundBanner();
+    if (players.every(x => x.ready)) initRound();
+}
+
+function refreshRoundBanner() {
+    const humans = players.filter(p => p.type === 'human');
+    const readyCount = humans.filter(p => p.ready).length;
     const me = players.find(p => p.slot === mySlot);
-    if (!me) return;
-    const rect = canvas.getBoundingClientRect();
-    const worldMouseX = ((e.clientX - rect.left) * (canvas.width / rect.width)) / cam.zoom + cam.x;
-    const worldMouseY = ((e.clientY - rect.top) * (canvas.height / rect.height)) / cam.zoom + cam.y;
-    localInput.aimAngle = Math.atan2(worldMouseY - me.y, worldMouseX - me.x);
-});
-
-canvas.addEventListener('mousedown', e => {
-    if (e.button === 0 && gameStarted && !roundEnding) {
-        hideTouchJoysticks();
-        localInput.shoot = true;
-        localInput.holding = true;
-    }
-});
-
-window.addEventListener('mouseup', e => { if (e.button === 0) localInput.holding = false; });
-
-function lerpAngle(a, b, t) {
-    let diff = b - a;
-    while (diff < -Math.PI) diff += Math.PI * 2;
-    while (diff > Math.PI) diff -= Math.PI * 2;
-    return a + diff * t;
+    const iAmReady = me ? me.ready : false;
+    const btnText = iAmReady ? `⏳ 等待其他玩家 (${readyCount}/${humans.length})` : `✅ 確認開始下一局 (${readyCount}/${humans.length})`;
+    bannerText = `${roundWinTitle}<div style="font-size:13px; color:#94a3b8; margin-top:6px;">所有玩家按確認後開始下一局</div><button class="btn-ready ${iAmReady ? 'done' : ''}" onmousedown="event.stopPropagation(); confirmNextRound()" ontouchstart="event.stopPropagation(); confirmNextRound()">${btnText}</button>`;
+    showBanner(bannerText);
 }
 
-function isBlockedPoint(px, py) {
-    const pad = 42;
-    const safeL = Math.max(zone.left, zone.tLeft) + pad;
-    const safeR = Math.min(zone.right, zone.tRight) - pad;
-    const safeT = Math.max(zone.top, zone.tTop) + pad;
-    const safeB = Math.min(zone.bottom, zone.tBottom) - pad;
-    if (px < safeL || px > safeR || py < safeT || py > safeB) return true;
-    return currentWalls.some(w => circleRectHit(px, py, 22, w));
+function triggerKillFeed(html) {
+    addKillFeed(html);
+    if (isHost) connections.forEach(c => { if (c.open) c.send({ type: 'kill', html }); });
 }
 
-function updateAI(p) {
-    if (!inputs.at(p.slot)) inputs.splice(p.slot, 1, { moveX: 0, moveY: 0, aimAngle: p.angle, shoot: false, holding: false });
-    let inp = inputs.at(p.slot);
-
-    if (p.aiDir === undefined) p.aiDir = Math.random() * Math.PI * 2;
-    p.aiTimer = (p.aiTimer || 0) - 1;
-
-    const frontX = p.x + Math.cos(p.aiDir) * 60;
-    const frontY = p.y + Math.sin(p.aiDir) * 60;
-    const stuck = Math.hypot(p.vx, p.vy) < 0.65;
-
-    if (isBlockedPoint(frontX, frontY) || stuck || p.aiTimer <= 0) {
-        const centerAngle = Math.atan2(WORLD_H / 2 - p.y, WORLD_W / 2 - p.x);
-        const candidates = new Array();
-        for (let k = 0; k < 8; k++) {
-            const ang = (Math.PI * 2 * k) / 8 + (Math.random() - 0.5) * 0.3;
-            const tx = p.x + Math.cos(ang) * 70;
-            const ty = p.y + Math.sin(ang) * 70;
-            if (!isBlockedPoint(tx, ty)) {
-                candidates.push({ ang, score: Math.cos(ang - centerAngle) + Math.random() * 0.8 });
-            }
-        }
-        if (candidates.length > 0) {
-            candidates.sort((a, b) => b.score - a.score);
-            p.aiDir = candidates.at(0).ang;
-        } else {
-            p.aiDir = centerAngle;
-        }
-        p.aiTimer = 35 + Math.random() * 45;
-    }
-
-    inp.moveX = Math.cos(p.aiDir) * 0.88;
-    inp.moveY = Math.sin(p.aiDir) * 0.88;
-
-    let target = null, minDist = Infinity;
-    players.forEach(other => {
-        if (other.slot !== p.slot && other.alive) {
-            let d = Math.hypot(other.x - p.x, other.y - p.y);
-            if (d < minDist) { minDist = d; target = other; }
-        }
-    });
-
-    if (target) {
-        if (!p.aiAimOffset || Math.random() < 0.03) p.aiAimOffset = (Math.random() - 0.5) * 0.35;
-        let desiredAngle = Math.atan2(target.y - p.y, target.x - p.x) + p.aiAimOffset;
-        inp.aimAngle = desiredAngle;
-        let angleDiff = Math.abs(Math.atan2(Math.sin(desiredAngle - p.angle), Math.cos(desiredAngle - p.angle)));
-        if (angleDiff < 0.25 && p.cd <= 0 && minDist < 1050 && Math.random() < 0.08) inp.shoot = true;
-    }
+function addKillFeed(html) {
+    const feed = document.getElementById('kill-feed');
+    const div = document.createElement('div');
+    div.className = 'kill-msg';
+    div.innerHTML = html;
+    feed.appendChild(div);
+    setTimeout(() => { if (div.parentNode) div.remove(); }, 3200);
 }
 
+function setSpectate(mode) { spectateSlot = mode; updateSpectatorUI(); }
+
+function cycleSpectate(dir) {
+    const alive = players.filter(p => p.alive);
+    if (alive.length === 0) return;
+    const options = alive.map(p => p.slot).concat(Array.of('all'));
+    let idx = options.indexOf(spectateSlot);
+    idx = (idx + dir + options.length) % options.length;
+    spectateSlot = options.at(idx);
+    updateSpectatorUI();
+}
+
+function updateSpectatorUI() {
+    const bar = document.getElementById('spectator-bar');
+    const me = players.find(p => p.slot === mySlot);
+    const alive = players.filter(p => p.alive);
+    if (!gameStarted || roundEnding || !me || me.alive || alive.length === 0) {
+        if (!roundEnding) spectateSlot = null;
+        lastSpecState = '';
+        bar.style.display = 'none';
+        if (!usingPC && gameStarted && !roundEnding) {
+            document.getElementById('joy-move').style.display = 'block';
+            document.getElementById('joy-aim').style.display = 'block';
+        }
+        return;
+    }
+    if (spectateSlot === null || (spectateSlot !== 'all' && !alive.some(p => p.slot === spectateSlot))) spectateSlot = alive.at(0).slot;
+    if (!usingPC) { document.getElementById('joy-move').style.display = 'none'; document.getElementById('joy-aim').style.display = 'none'; }
+    bar.style.display = 'flex';
+    const currentState = `${spectateSlot}_${usingPC}_${alive.map(p => p.slot).join(',')}`;
+    if (currentState !== lastSpecState) {
+        lastSpecState = currentState;
+        const pcTip = usingPC ? ' (Q/E切換)' : '';
+        const playerBtns = alive.map(p => `<button class="spec-btn ${p.slot === spectateSlot ? 'active' : ''}" style="color:${p.color};" onmousedown="event.stopPropagation(); setSpectate(${p.slot})" ontouchstart="event.stopPropagation(); setSpectate(${p.slot})">${p.name}</button>`).join('');
+        const globalBtn = `<button class="spec-btn ${spectateSlot === 'all' ? 'active' : ''}" style="color:#38bdf8; border-left:1px solid #334155;" onmousedown="event.stopPropagation(); setSpectate('all')" ontouchstart="event.stopPropagation(); setSpectate('all')">🗺️ 全局</button>`;
+        bar.innerHTML = `<span class="spec-label">👁️ 觀戰${pcTip}:</span>` + playerBtns + globalBtn;
+    }
+}
 function initRound() {
     if (!gameStarted) return;
     roundEnding = false; spectateSlot = null; lastSpecState = ''; bannerText = ''; roundWinTitle = '';
     showBanner('');
     document.getElementById('kill-feed').innerHTML = '';
-    bullets = new Array(); particles = new Array(); inputs = new Array();
+    bullets = Array.of(); particles = Array.of(); inputs = Array.of();
     zone = { left: 16, right: WORLD_W - 16, top: 16, bottom: WORLD_H - 16, tLeft: 16, tRight: WORLD_W - 16, tTop: 16, tBottom: WORLD_H - 16, delayFrames: 0, lastAliveCount: players.length, duelFrames: 0, alertText: '' };
     updateZoneAlertUI();
     currentWalls = generateChaoticMap();
@@ -859,7 +816,7 @@ function updatePhysics() {
             updateScoreboard(); updateSpectatorUI(); return;
         }
         if ((inp.shoot || inp.holding) && p.cd <= 0) {
-            bullets.push({ x: p.x + Math.cos(p.angle) * 24, y: p.y + Math.sin(p.angle) * 24, vx: Math.cos(p.angle) * 6.5, vy: Math.sin(p.angle) * 6.5, distLeft: 2100, owner: p.slot, color: p.color, trail: new Array() });
+            bullets.push({ x: p.x + Math.cos(p.angle) * 24, y: p.y + Math.sin(p.angle) * 24, vx: Math.cos(p.angle) * 6.5, vy: Math.sin(p.angle) * 6.5, distLeft: 2100, owner: p.slot, color: p.color, trail: Array.of() });
             p.cd = 45; inp.shoot = false;
         }
     });
@@ -996,7 +953,7 @@ function gameLoop() {
     if (gameStarted) {
         if (isHost) {
             updatePhysics();
-            Object.values(connections).forEach(c => { if (c.open) c.send({ type: 'state', players, bullets, walls: currentWalls, bannerText, elapsedSec, zone, roundEnding }); });
+            connections.forEach(c => { if (c.open) c.send({ type: 'state', players, bullets, walls: currentWalls, bannerText, elapsedSec, zone, roundEnding }); });
         } else if (hostConn && hostConn.open) {
             hostConn.send({ type: 'input', input: localInput });
             localInput.shoot = false;
