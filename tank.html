@@ -63,15 +63,15 @@
         #game-container { position: relative; width: 100vw; height: 100vh; display: flex; justify-content: center; align-items: center; }
         canvas { background: #0b111a; box-shadow: 0 0 30px rgba(0,0,0,0.9); max-width: 100%; max-height: 100%; cursor: crosshair; }
         .hud-side-left {
-            position: absolute; top: 8px; left: 8px; display: flex; flex-direction: column; gap: 4px; z-index: 50; width: 78px;
+            position: fixed; top: 6px; left: max(4px, env(safe-area-inset-left)); display: flex; flex-direction: column; gap: 3px; z-index: 50; width: 64px;
         }
         .hud-btn {
-            width: 100%; padding: 5px 4px; background: rgba(15, 23, 42, 0.78); border: 1px solid rgba(255, 255, 255, 0.22);
-            color: #f8fafc; font-size: 11px; border-radius: 7px; backdrop-filter: blur(4px); text-align: center; white-space: nowrap;
+            width: 100%; padding: 4px 2px; background: rgba(15, 23, 42, 0.72); border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #f8fafc; font-size: 10px; border-radius: 6px; backdrop-filter: blur(3px); text-align: center; white-space: nowrap; overflow: hidden;
         }
         .hud-btn.exit { background: rgba(153, 27, 27, 0.85); border-color: #f87171; font-weight: bold; }
         .hud-btn.exit.confirming { background: #dc2626; color: #fde047; border-color: #fde047; animation: pulseRing 0.9s infinite; }
-        .hud-btn.chat-btn { background: rgba(30, 41, 59, 0.72); border-color: rgba(56, 189, 248, 0.35); color: #e0f2fe; font-size: 10px; padding: 4px 3px; }
+        .hud-btn.chat-btn { background: rgba(30, 41, 59, 0.68); border-color: rgba(56, 189, 248, 0.32); color: #e0f2fe; font-size: 9.5px; padding: 3px 2px; }
         #scoreboard {
             position: absolute; top: 8px; left: 50%; transform: translateX(-50%);
             background: rgba(11, 17, 26, 0.88); padding: 4px 12px; border-radius: 20px;
@@ -118,7 +118,7 @@
         .spec-btn.active { border-color: #fff; box-shadow: 0 0 8px rgba(255,255,255,0.3); }
         .kick-mini { width: auto; padding: 1px 5px; font-size: 10px; background: #ef4444; color: #fff; border-radius: 4px; margin-left: 3px; }
         .touch-half { position: absolute; top: 44px; bottom: 0; width: 50%; touch-action: none; z-index: 30; }
-        #zone-left { left: 86px; width: calc(50% - 86px); }
+        #zone-left { left: 72px; width: calc(50% - 72px); }
         #zone-right { right: 0; }
         .joystick-base {
             display: none; position: fixed; width: 110px; height: 110px;
@@ -141,6 +141,12 @@
         .safari-icons { width: 100%; display: flex; justify-content: space-around; align-items: center; color: #94a3b8; font-size: 14px; padding-top: 2px; }
         .share-circle { display: inline-flex; justify-content: center; align-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid #ff2a55; color: #fff; box-shadow: 0 0 10px #ff2a55; animation: pulseRing 1.4s infinite; }
         @keyframes pulseRing { 0% { transform: scale(0.95); } 50% { transform: scale(1.06); } 100% { transform: scale(0.95); } }
+        @media screen and (max-width: 760px) {
+            .hud-side-left { width: 54px; gap: 2px; }
+            .hud-btn { padding: 3px 1px; font-size: 9px; }
+            .hud-btn.chat-btn { padding: 2.5px 1px; font-size: 8.5px; }
+            #zone-left { left: 60px; width: calc(50% - 60px); }
+        }
         @media screen and (max-height: 410px) {
             .lobby-box { padding: 10px 14px; gap: 12px; width: 96vw; min-height: 88vh; }
             h2 { font-size: 14px; margin-bottom: 2px; }
@@ -148,9 +154,9 @@
             input, button { padding: 6px; font-size: 12px; }
             .slot-list { min-height: 95px; padding: 5px; }
             .room-list-box { min-height: 75px; max-height: 115px; }
-            .hud-side-left { top: 5px; left: 5px; width: 68px; gap: 3px; }
-            .hud-btn { padding: 3px 2px; font-size: 10px; }
-            .hud-btn.chat-btn { padding: 3px 2px; font-size: 9.5px; }
+            .hud-side-left { top: 4px; width: 56px; gap: 2px; }
+            .hud-btn { padding: 3px 1px; font-size: 9.5px; }
+            .hud-btn.chat-btn { padding: 2.5px 1px; font-size: 9px; }
             #btn-fullscreen { top: 5px; padding: 4px 8px; font-size: 11px; }
             #scoreboard { top: 5px; padding: 3px 9px; font-size: 11px; gap: 5px; max-width: 68vw; }
             #zone-alert { top: 31px; font-size: 11px; padding: 2px 10px; }
@@ -1389,6 +1395,17 @@ function updateSpectatorUI() {
     }
 }
 
+function getShuffledSpawns() {
+    const pool = SPAWNS.map(s => ({ x: s.x, y: s.y, angle: s.angle }));
+    for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = pool.at(i);
+        pool.splice(i, 1, pool.at(j));
+        pool.splice(j, 1, tmp);
+    }
+    return pool;
+}
+
 function initRound() {
     if (!gameStarted) return;
     while (spectators.length > 0 && players.length < 4) {
@@ -1411,9 +1428,10 @@ function initRound() {
     };
     updateZoneAlertUI();
     currentWalls = generateChaoticMap();
-    recordBattleLog('🗺️ 新一局開始！已生成隨機霓虹掩體迷宮（含可破壞木箱）。');
+    recordBattleLog('🗺️ 新一局開始！已隨機分配四角出生點並生成迷宮（含可破壞木箱）。');
+    const roundSpawns = getShuffledSpawns();
     players.forEach((p, i) => {
-        const sp = SPAWNS.at(i);
+        const sp = roundSpawns.at(i);
         p.slot = i; p.color = PALETTE.at(i).hex;
         p.x = sp.x; p.y = sp.y; p.vx = 0; p.vy = 0; p.angle = sp.angle;
         p.alive = true; p.cd = 30; p.invulnFrames = 90;
@@ -1422,7 +1440,6 @@ function initRound() {
     });
     updateScoreboard(); updateSpectatorUI();
 }
-
 function formatTime(sec) { return String(Math.floor(sec / 60)).padStart(2, '0') + ':' + String(sec % 60).padStart(2, '0'); }
 
 function updateScoreboard() {
