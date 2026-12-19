@@ -264,6 +264,17 @@
     <div id="base-aim" class="joystick-base"><div class="joystick-knob" id="knob-aim"></div></div>
 </div>
 
+<div id="exit-confirm-modal" class="modal-overlay hidden" onclick="closeExitModal()">
+    <div class="modal-card" style="max-width:340px; text-align:center; border-color:#f87171;" onclick="event.stopPropagation()">
+        <h3 style="color:#fde047; font-size:17px;">🚪 確定要退出對戰嗎？</h3>
+        <p id="exit-modal-desc" style="font-size:13px; color:#e2e8f0; margin-bottom:14px; line-height:1.5;">退出後將返回遊戲大廳。</p>
+        <div style="display:flex; gap:10px;">
+            <button class="btn-danger" style="flex:1; padding:10px;" onclick="closeExitModal(); exitGame()">✅ 確定退出</button>
+            <button class="btn-sub" style="flex:1; padding:10px;" onclick="closeExitModal()">↩️ 繼續觀戰</button>
+        </div>
+    </div>
+</div>
+
 <div id="rules-modal" class="modal-overlay hidden" onclick="closeRules()">
     <div class="modal-card" onclick="event.stopPropagation()">
         <h3>📖 坦克大戰 — 遊戲說明書</h3>
@@ -295,6 +306,7 @@
         <button style="margin-top:12px;" onclick="closeFullLogs()">關閉複盤</button>
     </div>
 </div>
+
 <script>
 (function buildAppIconFallback() {
     const c = document.createElement('canvas'); c.width = 512; c.height = 512;
@@ -984,7 +996,25 @@ function startGame() {
 let exitConfirmTimer = null;
 let exitConfirming = false;
 
+function closeExitModal() {
+    document.getElementById('exit-confirm-modal').classList.add('hidden');
+}
+
 function handleExitClick() {
+    const me = players.find(p => p.slot === mySlot);
+    const isAliveNow = !!(me && me.alive);
+
+    if (!isAliveNow) {
+        const descEl = document.getElementById('exit-modal-desc');
+        if (descEl) {
+            descEl.innerText = isHost
+                ? '你目前為房主，確定退出將結束本場對戰並帶領全員返回大廳。'
+                : '你目前已陣亡／處於觀戰中，退出後將離開目前房間並返回大廳。';
+        }
+        document.getElementById('exit-confirm-modal').classList.remove('hidden');
+        return;
+    }
+
     const btn = document.getElementById('btn-exit');
     if (!exitConfirming) {
         exitConfirming = true;
@@ -1006,6 +1036,7 @@ function handleExitClick() {
 }
 
 function exitGame() {
+    closeExitModal();
     if (isHost) {
         players.forEach(p => { p.score = 0; p.kills = 0; p.roundKills = 0; });
         connections.forEach(c => { if (c.open) c.send({ type: 'exit' }); });
@@ -1016,6 +1047,7 @@ function exitGame() {
 }
 
 function returnToLobby(msg) {
+    closeExitModal();
     gameStarted = false;
     roundEnding = false;
     bullets = Array.of();
@@ -1024,7 +1056,6 @@ function returnToLobby(msg) {
     document.getElementById('round-banner').style.display = 'none';
     document.getElementById('spectator-bar').style.display = 'none';
     document.getElementById('zone-alert').style.display = 'none';
-    document.getElementById('hud-menu-drawer').style.display = 'none';
     document.getElementById('kill-feed').innerHTML = '';
     document.getElementById('lobby').style.display = 'flex';
     document.getElementById('status-text').innerText = msg || '';
