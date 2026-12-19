@@ -370,7 +370,6 @@
         <div id="kill-feed"></div>
         <div id="death-toast"></div>
         <div id="round-banner"></div>
-        <div id="spectator-bar"></div>
         <canvas id="gameCanvas" width="1600" height="1000"></canvas>
         <div id="zone-left" class="touch-half"><div class="touch-hint">左半屏拖動移動</div></div>
         <div id="zone-right" class="touch-half"><div class="touch-hint">右半屏瞄準射擊</div></div>
@@ -407,7 +406,7 @@
         <div class="rules-body">
             <h4>🕹️ 雙平台操控與保護機制</h4>
             • <b>手機橫屏雙搖桿</b>：左半屏拖動控制移動；右半屏拖動瞄準（按住連發、放開單發）。<br>
-            • <b>電腦鍵盤滑鼠</b>：WASD/方向鍵移動，滑鼠瞄準，左鍵/空白鍵射擊（觀戰按 Q/E 切換視角）。<br>
+            • <b>電腦鍵盤滑鼠</b>：WASD/方向鍵移動，滑鼠瞄準，左鍵/空白鍵射擊。<br>
             • <b>開局保護與碰撞</b>：每局首 <b>1.5 秒</b>全場坦克無敵閃爍保護；坦克具備真實實體碰撞體積，不可互相穿透。
             <h4>💥 掩體破壞、炮彈反彈與觀戰</h4>
             • 地圖隨機生成藍色鋼牆（不可破壞）與<b>橙色木箱</b>（中 2 炮爆碎開路）；炮彈最多反彈 <b>3 次</b>並具射程限制。<br>
@@ -435,7 +434,6 @@
         <button class="btn-sub" style="margin-top:10px;" onclick="closeFullLogs()">關閉複盤</button>
     </div>
 </div>
-
 <script>
 (function buildAppIconFallback() {
     const c = document.createElement('canvas'); c.width = 512; c.height = 512;
@@ -1723,33 +1721,8 @@ function updateScoreboard() {
     }).join('<span style="color:#475569;">|</span>');
 }
 
-function getWatchedPlayer() {
-    const aliveList = players.filter(p => p.alive);
-    if (aliveList.length === 0) return players.at(0) || null;
-    return aliveList.at(watchIndex % aliveList.length);
-}
-
-function updateSpectatorBar() {
-    const bar = document.getElementById('spectator-bar');
-    if (!bar) return;
-    const me = players.find(p => p.id === myId);
-    const needSpec = isSpectator || (me && !me.alive);
-    if (!needSpec || roundEnding) {
-        bar.style.display = 'none';
-        return;
-    }
-    const aliveList = players.filter(p => p.alive);
-    if (aliveList.length === 0) {
-        bar.style.display = 'none';
-        return;
-    }
-    const watched = getWatchedPlayer();
-    bar.innerHTML = '<span class="spec-label">👁️ 觀戰視角：</span>' + aliveList.map((p, idx) => {
-        const activeCls = (watched && watched.id === p.id) ? ' active' : '';
-        return '<button class="spec-btn' + activeCls + '" onclick="watchIndex=' + idx + '; updateSpectatorBar();">' + p.name + '</button>';
-    }).join('');
-    bar.style.display = 'flex';
-}
+function getWatchedPlayer() { return null; }
+function updateSpectatorBar() {}
 
 function pushTankChat(senderId, name, text) {
     myChats = myChats.filter(c => c.id !== senderId);
