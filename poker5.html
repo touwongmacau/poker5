@@ -1907,16 +1907,8 @@ function selectTargetForKai(targetId) {
   askConfirm('確定要向【' + tName + '】喊「⚔️ 開」比牌嗎？', { type: 'CHALLENGE', targetId });
 }
 
-function askConfirm(label, actionObj) {
-  pendingConfirm = { label, actionObj };
-  render();
-}
-
-function cancelConfirm() {
-  pendingConfirm = null;
-  render();
-}
-
+function askConfirm(label, actionObj) { pendingConfirm = { label, actionObj }; render(); }
+function cancelConfirm() { pendingConfirm = null; render(); }
 function execConfirmedAction() {
   if (!pendingConfirm) return;
   const act = pendingConfirm.actionObj;

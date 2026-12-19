@@ -100,6 +100,13 @@
             80% { opacity: 1; }
             100% { opacity: 0; }
         }
+        #death-toast {
+            position: absolute; top: 35%; left: 50%; transform: translate(-50%, -50%);
+            background: rgba(15, 23, 42, 0.76); border: 2px solid #f43f5e; color: #f8fafc;
+            padding: 12px 24px; border-radius: 14px; font-size: 18px; font-weight: 900;
+            pointer-events: none; display: none; z-index: 58; text-align: center;
+            box-shadow: 0 6px 24px rgba(0,0,0,0.75); backdrop-filter: blur(4px);
+        }
         #round-banner {
             position: absolute; top: 42%; left: 50%; transform: translate(-50%, -50%);
             background: rgba(11, 17, 26, 0.94); padding: 16px 28px; border-radius: 14px;
@@ -256,7 +263,7 @@
         <button class="hud-btn chat-btn" onclick="sendTankChat('👏 靚炮！')">👏 靚炮</button>
         <button class="hud-btn chat-btn" onclick="sendTankChat('🔥 決一死戰')">🔥 死戰</button>
     </div>
-    <div id="scoreboard"></div><div id="zone-alert"></div><div id="kill-feed"></div><div id="round-banner"></div><div id="spectator-bar"></div>
+    <div id="scoreboard"></div><div id="zone-alert"></div><div id="kill-feed"></div><div id="death-toast"></div><div id="round-banner"></div><div id="spectator-bar"></div>
     <canvas id="gameCanvas" width="1000" height="560"></canvas>
     <div id="zone-left" class="touch-half"><div class="touch-hint">左半屏任意位置拖動移動</div></div>
     <div id="zone-right" class="touch-half"><div class="touch-hint">右半屏任意位置瞄準射擊</div></div>
@@ -306,7 +313,6 @@
         <button style="margin-top:12px;" onclick="closeFullLogs()">關閉複盤</button>
     </div>
 </div>
-
 <script>
 (function buildAppIconFallback() {
     const c = document.createElement('canvas'); c.width = 512; c.height = 512;
@@ -517,10 +523,24 @@ let peer = null;
 let mqttClient = null;
 let lobbyRoomsMap = new Map();
 let cam = { x: 0, y: 0, zoom: 0.65 };
+let tankWakeLock = null;
+
+async function requestTankWakeLock() {
+    try {
+        if ('wakeLock' in navigator && !tankWakeLock) {
+            tankWakeLock = await navigator.wakeLock.request('screen');
+            tankWakeLock.addEventListener('release', () => { tankWakeLock = null; });
+        }
+    } catch (e) {}
+}
+document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && gameStarted) requestTankWakeLock();
+});
 
 let zone = {
     left: 16, right: WORLD_W - 16, top: 16, bottom: WORLD_H - 16,
     tLeft: 16, tRight: WORLD_W - 16, tTop: 16, tBottom: WORLD_H - 16,
+    cx: WORLD_W / 2, cy: WORLD_H / 2,
     delayFrames: 0, lastAliveCount: 4, duelFrames: 0, alertText: ''
 };
 
@@ -600,7 +620,6 @@ function createTankRoom() {
     syncLobbyPanels();
     publishTankLobby();
 }
-
 function closeCreatedRoom() {
     if (isHost && mqttClient && mqttClient.connected && roomCode) {
         mqttClient.publish('touwongmacau/tank/lobby/' + roomCode, JSON.stringify({ closed: true }));
@@ -683,9 +702,7 @@ function initPeerNetwork() {
     peer.on('open', () => { syncLobbyPanels(); });
     peer.on('connection', conn => {
         if (!isHost || !roomCreated) { conn.close(); return; }
-        conn.on('open', () => {
-            connections.set(conn.peer, conn);
-        });
+        conn.on('open', () => { connections.set(conn.peer, conn); });
         conn.on('data', data => {
             if (data.type === 'join_req') {
                 if (roomPwd && data.pwd !== roomPwd) {
@@ -707,14 +724,17 @@ function initPeerNetwork() {
                     spectators.push({ peerId: conn.peer, name: pName, avatar: pAvatar });
                     conn.send({ type: 'welcome', slot: -1, isSpec: true, gameStarted });
                     broadcastLobby();
-                    if (gameStarted) {
-                        conn.send({ type: 'start', players, spectators, isSpec: true });
-                    }
+                    if (gameStarted) conn.send({ type: 'start', players, spectators, isSpec: true });
                 }
                 return;
             }
             const p = players.find(x => x.peerId === conn.peer);
             const sp = spectators.find(x => x.peerId === conn.peer);
+            if (data.type === 'profile_upd') {
+                if (p) { p.name = (data.name || '').trim() || p.name; p.avatar = data.avatar || ''; broadcastLobby(); }
+                else if (sp) { sp.name = (data.name || '').trim() || sp.name; sp.avatar = data.avatar || ''; broadcastLobby(); }
+                return;
+            }
             if (data.type === 'chat' && data.text) {
                 const txt = data.text.slice(0, 14);
                 if (p) { p.chatText = txt; p.chatTs = Date.now(); }
@@ -741,7 +761,6 @@ function initPeerNetwork() {
     });
 }
 syncLobbyPanels();
-
 const TANK_AI_NAMES = Array.of('🤖阿強', '🤖細明', '🤖大文', '🤖阿珍', '🤖發哥');
 
 function renderTankRoomList() {
@@ -1283,6 +1302,17 @@ let lastSpecState = '';
 let lastBannerHtml = '';
 let lastZoneAlertText = '';
 let roundWinTitle = '';
+let countdownFrames = 0;
+let deathToastTimer = null;
+
+function showDeathToast(html) {
+    const el = document.getElementById('death-toast');
+    if (!el) return;
+    el.innerHTML = html;
+    el.style.display = 'block';
+    clearTimeout(deathToastTimer);
+    deathToastTimer = setTimeout(() => { el.style.display = 'none'; }, 2200);
+}
 
 function showBanner(text) {
     const el = document.getElementById('round-banner');
@@ -1379,7 +1409,7 @@ function setSpectate(mode) { spectateSlot = mode; updateSpectatorUI(); }
 function cycleSpectate(dir) {
     const alive = players.filter(p => p.alive);
     if (alive.length === 0) return;
-    const options = alive.map(p => p.slot).concat(Array.of('all'));
+    const options = Array.of('all').concat(alive.map(p => p.slot));
     let idx = options.indexOf(spectateSlot);
     idx = (idx + dir + options.length) % options.length;
     spectateSlot = options.at(idx);
@@ -1402,7 +1432,7 @@ function updateSpectatorUI() {
         }
         return;
     }
-    if (spectateSlot === null || (spectateSlot !== 'all' && !alive.some(p => p.slot === spectateSlot))) spectateSlot = alive.at(0).slot;
+    if (spectateSlot === null || (spectateSlot !== 'all' && !alive.some(p => p.slot === spectateSlot))) spectateSlot = 'all';
     if (!usingPC) {
         document.getElementById('zone-left').style.display = 'none';
         document.getElementById('zone-right').style.display = 'none';
@@ -1415,14 +1445,14 @@ function updateSpectatorUI() {
     if (currentState !== lastSpecState) {
         lastSpecState = currentState;
         const pcTip = usingPC ? ' (Q/E切換)' : '';
+        const globalBtn = '<button class="spec-btn ' + (spectateSlot === 'all' ? 'active' : '') + '" style="color:#38bdf8;" onmousedown="event.stopPropagation(); setSpectate(\'all\')" ontouchstart="event.stopPropagation(); setSpectate(\'all\')">🗺️ 全局</button>';
         const playerBtns = alive.map(p => '<button class="spec-btn ' + (p.slot === spectateSlot ? 'active' : '') + '" style="color:' + p.color + ';" onmousedown="event.stopPropagation(); setSpectate(' + p.slot + ')" ontouchstart="event.stopPropagation(); setSpectate(' + p.slot + ')">' + p.name + '</button>').join('');
-        const globalBtn = '<button class="spec-btn ' + (spectateSlot === 'all' ? 'active' : '') + '" style="color:#38bdf8; border-left:1px solid #334155;" onmousedown="event.stopPropagation(); setSpectate(\'all\')" ontouchstart="event.stopPropagation(); setSpectate(\'all\')">🗺️ 全局</button>';
         let specListHtml = '';
         if (spectators.length > 0) {
             specListHtml = '<span style="font-size:11px; color:#fde68a; border-left:1px solid #334155; padding-left:6px;">觀眾:' +
                 spectators.map(s => s.name + (isHost ? '<button class="kick-mini" onmousedown="event.stopPropagation(); kickTankSpectator(\'' + s.peerId + '\')" ontouchstart="event.stopPropagation(); kickTankSpectator(\'' + s.peerId + '\')">✕</button>' : '')).join(' ') + '</span>';
         }
-        bar.innerHTML = '<span class="spec-label">👁️ 觀戰' + pcTip + ':</span>' + playerBtns + globalBtn + specListHtml;
+        bar.innerHTML = '<span class="spec-label">👁️ 觀戰' + pcTip + ':</span>' + globalBtn + playerBtns + specListHtml;
     }
 }
 
@@ -1439,6 +1469,7 @@ function getShuffledSpawns() {
 
 function initRound() {
     if (!gameStarted) return;
+    requestTankWakeLock();
     while (spectators.length > 0 && players.length < 4) {
         const sp = spectators.shift();
         const slot = players.length;
@@ -1449,23 +1480,30 @@ function initRound() {
         recordBattleLog('👀 觀戰者【' + sp.name + '】已自動補位參戰！');
     }
     roundEnding = false; spectateSlot = null; lastSpecState = ''; bannerText = ''; roundWinTitle = ''; lastZoneAlertText = '';
-    showBanner('');
+    countdownFrames = 180;
+    matchStartTime = Date.now() + 3000;
+    elapsedSec = 0;
+    document.getElementById('death-toast').style.display = 'none';
+    showBanner('<div style="font-size:14px; color:#93c5fd;">👀 請確認自己坦克位置（可先瞄準）</div><div style="font-size:32px; color:#fde047; margin-top:4px;">3</div>');
     document.getElementById('kill-feed').innerHTML = '';
     bullets = Array.of(); particles = Array.of(); inputs = Array.of();
+    const randCx = Math.round(420 + Math.random() * (WORLD_W - 840));
+    const randCy = Math.round(280 + Math.random() * (WORLD_H - 560));
     zone = {
         left: 16, right: WORLD_W - 16, top: 16, bottom: WORLD_H - 16,
         tLeft: 16, tRight: WORLD_W - 16, tTop: 16, tBottom: WORLD_H - 16,
+        cx: randCx, cy: randCy,
         delayFrames: 0, lastAliveCount: players.length, duelFrames: 0, alertText: ''
     };
     updateZoneAlertUI();
     currentWalls = generateChaoticMap();
-    recordBattleLog('🗺️ 新一局開始！已隨機分配四角出生點並生成迷宮（含可破壞木箱）。');
+    recordBattleLog('🗺️ 新一局開始！已隨機分配四角出生點並生成迷宮。');
     const roundSpawns = getShuffledSpawns();
     players.forEach((p, i) => {
         const sp = roundSpawns.at(i);
         p.slot = i; p.color = PALETTE.at(i).hex;
         p.x = sp.x; p.y = sp.y; p.vx = 0; p.vy = 0; p.angle = sp.angle;
-        p.alive = true; p.cd = 30; p.invulnFrames = 90;
+        p.alive = true; p.cd = 15; p.invulnFrames = 90;
         p.ready = (p.type === 'ai');
         inputs.push({ moveX: 0, moveY: 0, aimAngle: sp.angle, shoot: false, holding: false });
     });
@@ -1508,36 +1546,83 @@ function updateZoneLogic(aliveCount) {
     let overtimeShrink = 0;
     if (aliveCount === 2) {
         zone.duelFrames++;
-        if (zone.duelFrames > 1500) overtimeShrink = Math.min(0.18, (zone.duelFrames - 1500) * 0.00012);
+        if (zone.duelFrames > 1500) overtimeShrink = Math.min(0.22, (zone.duelFrames - 1500) * 0.00014);
     } else { zone.duelFrames = 0; }
     const eliminated = Math.max(0, total - aliveCount);
-    const progress = Math.min(1, eliminated / Math.max(1, total - 1)) + overtimeShrink;
-    zone.tLeft = 16 + WORLD_W * 0.26 * progress; zone.tRight = WORLD_W - zone.tLeft;
-    zone.tTop = 16 + WORLD_H * 0.26 * progress; zone.tBottom = WORLD_H - zone.tTop;
+    const progress = Math.min(1, (eliminated / Math.max(1, total - 1)) * 0.65 + overtimeShrink);
+    const finalHalfW = 240;
+    const finalHalfH = 150;
+    const zcx = zone.cx || (WORLD_W / 2);
+    const zcy = zone.cy || (WORLD_H / 2);
+    const targetL = Math.max(16, zcx - finalHalfW);
+    const targetR = Math.min(WORLD_W - 16, zcx + finalHalfW);
+    const targetT = Math.max(16, zcy - finalHalfH);
+    const targetB = Math.min(WORLD_H - 16, zcy + finalHalfH);
+
+    zone.tLeft = 16 + (targetL - 16) * progress;
+    zone.tRight = (WORLD_W - 16) - ((WORLD_W - 16) - targetR) * progress;
+    zone.tTop = 16 + (targetT - 16) * progress;
+    zone.tBottom = (WORLD_H - 16) - ((WORLD_H - 16) - targetB) * progress;
 
     if (zone.delayFrames > 0) {
         zone.delayFrames--;
-        zone.alertText = '⚠️ 安全區即將縮小 (' + Math.ceil(zone.delayFrames / 60) + 's)，請往中央撤離！';
+        zone.alertText = '⚠️ 安全區即將向隨機方位縮小 (' + Math.ceil(zone.delayFrames / 60) + 's)，請往金色十字撤離！';
         updateZoneAlertUI();
         return;
     }
-    const isShrinking = (zone.left < zone.tLeft - 0.5) || (zone.top < zone.tTop - 0.5);
+    const isShrinking = (zone.left < zone.tLeft - 0.5) || (zone.right > zone.tRight + 0.5) || (zone.top < zone.tTop - 0.5) || (zone.bottom > zone.tBottom + 0.5);
     if (isShrinking) {
-        zone.alertText = overtimeShrink > 0 ? '🔥 終極決戰縮圈中！' : '⚠️ 安全區正在緩慢縮小';
-        const shrinkSpeed = 0.48;
+        zone.alertText = overtimeShrink > 0 ? '🔥 終極決戰縮圈中！請往金色十字移動' : '⚠️ 安全區正在向金色十字方向縮小';
+        const shrinkSpeed = 0.52;
         if (zone.left < zone.tLeft) zone.left = Math.min(zone.tLeft, zone.left + shrinkSpeed);
         if (zone.right > zone.tRight) zone.right = Math.max(zone.tRight, zone.right - shrinkSpeed);
-        if (zone.top < zone.tTop) zone.top = Math.min(zone.tTop, zone.top + shrinkSpeed * 0.65);
-        if (zone.bottom > zone.tBottom) zone.bottom = Math.max(zone.tBottom, zone.bottom - shrinkSpeed * 0.65);
+        if (zone.top < zone.tTop) zone.top = Math.min(zone.tTop, zone.top + shrinkSpeed * 0.72);
+        if (zone.bottom > zone.tBottom) zone.bottom = Math.max(zone.tBottom, zone.bottom - shrinkSpeed * 0.72);
         currentWalls = currentWalls.filter(w => w.x + w.w > zone.left + 10 && w.x < zone.right - 10 && w.y + w.h > zone.top + 10 && w.y < zone.bottom - 10);
     } else { zone.alertText = ''; }
     updateZoneAlertUI();
+}
+function notifyVictimDeath(victim, killerHtml) {
+    const msg = '💀 你被 ' + killerHtml + ' 擊殺！';
+    if (victim.slot === mySlot) {
+        showDeathToast(msg);
+        spectateSlot = 'all';
+    } else if (victim.peerId && connections.has(victim.peerId)) {
+        const c = connections.get(victim.peerId);
+        if (c.open) c.send({ type: 'death_toast', html: msg });
+    }
 }
 
 function updatePhysics() {
     inputs.splice(0, 1, localInput);
     if (roundEnding) { refreshRoundBanner(); return; }
-    const nowSec = Math.floor((Date.now() - matchStartTime) / 1000);
+
+    if (countdownFrames > 0) {
+        countdownFrames--;
+        const secLeft = Math.ceil(countdownFrames / 60);
+        if (countdownFrames > 0) {
+            showBanner('<div style="font-size:14px; color:#93c5fd;">👀 請確認自己坦克位置（可先轉動炮管瞄準）</div><div style="font-size:34px; color:#fde047; margin-top:4px;">' + secLeft + '</div>');
+        } else {
+            showBanner('<div style="font-size:28px; color:#4ade80;">🔥 開火！</div>');
+            setTimeout(() => { if (!roundEnding && countdownFrames <= 0) showBanner(''); }, 650);
+        }
+        players.forEach(p => {
+            if (!p.alive) return;
+            if (p.type === 'ai') {
+                const centerAngle = Math.atan2(WORLD_H / 2 - p.y, WORLD_W / 2 - p.x);
+                p.angle = lerpAngle(p.angle, centerAngle, 0.15);
+            } else {
+                const inp = inputs.at(p.slot);
+                if (inp) {
+                    p.angle = lerpAngle(p.angle, inp.aimAngle, 0.28);
+                    inp.shoot = false;
+                }
+            }
+        });
+        return;
+    }
+
+    const nowSec = Math.max(0, Math.floor((Date.now() - matchStartTime) / 1000));
     if (nowSec !== elapsedSec) { elapsedSec = nowSec; updateScoreboard(); }
 
     const aliveBefore = players.filter(p => p.alive).length;
@@ -1590,6 +1675,7 @@ function updatePhysics() {
             p.alive = false;
             triggerExplosion(p.x, p.y, p.color, 28, 12);
             triggerKillFeed('<span style="color:#f43f5e">毒圈</span> 夾死了 <span style="color:' + p.color + '">' + p.name + '</span>');
+            notifyVictimDeath(p, '<span style="color:#f43f5e">毒圈</span>');
             updateScoreboard(); updateSpectatorUI(); return;
         }
         let inp = inputs.at(p.slot) || { shoot: false, holding: false };
@@ -1648,6 +1734,7 @@ function updatePhysics() {
                     killer.kills = (killer.kills || 0) + 1;
                     killer.roundKills = (killer.roundKills || 0) + 1;
                     triggerKillFeed('<span style="color:' + killer.color + '">' + killer.name + '</span> 擊殺 <span style="color:' + p.color + '">' + p.name + '</span>');
+                    notifyVictimDeath(p, '<span style="color:' + killer.color + '">' + killer.name + '</span>');
                 }
                 updateScoreboard(); updateSpectatorUI(); break;
             }
@@ -1672,8 +1759,6 @@ function updatePhysics() {
         updateScoreboard(); updateSpectatorUI(); refreshRoundBanner();
     }
 }
-
-
 function updateCamera() {
     updateSpectatorUI();
     if (spectateSlot === 'all') {
@@ -1729,6 +1814,19 @@ function draw() {
     ctx.strokeRect(zone.left, zone.top, zone.right - zone.left, zone.bottom - zone.top);
     ctx.shadowBlur = 0;
 
+    if (zone.alertText && zone.cx && zone.cy) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(253, 224, 71, 0.65)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash(Array.of(6, 5));
+        ctx.beginPath();
+        ctx.arc(zone.cx, zone.cy, 24, 0, Math.PI * 2);
+        ctx.moveTo(zone.cx - 34, zone.cy); ctx.lineTo(zone.cx + 34, zone.cy);
+        ctx.moveTo(zone.cx, zone.cy - 34); ctx.lineTo(zone.cx, zone.cy + 34);
+        ctx.stroke();
+        ctx.restore();
+    }
+
     for (let i = particles.length - 1; i >= 0; i--) {
         let pt = particles.at(i);
         pt.x += pt.vx; pt.y += pt.vy; pt.vx *= 0.94; pt.vy *= 0.94; pt.life--;
@@ -1754,7 +1852,28 @@ function draw() {
     const nowTs = Date.now();
     players.forEach(p => {
         if (!p.alive) return;
-        const isInvuln = (p.invulnFrames || 0) > 0;
+        const isMe = (p.slot === mySlot);
+        const isInvuln = (p.invulnFrames || 0) > 0 && countdownFrames <= 0;
+
+        if (isMe) {
+            const pulse = Math.sin(nowTs * 0.008) * 6;
+            const isIntro = countdownFrames > 0 || (p.invulnFrames || 0) > 0;
+            const ringR = isIntro ? (36 + pulse) : (26 + pulse * 0.4);
+            ctx.save();
+            ctx.strokeStyle = '#fde047';
+            ctx.lineWidth = isIntro ? 3.5 : 2;
+            ctx.globalAlpha = isIntro ? 0.92 : 0.55;
+            ctx.beginPath(); ctx.arc(p.x, p.y, ringR, 0, Math.PI * 2); ctx.stroke();
+            if (isIntro) {
+                const bounceY = Math.sin(nowTs * 0.01) * 4;
+                ctx.fillStyle = '#fde047';
+                ctx.font = '900 14px sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('▼ 你在這裡', p.x, p.y - 46 + bounceY);
+            }
+            ctx.restore();
+        }
+
         ctx.save();
         if (isInvuln) ctx.globalAlpha = (Math.floor(p.invulnFrames / 6) % 2 === 0) ? 0.45 : 0.9;
         ctx.translate(p.x, p.y); ctx.rotate(p.angle);
@@ -1773,8 +1892,8 @@ function draw() {
 
         ctx.font = 'bold 12px sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillStyle = p.color;
-        ctx.fillText(p.name, p.x, p.y + 30);
+        ctx.fillStyle = isMe ? '#fde047' : p.color;
+        ctx.fillText(isMe ? ('★ ' + p.name) : p.name, p.x, p.y + 30);
 
         if (p.chatText && (nowTs - p.chatTs < 3200)) {
             const tw = ctx.measureText(p.chatText).width + 16;
@@ -1807,7 +1926,7 @@ function gameLoop() {
     if (gameStarted) {
         if (isHost) {
             updatePhysics();
-            connections.forEach(c => { if (c.open) c.send({ type: 'state', players, spectators, bullets, walls: currentWalls, bannerText, elapsedSec, zone, roundEnding }); });
+            connections.forEach(c => { if (c.open) c.send({ type: 'state', players, spectators, bullets, walls: currentWalls, bannerText, elapsedSec, zone, roundEnding, countdownFrames }); });
         } else if (hostConn && hostConn.open) {
             hostConn.send({ type: 'input', input: localInput });
             localInput.shoot = false;
@@ -1820,4 +1939,3 @@ gameLoop();
 </script>
 </body>
 </html>
-
