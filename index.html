@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="以李會友">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<title>以李會友 — 多人聯機遊戲平台 v2.45</title>
+<link rel="manifest" href="manifest.json">
+<title>以李會友 — 多人聯機遊戲平台 v2.46</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body {
@@ -18,9 +19,7 @@
   }
   .hidden { display: none !important; }
   .wrap { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 12px; }
-  .hero-header {
-    text-align: center; padding: 14px 10px 6px 10px;
-  }
+  .hero-header { text-align: center; padding: 14px 10px 6px 10px; }
   .hero-title {
     font-size: 26px; font-weight: 900; color: #fde047; letter-spacing: 2px;
     text-shadow: 0 3px 12px rgba(253, 224, 71, 0.35);
@@ -122,16 +121,14 @@
 
 <div class="wrap">
   <div class="hero-header">
-    <div class="hero-title">★ 以李會友 遊戲平台 ★ <span class="ver-pill">v2.45</span></div>
+    <div class="hero-title">★ 以李會友 遊戲平台 ★ <span class="ver-pill">v2.46</span></div>
     <div class="hero-sub">好友即時開房 · 免下載跨裝置聯機對戰</div>
   </div>
 
-  <div id="ios-home-banner" class="card-panel hidden" style="border-color:#f59e0b; background:rgba(30,27,18,0.92);">
-    <div style="font-size:14px; font-weight:900; color:#fde047; margin-bottom:4px;">📱 iPhone 全屏暢玩小貼士</div>
-    <div style="font-size:12px; color:#e2e8f0; line-height:1.5;">
-      點擊 Safari 底部紅圈 <b>分享鍵</b> ➔ 選 <b>「加入主畫面」</b>，即可將《以李會友》總平台存為桌面圖示，暢玩所有遊戲 100% 無邊框全屏！
-    </div>
-    <div class="safari-guide">
+  <div id="mobile-pwa-banner" class="card-panel hidden" style="border-color:#f59e0b; background:rgba(30,27,18,0.92);">
+    <div style="font-size:14px; font-weight:900; color:#fde047; margin-bottom:4px;">📱 手機全屏暢玩教學（消除頂部網址列）</div>
+    <div id="pwa-guide-text" style="font-size:12px; color:#e2e8f0; line-height:1.55;"></div>
+    <div id="ios-safari-visual" class="safari-guide hidden">
       <div class="safari-icons">
         <span>‹</span><span>›</span>
         <span class="share-circle"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></span>
@@ -160,7 +157,7 @@
       <div>
         <div class="game-icon">🃏</div>
         <div class="game-name">Poker 5（五局決戰）</div>
-        <div class="game-desc">2–6 人直屏單手操作！鬥大細、五揀三鬥牛、終局德州加倍與幸運轉盤懲罰，智勇大比拼。</div>
+        <div class="game-desc">2–6 人直屏單手操作！鬥大細、兩張十點半、三公、4選3廿一點與終局二選一，智勇大比拼。</div>
       </div>
       <button class="game-enter-btn" style="background:#f59e0b; color:#111;">進入 Poker 5 大廳 ➔</button>
     </div>
@@ -183,7 +180,7 @@
   </div>
 
   <div style="text-align:center; font-size:11.5px; color:#64748b; padding-top:2px;">
-    以李會友 遊戲平台 · 版本 v2.45
+    以李會友 遊戲平台 · 版本 v2.46
   </div>
 </div>
 <script>
@@ -268,13 +265,22 @@ function enterGame(target) {
 }
 
 const isWeChatHome = /micromessenger/i.test(navigator.userAgent);
+const isMobileHome = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isIOSHome = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandaloneHome = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
 
 if (isWeChatHome) {
     document.getElementById('wx-guide').classList.remove('hidden');
-} else if (isIOSHome && !isStandaloneHome) {
-    document.getElementById('ios-home-banner').classList.remove('hidden');
+} else if (isMobileHome && !isStandaloneHome) {
+    const banner = document.getElementById('mobile-pwa-banner');
+    const txt = document.getElementById('pwa-guide-text');
+    banner.classList.remove('hidden');
+    if (isIOSHome) {
+        txt.innerHTML = '• 請先用 <b>Safari 瀏覽器</b> 打開本頁，點擊底部紅圈 <b>分享鍵</b> ➔ 選 <b>「加入主畫面」</b>。<br>• 若已存過舊圖示但頂部仍有網址列，請先刪除舊圖示再重新加入主畫面一次即可 100% 滿屏！';
+        document.getElementById('ios-safari-visual').classList.remove('hidden');
+    } else {
+        txt.innerHTML = '• 點擊瀏覽器右上角選單 <b>「⋮」</b> ➔ 選擇 <b>「加到主畫面」</b> 或 <b>「安裝應用程式」</b>，從桌面打開即享 100% 滿屏遊戲體驗！';
+    }
 }
 
 const lobbyMap = new Map();

@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="以李會友 Poker5">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<title>以李會友 Poker5</title>
+<link rel="manifest" href="manifest.json">
+<title>以李會友 Poker5 v2.46</title>
 <style>
   :root { --bg: #0b2919; }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
@@ -154,11 +155,11 @@
   </div>
 </div>
 
-<div id="ios-pwa-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:99990; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center;">
+<div id="mobile-pwa-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:99990; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center;">
   <div style="background:#111827; border:2px solid #f59e0b; border-radius:18px; padding:20px 16px; width:100%; max-width:360px; box-shadow:0 10px 30px rgba(0,0,0,0.95);">
-    <div style="font-size:1.2rem; font-weight:900; color:#fde047; margin-bottom:6px;">📱 建議先存至主畫面（全屏無遮擋）</div>
-    <div style="font-size:0.82rem; color:#cbd5e1; line-height:1.5;">已自動將網址鎖定為<b>《以李會友 遊戲平台》</b>總入口，存好後從桌面圖示打開即享 100% 全屏：</div>
-    <div style="margin:12px 0; background:#1c222d; border-radius:12px; padding:10px 12px; border:1px solid #334155; display:flex; flex-direction:column; align-items:center; gap:8px;">
+    <div style="font-size:1.15rem; font-weight:900; color:#fde047; margin-bottom:6px;">📱 建議先存至主畫面（全屏無網址列）</div>
+    <div id="pk-pwa-sub" style="font-size:0.82rem; color:#cbd5e1; line-height:1.5;"></div>
+    <div id="pk-safari-box" class="hidden" style="margin:12px 0; background:#1c222d; border-radius:12px; padding:10px 12px; border:1px solid #334155; flex-direction:column; align-items:center; gap:8px;">
       <div style="width:100%; background:#2c3340; border-radius:8px; padding:5px 8px; font-size:12px; color:#cbd5e1; font-family:monospace;">touwongmacau.github.io/.../index.html</div>
       <div style="width:100%; display:flex; justify-content:space-around; align-items:center; color:#94a3b8; font-size:16px;">
         <span>‹</span><span>›</span>
@@ -166,12 +167,8 @@
         <span>📖</span><span>❐</span>
       </div>
     </div>
-    <div style="text-align:left; font-size:0.85rem; color:#f8fafc; line-height:1.65; background:rgba(0,0,0,0.4); padding:10px 12px; border-radius:10px; margin-bottom:12px;">
-      1. 點擊下方紅圈 <b>分享鍵 (⬆️)</b><br>
-      2. 往下拉點選 <b>「加入主畫面」</b>（將自動存為「以李會友」總平台）<br>
-      3. 若要立即跟朋友開局，可先點下方按鈕直接入房：
-    </div>
-    <button class="success" style="margin:0;" onclick="dismissIosPwaModal()">▶️ 暫時直接遊玩（繼續入房）</button>
+    <div id="pk-pwa-steps" style="text-align:left; font-size:0.84rem; color:#f8fafc; line-height:1.65; background:rgba(0,0,0,0.4); padding:10px 12px; border-radius:10px; margin:10px 0 12px 0;"></div>
+    <button class="success" style="margin:0;" onclick="dismissPkPwaModal()">▶️ 暫時直接遊玩（繼續入房）</button>
   </div>
 </div>
 
@@ -278,17 +275,21 @@
   <div class="modal-card" onclick="event.stopPropagation()">
     <h3 style="color:#fde047; font-size:1.25rem; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
       <span>📖 Poker 5 — 遊戲說明書</span>
-      <span style="font-size:0.75rem; background:rgba(253,224,71,0.18); color:#fde047; border:1px solid rgba(253,224,71,0.45); padding:2px 8px; border-radius:10px;">v2.45</span>
+      <span style="font-size:0.75rem; background:rgba(253,224,71,0.18); color:#fde047; border:1px solid rgba(253,224,71,0.45); padding:2px 8px; border-radius:10px;">v2.46</span>
     </h3>
     <div class="rules-text">
-      <h4>🎯 遊戲目標（五局制 · 越低分越勝）</h4>
-      • 支援 <b>2 至 6 人</b>同桌對戰，每人共發 5 張牌進行 5 小局對決，<b>失分最少者奪冠</b>。
-      <h4>🃏 五局流程與勝負規則</h4>
-      • <b>第 1～3 局（單張鬥大細）</b>：A 最大，2 最小；同點比花色（♠ &gt; ♥ &gt; ♣ &gt; ♦）。每局最大者可指定任意一位對手執行懲罰。<br>
-      • <b>第 4 局（五揀三 · 鬥牛三張）</b>：從 5 張手牌選出 3 張（其餘 2 張作廢）；若 3 張點數總和為 10 的倍數即成「牛」，否則比最大單張。<br>
-      • <b>第 5 局（終局二選一 · 德州加倍）</b>：從最後 2 張手牌挑選 1 張與桌面 4 張明牌組成 5 張牌型比拼（同花順 &gt; 四條 &gt; 葫蘆 &gt; 同花 &gt; 順子 &gt; 三條 &gt; 兩對 &gt; 一對 &gt; 高牌），本局<b>失分雙倍</b>！
-      <h4>💥 幸運轉盤與加倍罰分</h4>
-      • 被點名受罰者觸發幸運轉盤（<b>1/6 機率安全過關</b>，5/6 機率扣 1～3 分，第 5 局乘以 2 倍）；被指定者可按「反彈/加倍」反擊！
+      <h4>🎯 基本規則與計分</h4>
+      • 2～6人（含 AI 電腦）遊玩，開局每人 <b>0 分</b>，共玩 5 局，每局派 1 張新牌累積手牌。<br>
+      • 亮過的牌全程保持<b>明牌</b>；5 局完結後<b>失分最低者勝</b>。
+      <h4>⚔️ 話事人行動（「開」與「投降」）</h4>
+      • <b>⚔️ 開</b>：點擊未開牌對手頭像發起挑戰，雙方亮牌比拼。話事人贏則對手 <b>+1 失分</b>並接棒話事；話事人輸則自己 <b>+2 失分</b>並繼續話事。<br>
+      • <b>🏳️ 投降</b>：話事人若覺牌力不足，可隨時選擇投降（自己 <b>+1 失分</b>並即時結束本局，保留話事權進入下一局）。
+      <h4>🃏 五局小遊戲玩法</h4>
+      • <b>第 1 局（鬥大細）</b>：首位話事人決定本局玩「鬥大」或「鬥細」（A最大、2最小；黑桃>紅心>梅花>方塊）。<br>
+      • <b>第 2 局（兩張十點半）</b>：A=1點，2-10按面值，J/Q/K=0.5點。兩張總和越接近 10.5 點越勝，間距相同則打和（雙方亮牌不扣分，話事權不變）。<br>
+      • <b>第 3 局（三公）</b>：三條 > 混三公 > 9至0點（J/Q/K/10=0點，取個位數）。平手比公仔數 > 最大單張（K最大）。<br>
+      • <b>第 4 局（4選3 廿一點）</b>：秘密選 3 張出戰，A=1或11，J/Q/K=10。≤21點贏爆煲；越近21越勝。<br>
+      • <b>第 5 局（終局二選一）</b>：由第 4 局最後輸家決定玩 <b>鬥牛</b>（五花牛>炸彈>牛牛>牛九..牛一>沒牛）或 <b>德州撲克</b>（同花順>四條>葫蘆>同花>順子>三條>兩對>一對>高牌）。
     </div>
     <button class="success" style="margin-top:12px;" onclick="closeRules()">明白，關閉說明</button>
   </div>
@@ -327,8 +328,7 @@
 </div>
 
 <script>
-<script>
-(function buildAppIconFallback() {
+(function buildPokerIcon() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const g = c.getContext('2d');
   g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512);
@@ -350,19 +350,9 @@
   g.fillStyle = '#fff'; g.fill(); g.lineWidth = 14; g.strokeStyle = '#000'; g.stroke();
   const dataUrl = c.toDataURL('image/png');
   const testImg = new Image();
-  testImg.onerror = () => {
-    document.querySelectorAll('link[rel*="icon"]').forEach(el => { el.href = dataUrl; });
-  };
+  testImg.onerror = () => { document.querySelectorAll('link[rel*="icon"]').forEach(el => { el.href = dataUrl; }); };
   testImg.src = 'icon.png';
 })();
-
-const s = document.createElement('script');
-s.src = 'https://unpkg.' + 'com/mqtt@5.10.1/dist/mqtt.min.js';
-document.head.appendChild(s);
-
-const SUITS = ['♠', '♥', '♣', '♦'];
-const RANKS = ['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
-const TOPIC_PREFIX = 'touwongmacau/poker5/';
 
 const DEFAULT_AVATAR = (() => {
   const c = document.createElement('canvas'); c.width = 72; c.height = 72;
@@ -383,46 +373,117 @@ const AI_AVATAR = (() => {
   return c.toDataURL('image/png');
 })();
 
-let client = null, isHost = false;
-let myId = localStorage.getItem('pk5_uid') || ('u_' + Math.random().toString(36).slice(2, 9));
-localStorage.setItem('pk5_uid', myId);
-let myAvatar = localStorage.getItem('pk5_avatar') || '';
-let roomCode = '', roomPwd = '', state = null, selectedR4Indices = [];
-let activeRooms = {}, hbTimer = null, pingTimer = null, joinRetryTimer = null;
-let lastResultShownId = null, lastStageShownId = null, pendingStageData = null;
-let vsTimers = [], stageTimers = [], cannonTimers = [], autoNextTimer = null, wakeLock = null;
-let animatedRound = 0, dealAnimReadyRound = 0, aiTimer = null, vsAnimFinished = false;
-let pendingConfirm = null, chatCooldownUntil = 0, lastHubSig = '';
-
-function changeUid() {
-  if (!confirm('確定要重設玩家身份嗎？（若同一裝置開分頁測試，重設後即可當成新玩家加入同一間房）')) return;
-  myId = 'u_' + Math.random().toString(36).slice(2, 9);
+let myId = localStorage.getItem('pk5_uid');
+if (!myId) {
+  myId = 'u_' + Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-3);
   localStorage.setItem('pk5_uid', myId);
-  alert('✅ 已生成全新玩家身份 ID！');
 }
 
-function updateAvatarPreview() {
-  const el = document.getElementById('avatar-preview');
-  if (el) el.src = myAvatar || DEFAULT_AVATAR;
+let myAvatar = localStorage.getItem('pk5_avatar') || '';
+const savedPkName = localStorage.getItem('pk5_name') || '';
+document.getElementById('avatar-preview').src = myAvatar || DEFAULT_AVATAR;
+if (savedPkName) document.getElementById('player-name').value = savedPkName;
+
+const isWeChatPk = /micromessenger/i.test(navigator.userAgent);
+const isMobilePk = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isIOSPk = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalonePk = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
+
+const initPkParams = new URLSearchParams(window.location.search);
+let pendingPkAutoJoin = (initPkParams.get('room') || '').replace(/^poker5-|^tank-game-/, '');
+if (!/^\d{4}$/.test(pendingPkAutoJoin)) pendingPkAutoJoin = '';
+
+(function initPkDeviceGuide() {
+  if (isWeChatPk) {
+    document.getElementById('wx-guide').classList.remove('hidden');
+    return;
+  }
+  if (isMobilePk && !isStandalonePk) {
+    const baseDir = window.location.pathname.replace(/[^/]*$/, '');
+    window.history.replaceState({}, '', baseDir + 'index.html');
+    document.title = '以李會友 遊戲平台';
+    const metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (metaTitle) metaTitle.setAttribute('content', '以李會友');
+
+    const subEl = document.getElementById('pk-pwa-sub');
+    const stepsEl = document.getElementById('pk-pwa-steps');
+    const safariBox = document.getElementById('pk-safari-box');
+
+    if (isIOSPk) {
+      if (subEl) subEl.innerHTML = '已自動將網址鎖定為<b>《以李會友 遊戲平台》</b>總入口，存好後從桌面圖示打開即享 100% 全屏無網址列：';
+      if (safariBox) { safariBox.classList.remove('hidden'); safariBox.style.display = 'flex'; }
+      if (stepsEl) stepsEl.innerHTML = '1. 請用 <b>Safari 瀏覽器</b> 點擊紅圈 <b>分享鍵 (⬆️)</b> ➔ 選 <b>「加入主畫面」</b><br>2. 若要立即跟朋友開局，可先點下方按鈕直接入房：';
+    } else {
+      if (subEl) subEl.innerHTML = '建議將<b>《以李會友 遊戲平台》</b>加到手機桌面，打開即享 100% 全屏無網址列：';
+      if (safariBox) safariBox.classList.add('hidden');
+      if (stepsEl) stepsEl.innerHTML = '1. 點擊瀏覽器右上角選單 <b>「⋮」</b> ➔ 選 <b>「加到主畫面」</b> 或 <b>「安裝應用程式」</b><br>2. 若要立即跟朋友開局，可先點下方按鈕直接入房：';
+    }
+    document.getElementById('mobile-pwa-modal').classList.remove('hidden');
+  }
+})();
+
+function dismissPkPwaModal() {
+  document.getElementById('mobile-pwa-modal').classList.add('hidden');
+  const baseDir = window.location.pathname.replace(/[^/]*$/, '');
+  window.history.replaceState({}, '', baseDir + 'poker5.html');
+  document.title = '以李會友 Poker5 v2.46';
+  const metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (metaTitle) metaTitle.setAttribute('content', '以李會友 Poker5');
+  if (typeof schedulePkAutoJoin === 'function') schedulePkAutoJoin();
 }
+
+function goPlatformHome() {
+  if (isHost && roomCode && mqttClient && mqttClient.connected) {
+    mqttClient.publish('touwongmacau/poker5/lobby/' + roomCode, JSON.stringify({ closed: true }));
+  }
+  setTimeout(() => { window.location.assign('index.html'); }, 80);
+}
+let peer = null;
+let myPeerId = '';
+let isHost = false;
+let roomCode = '';
+let hostConn = null;
+let guestConns = new Map();
+let mqttClient = null;
+let openRoomsMap = new Map();
+let state = null;
+let roomStats = {};
+let selectedR4Indices = Array.of();
+let lastResultSig = '';
+let lastStageSig = '';
+let animatedRound = 0;
+let dealAnimReadyRound = 0;
+let chatBubbles = Array.of();
+let chatCooldown = 0;
+let pkAutoJoinTimer = null;
+
+const PEER_CONFIG = {
+  debug: 0,
+  config: {
+    iceServers: Array.of(
+      { urls: 'stun:' + ['stun', 'cloudflare', 'com:3478'].join('.') },
+      { urls: 'stun:' + ['stun', 'l', 'google', 'com:19302'].join('.') },
+      { urls: 'stun:' + ['stun1', 'l', 'google', 'com:19302'].join('.') },
+      { urls: 'stun:' + ['global', 'stun', 'twilio', 'com:3478'].join('.') },
+      { urls: 'stun:' + ['stun', 'miwifi', 'com:3478'].join('.') }
+    )
+  }
+};
 
 function handleAvatarUpload(e) {
-  const file = e.target.files[0];
+  const file = e.target.files.item(0);
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(ev) {
     const img = new Image();
     img.onload = function() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 72; canvas.height = 72;
-      const ctx = canvas.getContext('2d');
+      const c = document.createElement('canvas'); c.width = 72; c.height = 72;
+      const g = c.getContext('2d');
       const minSide = Math.min(img.width, img.height);
-      const sx = (img.width - minSide) / 2;
-      const sy = (img.height - minSide) / 2;
-      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 72, 72);
-      myAvatar = canvas.toDataURL('image/jpeg', 0.68);
+      g.drawImage(img, (img.width - minSide) / 2, (img.height - minSide) / 2, minSide, minSide, 0, 0, 72, 72);
+      myAvatar = c.toDataURL('image/jpeg', 0.68);
       localStorage.setItem('pk5_avatar', myAvatar);
-      updateAvatarPreview();
+      document.getElementById('avatar-preview').src = myAvatar;
     };
     img.src = ev.target.result;
   };
@@ -432,1696 +493,970 @@ function handleAvatarUpload(e) {
 function clearAvatar() {
   myAvatar = '';
   localStorage.removeItem('pk5_avatar');
+  document.getElementById('avatar-preview').src = DEFAULT_AVATAR;
   const inp = document.getElementById('avatar-input');
   if (inp) inp.value = '';
-  updateAvatarPreview();
 }
 
-async function requestWakeLock() {
-  try {
-    if ('wakeLock' in navigator && !wakeLock) {
-      wakeLock = await navigator.wakeLock.request('screen');
-      wakeLock.addEventListener('release', () => { wakeLock = null; });
-    }
-  } catch (e) {}
-}
-
-function handleWakeUp() {
-  if (document.visibilityState === 'visible') {
-    if (roomCode) requestWakeLock();
-    if (client && !client.connected) {
-      try { client.reconnect(); } catch (e) {}
-    } else if (client && client.connected) {
-      client.subscribe(TOPIC_PREFIX + 'lobby/+');
-      if (isHost && state) {
-        client.subscribe(TOPIC_PREFIX + 'room/' + roomCode + '/act');
-        publishLobby();
-        broadcastState();
-      } else if (roomCode) {
-        client.subscribe(TOPIC_PREFIX + 'room/' + roomCode + '/state');
-        if (!state) {
-          const name = document.getElementById('player-name').value.trim();
-          const pwd = document.getElementById('join-pwd-input').value.trim();
-          client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/act', JSON.stringify({ senderId: myId, action: { type: 'JOIN', name, pwd, avatar: myAvatar } }));
-        } else {
-          sendAction({ type: 'PING' });
-        }
-      }
-    }
+function changeUid() {
+  if (confirm('確定要重設本機玩家識別碼並重新整理嗎？')) {
+    localStorage.removeItem('pk5_uid');
+    window.location.reload();
   }
 }
-document.addEventListener('visibilitychange', handleWakeUp);
-window.addEventListener('pageshow', handleWakeUp);
-window.addEventListener('focus', handleWakeUp);
 
 function openRules() { document.getElementById('rules-modal').classList.remove('hidden'); }
 function closeRules() { document.getElementById('rules-modal').classList.add('hidden'); }
+function closeStats() { document.getElementById('stats-modal').classList.add('hidden'); }
+function closeFullLogs() { document.getElementById('logs-modal').classList.add('hidden'); }
+
 function openStats() {
   const listEl = document.getElementById('stats-list');
-  const stats = (state && state.historyStats) ? state.historyStats : {};
-  const entries = Object.entries(stats).sort((a, b) => b[1].wins - a[1].wins || a[1].totalLoss - b[1].totalLoss);
+  const entries = Object.entries(roomStats || {}).sort((a, b) => a.at(1).totalScore - b.at(1).totalScore);
   if (entries.length === 0) {
-    listEl.innerHTML = '<div style="color:#9ca3af; text-align:center; padding:12px 0;">暫無完整五局戰績紀錄，完成一場遊戲後自動統計！</div>';
+    listEl.innerHTML = '<div style="color:#9ca3af; text-align:center; padding:12px 0;">暫無戰績紀錄，完成一鋪 5 局後自動累計！</div>';
   } else {
-    listEl.innerHTML = entries.map(([name, s]) =>
-      '<div style="display:flex; justify-content:space-between; background:rgba(255,255,255,0.08); padding:8px 10px; border-radius:8px; margin-bottom:6px;">' +
-      '<span>👤 <strong>' + name + '</strong> <span style="font-size:0.78rem; color:#d1d5db;">(' + s.games + '場)</span></span>' +
-      '<span style="color:#fde047; font-weight:bold;">🏆 ' + s.wins + '勝 · 總失' + s.totalLoss + '分</span></div>'
-    ).join('');
+    listEl.innerHTML = entries.map(item => {
+      const name = item.at(0);
+      const s = item.at(1);
+      return '<div style="display:flex; justify-content:space-between; background:rgba(255,255,255,0.08); padding:7px 10px; border-radius:8px; margin-bottom:5px;">' +
+        '<span>🃏 <b>' + name + '</b> (' + s.games + '鋪)</span>' +
+        '<span style="color:#fde047;">🏆 ' + s.wins + '冠 · 累計 ' + s.totalScore + '失分</span></div>';
+    }).join('');
   }
   document.getElementById('stats-modal').classList.remove('hidden');
 }
-function closeStats() { document.getElementById('stats-modal').classList.add('hidden'); }
+
+function resetRoomStats() {
+  roomStats = {};
+  if (isHost) broadcastState();
+  openStats();
+}
 
 function openFullLogs() {
   const listEl = document.getElementById('full-logs-list');
-  if (!state || !state.logs || state.logs.length === 0) {
-    listEl.innerHTML = '<div style="color:#9ca3af; text-align:center;">暫無戰局紀錄</div>';
+  const logs = (state && state.logs) ? state.logs : Array.of();
+  if (logs.length === 0) {
+    listEl.innerHTML = '<div style="color:#9ca3af; text-align:center; padding:12px 0;">暫無戰局紀錄</div>';
   } else {
-    listEl.innerHTML = state.logs.map((l, i) => {
-      let colored = l
-        .replace(/「開」/g, '<span style="color:#fca5a5; font-weight:bold;">「開」</span>')
-        .replace(/投降/g, '<span style="color:#fde047; font-weight:bold;">投降</span>')
-        .replace(/打和/g, '<span style="color:#6ee7b7; font-weight:bold;">打和</span>');
-      return '<div style="padding:5px 0; border-bottom:1px solid rgba(255,255,255,0.1);"><span style="color:#9ca3af; font-size:0.75rem;">#' + (state.logs.length - i) + '</span> ' + colored + '</div>';
-    }).join('');
+    listEl.innerHTML = logs.map((l, idx) => '<div style="padding:4px 0; border-bottom:1px solid rgba(255,255,255,0.08);">#' + (idx + 1) + ' ' + l + '</div>').join('');
   }
   document.getElementById('logs-modal').classList.remove('hidden');
 }
-function closeFullLogs() { document.getElementById('logs-modal').classList.add('hidden'); }
-
-const initialUrlParams = new URLSearchParams(window.location.search);
-let pendingInviteRoom = initialUrlParams.get('room') || '';
-if (!/^\d{4}$/.test(pendingInviteRoom)) pendingInviteRoom = '';
-
-const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isStandaloneApp = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
-
-function showIosPwaGuideIfNeeded() {
-  if (isIOSDevice && !isStandaloneApp && !/micromessenger/i.test(navigator.userAgent)) {
-    const baseDir = window.location.pathname.replace(/[^/]*$/, '');
-    window.history.replaceState({}, '', baseDir + 'index.html');
-    document.title = '以李會友 遊戲平台';
-    const metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-    if (metaTitle) metaTitle.setAttribute('content', '以李會友');
-    document.getElementById('ios-pwa-modal').classList.remove('hidden');
-  }
-}
-
-function dismissIosPwaModal() {
-  document.getElementById('ios-pwa-modal').classList.add('hidden');
-  const baseDir = window.location.pathname.replace(/[^/]*$/, '');
-  window.history.replaceState({}, '', baseDir + 'poker5.html');
-  document.title = '以李會友 Poker5';
-  const metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
-  if (metaTitle) metaTitle.setAttribute('content', '以李會友 Poker5');
-  tryAutoJoinInvitedRoom();
-}
-
-function goPlatformHome() {
-  if (isHost && client && client.connected && roomCode) {
-    client.publish(TOPIC_PREFIX + 'lobby/' + roomCode, JSON.stringify({ closed: true }));
-  }
-  setTimeout(() => { window.location.assign('index.html'); }, 80);
-}
-
-let autoJoinCheckTimer = null;
-function tryAutoJoinInvitedRoom() {
-  if (!pendingInviteRoom || roomCode || state) return;
-  const code = pendingInviteRoom;
-  document.getElementById('room-id-input').value = code;
-  document.getElementById('conn-status').innerText = '正在自動連入房間 ' + code + '...';
-
-  let attempts = 0;
-  clearInterval(autoJoinCheckTimer);
-  autoJoinCheckTimer = setInterval(() => {
-    if (roomCode || state || !pendingInviteRoom) {
-      clearInterval(autoJoinCheckTimer);
+function loadPkLib(urls, checkFn, doneCb) {
+  let idx = 0;
+  function tryNext() {
+    if (checkFn()) { doneCb(); return; }
+    if (idx >= urls.length) {
+      setTimeout(() => { idx = 0; tryNext(); }, 2500);
       return;
     }
-    attempts++;
-    const rInfo = activeRooms['poker5_' + code];
-    if (rInfo) {
-      clearInterval(autoJoinCheckTimer);
-      pendingInviteRoom = '';
-      if (!rInfo.hasPwd) {
-        document.getElementById('join-pwd-input').value = '';
-        joinRoom();
-      } else {
-        const inputPwd = prompt('🔒 房間 ' + code + ' 需要 4 位數字密碼，請輸入密碼：');
-        if (inputPwd !== null && inputPwd.trim() !== '') {
-          document.getElementById('join-pwd-input').value = inputPwd.trim();
-          joinRoom();
-        } else {
-          document.getElementById('join-pwd-input').focus();
-          document.getElementById('conn-status').innerText = '請輸入房間 ' + code + ' 的 4 位數字密碼後按「加入房間」';
+    const s = document.createElement('script');
+    s.src = urls.at(idx++);
+    const t = setTimeout(() => { if (!checkFn()) tryNext(); }, 3500);
+    s.onload = () => { clearTimeout(t); if (checkFn()) doneCb(); else tryNext(); };
+    s.onerror = () => { clearTimeout(t); tryNext(); };
+    document.head.appendChild(s);
+  }
+  tryNext();
+}
+
+(function bootPkLibs() {
+  if (isWeChatPk) return;
+  const peerUrls = Array.of(
+    'https://unpkg.' + 'com/peerjs@1.5.4/dist/peerjs.min.js',
+    'https://cdn.jsdelivr.' + 'net/npm/peerjs@1.5.4/dist/peerjs.min.js'
+  );
+  const mqttUrls = Array.of(
+    'https://unpkg.' + 'com/mqtt@5.10.1/dist/mqtt.min.js',
+    'https://cdn.jsdelivr.' + 'net/npm/mqtt@5.10.1/dist/mqtt.min.js'
+  );
+  loadPkLib(peerUrls, () => typeof Peer !== 'undefined', initPkPeer);
+  loadPkLib(mqttUrls, () => typeof mqtt !== 'undefined', initPkMqtt);
+})();
+
+function initPkPeer() {
+  if (peer) { try { peer.destroy(); } catch (e) {} peer = null; }
+  const code = Math.floor(1000 + Math.random() * 9000).toString();
+  peer = new Peer('poker5-' + code, PEER_CONFIG);
+  peer.on('open', (id) => {
+    myPeerId = id.replace('poker5-', '');
+    document.getElementById('conn-status').innerText = '● 連線元件已就緒，可建立或加入房間';
+    if (pendingPkAutoJoin && !state) schedulePkAutoJoin();
+  });
+  peer.on('error', () => {
+    myPeerId = '';
+    setTimeout(() => { if (!myPeerId) initPkPeer(); }, 1500);
+  });
+  peer.on('connection', (conn) => {
+    conn.on('data', (msg) => {
+      if (!isHost || !state) return;
+      handleHostMessage(conn, msg);
+    });
+    conn.on('close', () => {
+      guestConns.delete(conn.peer);
+      if (isHost && state) {
+        const spIdx = state.spectators.findIndex(s => s.peerId === conn.peer);
+        if (spIdx >= 0) {
+          state.spectators.splice(spIdx, 1);
+          broadcastState();
         }
       }
-      return;
-    }
-    if (attempts >= 8) {
-      clearInterval(autoJoinCheckTimer);
-      pendingInviteRoom = '';
-      joinRoom();
-    }
-  }, 350);
+    });
+  });
 }
 
-function initLobby() {
-  if (typeof mqtt === 'undefined') { setTimeout(initLobby, 200); return; }
+function initPkMqtt() {
   const brokerUrl = 'wss://broker.' + 'emqx.io:8084/mqtt';
-  client = mqtt.connect(brokerUrl, {
-    clientId: 'pk5_' + myId + '_' + Math.floor(Math.random() * 999),
-    reconnectPeriod: 1500,
-    keepalive: 30
+  mqttClient = mqtt.connect(brokerUrl, {
+    clientId: 'pk_' + Math.random().toString(36).slice(2, 9),
+    reconnectPeriod: 1500
   });
-  client.on('connect', () => {
-    document.getElementById('conn-status').innerText = '已連上全平台遊戲大廳';
-    client.subscribe(TOPIC_PREFIX + 'lobby/+');
-    client.subscribe('touwongmacau/tank/lobby/+');
-    if (pendingInviteRoom && !roomCode && !state) {
+  mqttClient.on('connect', () => {
+    mqttClient.subscribe('touwongmacau/poker5/lobby/+');
+    if (pendingPkAutoJoin && !state) {
       const baseDir = window.location.pathname.replace(/[^/]*$/, '');
-      if (document.getElementById('ios-pwa-modal').classList.contains('hidden')) {
+      if (document.getElementById('mobile-pwa-modal').classList.contains('hidden')) {
         window.history.replaceState({}, '', baseDir + 'poker5.html');
       }
-      tryAutoJoinInvitedRoom();
-      return;
-    }
-    if (isHost && state) {
-      client.subscribe(TOPIC_PREFIX + 'room/' + roomCode + '/act');
-      publishLobby();
-      broadcastState();
-    } else if (roomCode && !isHost) {
-      client.subscribe(TOPIC_PREFIX + 'room/' + roomCode + '/state');
-      if (state) sendAction({ type: 'PING' });
+      schedulePkAutoJoin();
     }
   });
-  client.on('message', (topic, payload) => {
+  mqttClient.on('message', (topic, payload) => {
     try {
       const data = JSON.parse(payload.toString());
-      if (topic.startsWith(TOPIC_PREFIX + 'lobby/') || topic.startsWith('touwongmacau/tank/lobby/')) {
-        const parts = topic.split('/');
-        const gameType = parts[1];
-        const code = parts[3];
-        const key = gameType + '_' + code;
-        if (data.closed) delete activeRooms[key];
-        else activeRooms[key] = { ...data, gameType, code, ts: Date.now() };
-        renderRoomList();
-        return;
-      }
-      if (isHost && topic === TOPIC_PREFIX + 'room/' + roomCode + '/act') {
-        handleClientAction(data.senderId, data.action);
-      } else if (!isHost && topic === TOPIC_PREFIX + 'room/' + roomCode + '/state') {
-        if (data.targetId && data.targetId !== myId) return;
-        if (data.type === 'ERR') {
-          clearInterval(joinRetryTimer);
-          roomCode = '';
-          alert(data.msg);
-          document.getElementById('conn-status').innerText = data.msg;
-          client.unsubscribe(TOPIC_PREFIX + 'room/' + roomCode + '/state');
-        } else if (data.type === 'KICKED') {
-          clearInterval(joinRetryTimer);
-          alert('你已被房主踢出房間！');
-          location.reload();
-        } else if (data.type === 'STATE') {
-          clearInterval(joinRetryTimer);
-          state = data.state;
-          requestWakeLock();
-          if (state.hostId === myId) promoteToHost();
-          render();
-        }
-      }
+      const parts = topic.split('/');
+      const rawCode = String(parts.at(3) || data.code || data.peerId || '');
+      const code = rawCode.replace(/^poker5-|^tank-game-/, '');
+      if (!/^\d{4}$/.test(code)) return;
+      if (data.closed) openRoomsMap.delete(code);
+      else openRoomsMap.set(code, { ...data, code: code, ts: Date.now() });
+      renderOpenRooms();
     } catch (e) {}
   });
 }
-const savedName = localStorage.getItem('pk5_name');
-if (savedName) document.getElementById('player-name').value = savedName;
-updateAvatarPreview();
-if (/micromessenger/i.test(navigator.userAgent)) {
-  document.getElementById('wx-guide').classList.remove('hidden');
-} else {
-  showIosPwaGuideIfNeeded();
-  window.addEventListener('load', initLobby);
-}
 
-setInterval(() => {
+function renderOpenRooms() {
+  const el = document.getElementById('room-list');
+  if (!el) return;
   const now = Date.now();
-  let changed = false;
-  for (let k in activeRooms) {
-    if (now - activeRooms[k].ts > 600000) { delete activeRooms[k]; changed = true; }
-  }
-  if (changed) renderRoomList();
-  if (isHost && state && client && client.connected) {
-    let stateChanged = false;
-    state.players.forEach(p => {
-      if (!p.isAI && p.id !== myId && p.lastSeen && now - p.lastSeen > 30000 && !p.offline) {
-        p.offline = true;
-        logMsg('⚠️ 【' + p.name + '】暫時離線（切回網頁自動重連）。');
-        stateChanged = true;
-      }
-    });
-    if (stateChanged) broadcastState();
-  }
-}, 3000);
-function renderRoomList() {
-  const listEl = document.getElementById('room-list');
-  if (!listEl) return;
-  const keys = Object.keys(activeRooms);
-  if (keys.length === 0) {
-    listEl.innerHTML = '<div style="color:#9ca3af;">暫時未有開放房間，你可以直接建立新房間！</div>';
+  const list = Array.of();
+  openRoomsMap.forEach((r, k) => {
+    if (now - r.ts > 600000) openRoomsMap.delete(k);
+    else if (r.code !== roomCode) list.push(r);
+  });
+  if (list.length === 0) {
+    el.innerHTML = '<div style="color:#9ca3af; text-align:center; padding:6px 0;">目前大廳暫無開放房間，快建立新房間吧！</div>';
     return;
   }
-  listEl.innerHTML = keys.map(key => {
-    const r = activeRooms[key];
-    const isTank = r.gameType === 'tank';
-    const badge = isTank
-      ? '<span style="background:#38bdf8; color:#082f49; font-size:0.72rem; font-weight:900; padding:1px 5px; border-radius:4px; margin-right:4px;">🚀坦克</span>'
-      : '<span style="background:#f59e0b; color:#111; font-size:0.72rem; font-weight:900; padding:1px 5px; border-radius:4px; margin-right:4px;">🃏Poker5</span>';
-    const maxP = isTank ? 4 : 6;
+  el.innerHTML = list.map(r => {
     const lock = r.hasPwd ? '🔒' : '🔓';
-    const statusText = r.phase === 'waiting' ? '等待中' : (r.phase === 'gameover' ? '結算中' : '遊戲中(可觀戰)');
-    return '<div class="room-card" onclick="quickJoin(\'' + r.gameType + '\',\'' + r.code + '\',' + r.hasPwd + ')">' +
-      '<div>' + badge + '<strong>' + lock + ' ' + r.code + '</strong> <span style="font-size:0.8rem; color:#fcd34d;">(' + r.hostName + ')</span></div>' +
-      '<div style="font-size:0.8rem;">' + r.count + '/' + maxP + '人 · ' + statusText + '</div></div>';
+    const st = r.phase === 'waiting' ? '等待開局' : '激戰中(可觀戰)';
+    return '<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.08); padding:7px 10px; border-radius:8px; margin-bottom:5px; cursor:pointer;" onclick="pickOpenRoom(\'' + r.code + '\',' + r.hasPwd + ')">' +
+      '<span>' + lock + ' <b>房號 ' + r.code + '</b> (' + r.hostName + ')</span>' +
+      '<span style="font-size:0.8rem; color:#fde047;">' + r.count + '/6 · ' + st + ' ➔</span></div>';
   }).join('');
 }
 
-function quickJoin(gameType, code, hasPwd) {
-  const rawName = document.getElementById('player-name').value.trim();
-  localStorage.setItem('pk5_name', rawName);
-  if (gameType === 'tank') {
-    window.location.assign('tank.html?room=' + code);
-    return;
-  }
+function pickOpenRoom(code, hasPwd) {
   document.getElementById('room-id-input').value = code;
   if (!hasPwd) {
     document.getElementById('join-pwd-input').value = '';
     joinRoom();
   } else {
     document.getElementById('join-pwd-input').focus();
-    document.getElementById('conn-status').innerText = '已選取房間 ' + code + '，請輸入 4 位數字密碼後按「加入房間」';
+    document.getElementById('conn-status').innerText = '已選取房號 ' + code + '，請輸入密碼後按「加入房間」';
   }
 }
 
-const AI_NAMES = ['🤖阿強', '🤖細明', '🤖大文', '🤖阿珍', '🤖發哥'];
-
-function getFreeSeatIndex() {
-  if (!state) return 0;
-  const used = state.players.map(p => p.seat);
-  for (let i = 0; i < 6; i++) {
-    if (!used.includes(i)) return i;
-  }
-  return -1;
+function schedulePkAutoJoin() {
+  if (!pendingPkAutoJoin || state) return;
+  const targetCode = pendingPkAutoJoin;
+  document.getElementById('room-id-input').value = targetCode;
+  document.getElementById('conn-status').innerText = '正在自動連入房間 ' + targetCode + '...';
+  clearInterval(pkAutoJoinTimer);
+  pkAutoJoinTimer = setInterval(() => {
+    if (state || !pendingPkAutoJoin) {
+      clearInterval(pkAutoJoinTimer);
+      return;
+    }
+    if (myPeerId && peer && !peer.disconnected) {
+      clearInterval(pkAutoJoinTimer);
+      pendingPkAutoJoin = '';
+      const info = openRoomsMap.get(targetCode);
+      if (info && info.hasPwd) {
+        const pwd = prompt('🔒 房間 ' + targetCode + ' 需要 4 位數字密碼，請輸入密碼：');
+        if (pwd !== null && pwd.trim() !== '') {
+          document.getElementById('join-pwd-input').value = pwd.trim();
+          joinRoom();
+        } else {
+          document.getElementById('join-pwd-input').focus();
+          document.getElementById('conn-status').innerText = '請輸入房號 ' + targetCode + ' 的密碼後按「加入房間」';
+        }
+      } else {
+        document.getElementById('join-pwd-input').value = '';
+        joinRoom();
+      }
+    }
+  }, 300);
 }
+function createRoom() {
+  if (!myPeerId || !peer) {
+    document.getElementById('conn-status').innerText = '連線元件載入中，請稍候 1 秒再試...';
+    return;
+  }
+  const rawName = document.getElementById('player-name').value.trim();
+  localStorage.setItem('pk5_name', rawName);
+  const pName = rawName || '玩家1';
+  const pwd = document.getElementById('create-pwd-input').value.trim();
+  if (pwd && !/^\d{4}$/.test(pwd)) return alert('密碼必須為 4 位數字，或留空！');
+
+  isHost = true;
+  roomCode = myPeerId;
+  const seats = Array.of(null, null, null, null, null, null);
+  seats.splice(0, 1, {
+    id: myId, peerId: myPeerId, name: pName, avatar: myAvatar,
+    type: 'human', score: 0, hand: Array.of(), revealed: Array.of(), ready: false
+  });
+  state = {
+    phase: 'waiting', pwd: pwd, round: 0, turnId: myId,
+    r1Mode: '', r5Mode: '', deck: Array.of(),
+    seats: seats, players: Array.of(), spectators: Array.of(),
+    logs: Array.of(), resultBanner: null, stageBanner: null
+  };
+  broadcastState();
+  render();
+}
+
+function joinRoom() {
+  if (!myPeerId || !peer) {
+    document.getElementById('conn-status').innerText = '連線元件載入中，請稍候再試...';
+    return;
+  }
+  const rawCode = document.getElementById('room-id-input').value.trim();
+  const code = rawCode.replace(/^poker5-|^tank-game-/, '');
+  document.getElementById('room-id-input').value = code;
+  const pwd = document.getElementById('join-pwd-input').value.trim();
+  if (!/^\d{4}$/.test(code)) return alert('請輸入 4 位數字房號');
+  if (code === myPeerId && isHost) return alert('你已經在自己的房間內');
+
+  const rawName = document.getElementById('player-name').value.trim();
+  localStorage.setItem('pk5_name', rawName);
+  const pName = rawName || '玩家';
+
+  document.getElementById('conn-status').innerText = '正在連線至房號 ' + code + ' ...';
+  if (hostConn) { try { hostConn.close(); } catch (e) {} }
+  hostConn = peer.connect('poker5-' + code);
+  let ok = false;
+
+  const timer = setTimeout(() => {
+    if (!ok && !state) {
+      document.getElementById('conn-status').innerText = '❌ 連線超時（房主可能已離開或網絡受限），請重試';
+    }
+  }, 12000);
+
+  hostConn.on('open', () => {
+    ok = true;
+    clearTimeout(timer);
+    roomCode = code;
+    isHost = false;
+    hostConn.send({ type: 'JOIN', uid: myId, name: pName, pwd: pwd, avatar: myAvatar });
+  });
+
+  hostConn.on('data', (msg) => {
+    if (msg.type === 'ERR') {
+      alert(msg.text);
+      document.getElementById('conn-status').innerText = msg.text;
+      hostConn.close();
+    } else if (msg.type === 'KICKED') {
+      alert('你已被房主移出房間！');
+      window.location.reload();
+    } else if (msg.type === 'STATE') {
+      state = msg.state;
+      if (msg.roomStats) roomStats = msg.roomStats;
+      render();
+    } else if (msg.type === 'CHAT') {
+      pushBubble(msg.uid, msg.text);
+    }
+  });
+
+  hostConn.on('close', () => {
+    if (state && !isHost) {
+      alert('與房主連線已斷開');
+      window.location.reload();
+    }
+  });
+}
+
+function sendAction(act) {
+  if (isHost) {
+    processHostAction(myId, act);
+  } else if (hostConn && hostConn.open) {
+    hostConn.send({ type: 'ACT', uid: myId, act: act });
+  }
+}
+
+function broadcastState() {
+  if (!isHost || !state) return;
+  const activeSeats = state.seats.filter(s => s !== null);
+  state.players = activeSeats;
+  guestConns.forEach((conn) => {
+    if (conn.open) conn.send({ type: 'STATE', state: state, roomStats: roomStats });
+  });
+  if (mqttClient && mqttClient.connected && roomCode) {
+    const hostObj = state.seats.at(0);
+    mqttClient.publish('touwongmacau/poker5/lobby/' + roomCode, JSON.stringify({
+      peerId: roomCode,
+      hostName: hostObj ? hostObj.name : '房主',
+      hasPwd: !!state.pwd,
+      count: activeSeats.length,
+      phase: state.phase
+    }));
+  }
+}
+
+setInterval(() => {
+  if (isHost && state) broadcastState();
+}, 2500);
 
 function shareInvite() {
-  const inviteUrl = window.location.origin + window.location.pathname + '?room=' + roomCode;
-  const pwdInfo = state && state.pwd ? '（密碼：' + state.pwd + '）' : '（免密碼直接入房）';
-  const shareText = '🃏 快啲嚟《以李會友 Poker5》開局！房號：' + roomCode + pwdInfo + '\n點擊直接入房：' + inviteUrl;
-
+  if (!roomCode) return;
+  const url = window.location.origin + window.location.pathname + '?room=' + roomCode;
+  const pwdTxt = (state && state.pwd) ? '（密碼：' + state.pwd + '）' : '（免密碼直接入房）';
+  const msg = '🃏 快啲嚟《以李會友 Poker 5》開局！房號：' + roomCode + pwdTxt + '\n點擊直接入房：' + url;
   if (navigator.share) {
-    navigator.share({
-      title: '以李會友 Poker5 邀請',
-      text: shareText,
-      url: inviteUrl
-    }).catch(() => {});
+    navigator.share({ title: 'Poker 5 邀請', text: msg, url: url }).catch(() => {});
   } else if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(shareText).then(() => {
-      alert('✅ 已複製邀請訊息與入房連結！\n直接貼上發送畀朋友就得！');
-    }).catch(() => {
-      prompt('請長按複製以下邀請連結發送給好友：', shareText);
-    });
+    navigator.clipboard.writeText(msg).then(() => alert('✅ 已複製 Poker 5 邀請連結！')).catch(() => prompt('請複製連結：', msg));
   } else {
-    prompt('請長按複製以下邀請連結發送給好友：', shareText);
+    prompt('請複製連結：', msg);
   }
+}
+
+function handleHostMessage(conn, msg) {
+  if (msg.type === 'JOIN') {
+    if (state.pwd && msg.pwd !== state.pwd) {
+      conn.send({ type: 'ERR', text: '房間密碼錯誤！' });
+      return;
+    }
+    guestConns.set(msg.uid, conn);
+    let gName = (msg.name && msg.name.trim()) ? msg.name.trim() : '玩家';
+    const base = gName;
+    let n = 2;
+    while (state.seats.some(s => s && s.name === gName) || state.spectators.some(sp => sp.name === gName)) {
+      gName = base + '(' + n + ')';
+      n++;
+    }
+    const existSeat = state.seats.find(s => s && s.id === msg.uid);
+    if (existSeat) {
+      existSeat.peerId = conn.peer;
+      existSeat.name = gName;
+      if (msg.avatar !== undefined) existSeat.avatar = msg.avatar;
+    } else if (state.phase === 'waiting') {
+      const emptyIdx = state.seats.findIndex(s => s === null);
+      if (emptyIdx >= 0) {
+        state.seats.splice(emptyIdx, 1, {
+          id: msg.uid, peerId: conn.peer, name: gName, avatar: msg.avatar || '',
+          type: 'human', score: 0, hand: Array.of(), revealed: Array.of(), ready: false
+        });
+      } else {
+        state.spectators.push({ id: msg.uid, peerId: conn.peer, name: gName, avatar: msg.avatar || '' });
+      }
+    } else {
+      state.spectators.push({ id: msg.uid, peerId: conn.peer, name: gName, avatar: msg.avatar || '' });
+    }
+    broadcastState();
+    render();
+  } else if (msg.type === 'ACT') {
+    processHostAction(msg.uid, msg.act);
+  } else if (msg.type === 'CHAT') {
+    pushBubble(msg.uid, msg.text);
+    guestConns.forEach(c => { if (c.open) c.send({ type: 'CHAT', uid: msg.uid, text: msg.text }); });
+  }
+}
+
+const SUITS = Array.of('♠', '♥', '♣', '♦');
+const RANKS = Array.of('2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K', 'A');
+
+function createShuffledDeck() {
+  const d = Array.of();
+  for (let s = 0; s < SUITS.length; s++) {
+    for (let r = 0; r < RANKS.length; r++) {
+      d.push({ suit: SUITS.at(s), rank: RANKS.at(r), rVal: r + 2, sVal: 4 - s });
+    }
+  }
+  for (let i = d.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const tmp = d.at(i);
+    d.splice(i, 1, d.at(j));
+    d.splice(j, 1, tmp);
+  }
+  return d;
+}
+
+function addLog(text) {
+  if (!state) return;
+  state.logs.push(text);
+  if (state.logs.length > 80) state.logs.shift();
+}
+
+function processHostAction(uid, act) {
+  if (!isHost || !state) return;
+
+  if (act.type === 'SIT') {
+    if (state.phase !== 'waiting') return;
+    const idx = act.seatIdx;
+    if (idx < 0 || idx > 5 || state.seats.at(idx) !== null) return;
+    const oldIdx = state.seats.findIndex(s => s && s.id === uid);
+    if (oldIdx >= 0) {
+      const me = state.seats.at(oldIdx);
+      state.seats.splice(oldIdx, 1, null);
+      state.seats.splice(idx, 1, me);
+    } else {
+      const spIdx = state.spectators.findIndex(sp => sp.id === uid);
+      if (spIdx >= 0) {
+        const sp = state.spectators.at(spIdx);
+        state.spectators.splice(spIdx, 1);
+        state.seats.splice(idx, 1, {
+          id: sp.id, peerId: sp.peerId, name: sp.name, avatar: sp.avatar || '',
+          type: 'human', score: 0, hand: Array.of(), revealed: Array.of(), ready: false
+        });
+      }
+    }
+    broadcastState(); render();
+    return;
+  }
+
+  if (act.type === 'ADD_AI' && uid === myId) {
+    if (state.phase !== 'waiting') return;
+    const idx = act.seatIdx;
+    if (idx < 0 || idx > 5 || state.seats.at(idx) !== null) return;
+    const aiNames = Array.of('🤖 賭聖細明', '🤖 雀神阿強', '🤖 梭哈大文', '🤖 幸運阿珍', '🤖 牌王阿杰');
+    const used = state.seats.filter(Boolean).map(s => s.name);
+    const name = aiNames.find(n => !used.includes(n)) || ('🤖 AI ' + (idx + 1));
+    state.seats.splice(idx, 1, {
+      id: 'ai_' + idx + '_' + Date.now(), peerId: '', name: name, avatar: AI_AVATAR,
+      type: 'ai', score: 0, hand: Array.of(), revealed: Array.of(), ready: true
+    });
+    broadcastState(); render();
+    return;
+  }
+
+  if (act.type === 'KICK' && uid === myId) {
+    const targetId = act.targetId;
+    if (targetId === myId) return;
+    const sIdx = state.seats.findIndex(s => s && s.id === targetId);
+    if (sIdx >= 0) {
+      state.seats.splice(sIdx, 1, null);
+      const conn = guestConns.get(targetId);
+      if (conn && conn.open) conn.send({ type: 'KICKED' });
+      guestConns.delete(targetId);
+    }
+    broadcastState(); render();
+    return;
+  }
+
+  if (act.type === 'START_GAME' && uid === myId) {
+    const active = state.seats.filter(Boolean);
+    if (active.length < 2) return alert('至少需要 2 位玩家才能開始！');
+    startNewFiveRoundMatch();
+    return;
+  }
+
+  if (act.type === 'SET_R1_MODE' && uid === state.turnId && state.round === 1 && !state.r1Mode) {
+    state.r1Mode = act.mode;
+    addLog('第 1 局話事人決定玩：【' + (act.mode === 'big' ? '鬥大' : '鬥細') + '】');
+    broadcastState(); render();
+    checkAiTurn();
+    return;
+  }
+
+  if (act.type === 'SET_R5_MODE' && uid === state.turnId && state.round === 5 && !state.r5Mode) {
+    state.r5Mode = act.mode;
+    addLog('第 5 局話事人決定玩：【' + (act.mode === 'bull' ? '鬥牛' : '德州撲克') + '】');
+    broadcastState(); render();
+    checkAiTurn();
+    return;
+  }
+
+  if (act.type === 'R4_PICK' && state.round === 4) {
+    const p = state.players.find(pl => pl.id === uid);
+    if (p && Array.isArray(act.indices) && act.indices.length === 3) {
+      p.r4Pick = act.indices;
+      broadcastState(); render();
+    }
+    return;
+  }
+
+  if (act.type === 'DUEL' && uid === state.turnId && state.phase === 'playing') {
+    executeDuel(uid, act.targetId);
+    return;
+  }
+
+  if (act.type === 'SURRENDER' && uid === state.turnId && state.phase === 'playing') {
+    executeSurrender(uid);
+    return;
+  }
+
+  if (act.type === 'READY_RESTART' && state.phase === 'gameover') {
+    const p = state.players.find(pl => pl.id === uid);
+    if (p) {
+      p.ready = true;
+      const humans = state.players.filter(pl => pl.type === 'human');
+      if (humans.every(h => h.ready)) {
+        startNewFiveRoundMatch();
+        return;
+      }
+      broadcastState(); render();
+    }
+  }
+}
+
+function startNewFiveRoundMatch() {
+  while (state.seats.filter(Boolean).length < 6 && state.spectators.length > 0) {
+    const emptyIdx = state.seats.findIndex(s => s === null);
+    if (emptyIdx < 0) break;
+    const sp = state.spectators.shift();
+    state.seats.splice(emptyIdx, 1, {
+      id: sp.id, peerId: sp.peerId, name: sp.name, avatar: sp.avatar || '',
+      type: 'human', score: 0, hand: Array.of(), revealed: Array.of(), ready: false
+    });
+  }
+  state.players = state.seats.filter(Boolean);
+  state.players.forEach(p => {
+    p.score = 0; p.hand = Array.of(); p.revealed = Array.of();
+    p.ready = (p.type === 'ai'); p.r4Pick = null;
+  });
+  state.deck = createShuffledDeck();
+  state.round = 0;
+  state.logs = Array.of();
+  state.turnId = state.players.at(0).id;
+  advanceToNextRound();
+}
+
+function advanceToNextRound() {
+  state.round++;
+  if (state.round > 5) {
+    state.phase = 'gameover';
+    const sorted = Array.from(state.players).sort((a, b) => a.score - b.score);
+    const minSc = sorted.at(0).score;
+    state.players.forEach(p => {
+      if (!roomStats[p.name]) roomStats[p.name] = { games: 0, wins: 0, totalScore: 0 };
+      roomStats[p.name].games += 1;
+      roomStats[p.name].totalScore += p.score;
+      if (p.score === minSc) roomStats[p.name].wins += 1;
+      p.ready = (p.type === 'ai');
+    });
+    addLog('🏆 五局完結！最低失分冠軍：' + sorted.at(0).name + '（' + minSc + ' 分）');
+    broadcastState(); render();
+    return;
+  }
+
+  state.phase = 'playing';
+  state.r1Mode = '';
+  state.r5Mode = '';
+  state.players.forEach(p => {
+    const card = state.deck.pop();
+    p.hand.push(card);
+    p.revealed.push(false);
+    p.r4Pick = null;
+  });
+  const rNames = Array.of('', '第 1 局：鬥大細', '第 2 局：兩張十點半', '第 3 局：三公', '第 4 局：4選3 廿一點', '第 5 局：終局二選一');
+  state.stageBanner = { sig: 'r_' + state.round + '_' + Date.now(), title: rNames.at(state.round), desc: '全場已派發第 ' + state.round + ' 張牌！' };
+  addLog('——— ' + rNames.at(state.round) + ' 開始 ———');
+  broadcastState(); render();
+  checkAiTurn();
+}
+
+function evalRound1(card, mode) {
+  const base = card.rVal * 10 + card.sVal;
+  return mode === 'small' ? -base : base;
+}
+
+function evalRound2(cards) {
+  let sum = 0;
+  cards.forEach(c => {
+    if (c.rank === 'A') sum += 1;
+    else if (c.rank === 'J' || c.rank === 'Q' || c.rank === 'K') sum += 0.5;
+    else sum += parseInt(c.rank, 10);
+  });
+  return -Math.abs(10.5 - sum);
+}
+
+function evalRound3(cards) {
+  const vals = cards.map(c => c.rVal).sort((a, b) => b - a);
+  const isThreeKind = vals.at(0) === vals.at(1) && vals.at(1) === vals.at(2);
+  const faceCount = cards.filter(c => c.rVal >= 11 && c.rVal <= 13).length;
+  const maxCard = vals.at(0) * 10 + cards.find(c => c.rVal === vals.at(0)).sVal;
+  if (isThreeKind) return 30000 + vals.at(0) * 100;
+  if (faceCount === 3) return 20000 + maxCard;
+  let pts = 0;
+  cards.forEach(c => {
+    if (c.rank === 'A') pts += 1;
+    else if (c.rVal >= 10) pts += 0;
+    else pts += parseInt(c.rank, 10);
+  });
+  return (pts % 10) * 1000 + faceCount * 100 + maxCard;
+}
+
+function evalRound4(cards) {
+  let sum = 0;
+  let aces = 0;
+  cards.forEach(c => {
+    if (c.rank === 'A') { sum += 11; aces++; }
+    else if (c.rVal >= 10) sum += 10;
+    else sum += parseInt(c.rank, 10);
+  });
+  while (sum > 21 && aces > 0) { sum -= 10; aces--; }
+  return sum > 21 ? -1 : sum;
+}
+
+function evalRound5Bull(cards) {
+  const pts = cards.map(c => c.rank === 'A' ? 1 : (c.rVal >= 10 ? 10 : parseInt(c.rank, 10)));
+  const maxCard = Math.max(...cards.map(c => c.rVal * 10 + c.sVal));
+  if (cards.every(c => c.rVal >= 11)) return 50000 + maxCard;
+  const counts = {};
+  cards.forEach(c => { counts[c.rVal] = (counts[c.rVal] || 0) + 1; });
+  if (Object.values(counts).includes(4)) return 40000 + maxCard;
+
+  let bestBull = -1;
+  for (let i = 0; i < 3; i++) {
+    for (let j = i + 1; j < 4; j++) {
+      for (let k = j + 1; k < 5; k++) {
+        if ((pts.at(i) + pts.at(j) + pts.at(k)) % 10 === 0) {
+          const rem = pts.reduce((a, b) => a + b, 0) - (pts.at(i) + pts.at(j) + pts.at(k));
+          const bullVal = (rem % 10 === 0) ? 10 : (rem % 10);
+          if (bullVal > bestBull) bestBull = bullVal;
+        }
+      }
+    }
+  }
+  return bestBull >= 0 ? (bestBull * 1000 + maxCard) : maxCard;
+}
+
+function evalRound5Holdem(cards) {
+  const sorted = Array.from(cards).sort((a, b) => b.rVal - a.rVal);
+  const vals = sorted.map(c => c.rVal);
+  const isFlush = cards.every(c => c.suit === cards.at(0).suit);
+  const uniq = Array.from(new Set(vals));
+  let isStraight = false;
+  let straightHigh = vals.at(0);
+  if (uniq.length === 5) {
+    if (vals.at(0) - vals.at(4) === 4) isStraight = true;
+    else if (vals.at(0) === 14 && vals.at(1) === 5 && vals.at(4) === 2) { isStraight = true; straightHigh = 5; }
+  }
+  const map = {};
+  vals.forEach(v => { map[v] = (map[v] || 0) + 1; });
+  const groups = Object.entries(map).map(e => ({ v: parseInt(e.at(0), 10), c: e.at(1) }))
+    .sort((a, b) => b.c - a.c || b.v - a.v);
+
+  const kicker = vals.at(0) * 10000 + vals.at(1) * 1000 + vals.at(2) * 100 + vals.at(3) * 10 + vals.at(4);
+  if (isFlush && isStraight) return 8000000 + straightHigh;
+  if (groups.at(0).c === 4) return 7000000 + groups.at(0).v * 100 + groups.at(1).v;
+  if (groups.at(0).c === 3 && groups.at(1).c === 2) return 6000000 + groups.at(0).v * 100 + groups.at(1).v;
+  if (isFlush) return 5000000 + kicker;
+  if (isStraight) return 4000000 + straightHigh;
+  if (groups.at(0).c === 3) return 3000000 + groups.at(0).v * 1000 + kicker;
+  if (groups.at(0).c === 2 && groups.at(1).c === 2) return 2000000 + groups.at(0).v * 1000 + groups.at(1).v * 50 + groups.at(2).v;
+  if (groups.at(0).c === 2) return 1000000 + groups.at(0).v * 1000 + kicker;
+  return kicker;
+}
+
+function getPlayerHandValue(p) {
+  if (state.round === 1) return evalRound1(p.hand.at(0), state.r1Mode || 'big');
+  if (state.round === 2) return evalRound2(p.hand.slice(0, 2));
+  if (state.round === 3) return evalRound3(p.hand.slice(0, 3));
+  if (state.round === 4) {
+    const picks = (p.r4Pick && p.r4Pick.length === 3) ? p.r4Pick : Array.of(0, 1, 2);
+    return evalRound4(picks.map(i => p.hand.at(i)));
+  }
+  const h5 = p.hand.slice(0, 5);
+  return state.r5Mode === 'holdem' ? evalRound5Holdem(h5) : evalRound5Bull(h5);
+}
+
+function getUnrevealedOpponents(turnUid) {
+  return state.players.filter(p => p.id !== turnUid && !p.revealed.at(state.round - 1));
+}
+
+function executeDuel(challengerId, targetId) {
+  const ch = state.players.find(p => p.id === challengerId);
+  const tg = state.players.find(p => p.id === targetId);
+  if (!ch || !tg) return;
+  const rIdx = state.round - 1;
+  if (tg.revealed.at(rIdx)) return;
+
+  ch.revealed.splice(rIdx, 1, true);
+  tg.revealed.splice(rIdx, 1, true);
+
+  const vCh = getPlayerHandValue(ch);
+  const vTg = getPlayerHandValue(tg);
+  let winText = '';
+  let loseText = '';
+
+  if (vCh > vTg) {
+    tg.score += 1;
+    state.turnId = tg.id;
+    winText = '🏆 話事人 ' + ch.name + ' 挑戰成功！';
+    loseText = '💥 ' + tg.name + ' 落敗（+1 失分，並接棒話事）';
+    addLog('⚔️ ' + ch.name + ' 開 ' + tg.name + ' 獲勝！' + tg.name + ' +1 失分並接棒話事');
+  } else if (vCh < vTg) {
+    ch.score += 2;
+    state.turnId = ch.id;
+    winText = '🛡️ ' + tg.name + ' 成功守住！';
+    loseText = '💥 話事人 ' + ch.name + ' 挑戰失敗（+2 失分，繼續話事）';
+    addLog('⚔️ ' + ch.name + ' 開 ' + tg.name + ' 失敗！' + ch.name + ' +2 失分並繼續話事');
+  } else {
+    winText = '🤝 雙方點數完全相同，打成平手！';
+    loseText = '雙方均不扣分，' + ch.name + ' 繼續話事';
+    addLog('🤝 ' + ch.name + ' 開 ' + tg.name + ' 打和，均不扣分');
+  }
+
+  state.resultBanner = {
+    sig: 'duel_' + state.round + '_' + Date.now(),
+    type: 'duel', ch: ch, tg: tg, winText: winText, loseText: loseText
+  };
+  checkEndOfRoundAfterDuel();
+}
+
+function executeSurrender(challengerId) {
+  const ch = state.players.find(p => p.id === challengerId);
+  if (!ch) return;
+  const rIdx = state.round - 1;
+  ch.revealed.splice(rIdx, 1, true);
+  ch.score += 1;
+  state.turnId = ch.id;
+  addLog('🏳️ 話事人 ' + ch.name + ' 選擇投降（+1 失分，結束本局並保留話事權）');
+  state.resultBanner = {
+    sig: 'surr_' + state.round + '_' + Date.now(),
+    type: 'surrender', ch: ch,
+    winText: '🏳️ ' + ch.name + ' 選擇投降棄守',
+    loseText: ch.name + ' +1 失分，本局直接結束並進入下一局'
+  };
+  advanceToNextRound();
+}
+
+function checkEndOfRoundAfterDuel() {
+  const rIdx = state.round - 1;
+  const unrevealed = state.players.filter(p => !p.revealed.at(rIdx));
+  if (unrevealed.length <= 1) {
+    if (unrevealed.length === 1) {
+      unrevealed.at(0).revealed.splice(rIdx, 1, true);
+      state.turnId = unrevealed.at(0).id;
+      addLog('✨ ' + unrevealed.at(0).name + ' 為本局最後存活者，自動接棒下局話事！');
+    }
+    advanceToNextRound();
+  } else {
+    if (state.players.find(p => p.id === state.turnId).revealed.at(rIdx)) {
+      state.turnId = unrevealed.at(0).id;
+    }
+    broadcastState(); render();
+    checkAiTurn();
+  }
+}
+
+function checkAiTurn() {
+  if (!isHost || !state || state.phase !== 'playing') return;
+  const turnP = state.players.find(p => p.id === state.turnId);
+  if (!turnP || turnP.type !== 'ai') return;
+
+  setTimeout(() => {
+    if (!state || state.phase !== 'playing' || state.turnId !== turnP.id) return;
+    if (state.round === 1 && !state.r1Mode) {
+      processHostAction(turnP.id, { type: 'SET_R1_MODE', mode: Math.random() < 0.5 ? 'big' : 'small' });
+      return;
+    }
+    if (state.round === 5 && !state.r5Mode) {
+      processHostAction(turnP.id, { type: 'SET_R5_MODE', mode: Math.random() < 0.5 ? 'bull' : 'holdem' });
+      return;
+    }
+    const targets = getUnrevealedOpponents(turnP.id);
+    if (targets.length === 0) return;
+    if (Math.random() < 0.16) {
+      processHostAction(turnP.id, { type: 'SURRENDER' });
+    } else {
+      const pick = targets.at(Math.floor(Math.random() * targets.length));
+      processHostAction(turnP.id, { type: 'DUEL', targetId: pick.id });
+    }
+  }, 1400);
+}
+
+function pushBubble(uid, text) {
+  chatBubbles = chatBubbles.filter(b => b.uid !== uid);
+  chatBubbles.push({ uid: uid, text: text, expire: Date.now() + 3400 });
+  if (state) render();
 }
 
 function sendQuickChat(text) {
   if (!state) return;
   const now = Date.now();
-  if (now < chatCooldownUntil) return;
-  chatCooldownUntil = now + 2000;
-  document.querySelectorAll('.quick-btn').forEach(b => b.disabled = true);
-  setTimeout(() => {
-    document.querySelectorAll('.quick-btn').forEach(b => b.disabled = false);
-  }, 2000);
-  sendAction({ type: 'CHAT', text });
-}
-
-function logMsg(msg) {
-  if (!state) return;
-  state.logs.unshift(msg);
-  if (state.logs.length > 100) state.logs.pop();
-}
-
-function createDeck() {
-  let deck = [];
-  for (let s = 0; s < 4; s++) {
-    for (let r = 0; r < 13; r++) {
-      deck.push({ suit: SUITS[s], suitVal: 4 - s, rank: RANKS[r], rankVal: r + 2, public: false });
-    }
+  if (now < chatCooldown) return;
+  chatCooldown = now + 1800;
+  pushBubble(myId, text);
+  if (isHost) {
+    guestConns.forEach(c => { if (c.open) c.send({ type: 'CHAT', uid: myId, text: text }); });
+  } else if (hostConn && hostConn.open) {
+    hostConn.send({ type: 'CHAT', uid: myId, text: text });
   }
-  for (let i = deck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [deck[i], deck[j]] = [deck[j], deck[i]];
-  }
-  return deck;
-}
-
-function createRoom() {
-  if (!client || !client.connected) return alert('正在連接大廳伺服器，請稍等兩秒再試！');
-  const rawName = document.getElementById('player-name').value.trim();
-  localStorage.setItem('pk5_name', rawName);
-  const name = rawName || '玩家1';
-  const pwd = document.getElementById('create-pwd-input').value.trim();
-  if (pwd && !/^\d{4}$/.test(pwd)) return alert('密碼必須為 4 位數字，或者留空！');
-  roomPwd = pwd;
-  roomCode = Math.floor(1000 + Math.random() * 9000).toString();
-  isHost = true;
-  requestWakeLock();
-  state = {
-    phase: 'waiting', round: 0, deck: [], pwd: roomPwd, hostId: myId,
-    players: [{ id: myId, name, avatar: myAvatar, seat: 0, isAI: false, score: 0, cards: [], roundDone: false, r4Picked: null, ready: true, lastSeen: Date.now(), offline: false, chat: null, penaltyNotice: null }],
-    spectators: [], turnId: null, lastPenalizedId: null, r1Mode: null, r5Mode: null, pendingRoundEnd: false, lastResult: null, stageNotice: null, historyStats: {},
-    logs: ['房間已建立，等待玩家準備或加入 AI...']
-  };
-  startHostLoops();
-  showWaiting();
-}
-
-function startHostLoops() {
-  client.subscribe(TOPIC_PREFIX + 'room/' + roomCode + '/act');
-  publishLobby();
-  clearInterval(hbTimer);
-  hbTimer = setInterval(publishLobby, 2000);
-}
-
-function promoteToHost() {
-  if (isHost) return;
-  isHost = true;
-  clearInterval(pingTimer);
-  logMsg('👑 原房主已離開，由【' + getPlayerName(myId) + '】繼承房主！');
-  startHostLoops();
-  broadcastState();
-  scheduleAITick();
-}
-
-function publishLobby() {
-  if (!isHost || !state || !client) return;
-  const hostP = state.players.find(p => p.id === state.hostId) || state.players[0];
-  const info = {
-    hostName: hostP ? hostP.name : '玩家1',
-    hasPwd: !!state.pwd,
-    count: state.players.length,
-    phase: state.phase
-  };
-  client.publish(TOPIC_PREFIX + 'lobby/' + roomCode, JSON.stringify(info));
-}
-
-function joinRoom() {
-  if (!client || !client.connected) return alert('正在連接大廳伺服器，請稍等兩秒再試！');
-  const name = document.getElementById('player-name').value.trim();
-  localStorage.setItem('pk5_name', name);
-  const targetCode = document.getElementById('room-id-input').value.trim();
-  const pwd = document.getElementById('join-pwd-input').value.trim();
-  if (targetCode.length !== 4) return alert('請輸入 4 位數房號');
-  roomCode = targetCode;
-  document.getElementById('conn-status').innerText = '正在連線至房間 ' + roomCode + '（若房主正忙，返回後將自動進入）...';
-
-  let retryCount = 0;
-  const sendJoinPacket = () => {
-    if (state || !roomCode) {
-      clearInterval(joinRetryTimer);
-      return;
-    }
-    retryCount++;
-    if (retryCount > 15) {
-      clearInterval(joinRetryTimer);
-      client.unsubscribe(TOPIC_PREFIX + 'room/' + roomCode + '/state');
-      roomCode = '';
-      document.getElementById('conn-status').innerText = '❌ 找不到房間 ' + targetCode + ' 或房主已關閉房間';
-      return;
-    }
-    if (client && client.connected) {
-      client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/act', JSON.stringify({ senderId: myId, action: { type: 'JOIN', name, pwd, avatar: myAvatar } }));
-    }
-  };
-
-  client.subscribe(TOPIC_PREFIX + 'room/' + roomCode + '/state', sendJoinPacket);
-  clearInterval(joinRetryTimer);
-  joinRetryTimer = setInterval(sendJoinPacket, 1500);
-
-  clearInterval(pingTimer);
-  pingTimer = setInterval(() => { if (!isHost && state) sendAction({ type: 'PING' }); }, 4000);
-}
-function getRestartControllerId() {
-  if (!state || state.players.length === 0) return state.hostId;
-  const humans = state.players.filter(p => !p.isAI);
-  const pool = humans.length > 0 ? humans : state.players;
-  const maxScore = Math.max(...pool.map(p => p.score));
-  const tiedLosers = pool.filter(p => p.score === maxScore);
-  if (tiedLosers.length === 1) return tiedLosers[0].id;
-  const lastPen = tiedLosers.find(p => p.id === state.lastPenalizedId);
-  return lastPen ? lastPen.id : tiedLosers[tiedLosers.length - 1].id;
-}
-
-function startNewGame() {
-  while (state.spectators.length > 0 && state.players.length < 6) {
-    const sp = state.spectators.shift();
-    const freeSeat = getFreeSeatIndex();
-    if (freeSeat !== -1) {
-      state.players.push({ id: sp.id, name: sp.name, avatar: sp.avatar || '', seat: freeSeat, isAI: false, score: 0, cards: [], roundDone: false, r4Picked: null, ready: false, lastSeen: Date.now(), offline: false, chat: null, penaltyNotice: null });
-    }
-  }
-  if (state.players.length < 2) return alert('最少需要 2 名玩家（可點擊空位加入 AI 電腦）！');
-  state.deck = createDeck();
-  state.round = 0;
-  state.lastPenalizedId = null;
-  state.lastResult = null;
-  state.pendingRoundEnd = false;
-  selectedR4Indices = [];
-  pendingConfirm = null;
-  state.players.forEach(p => { p.score = 0; p.cards = []; p.roundDone = false; p.r4Picked = null; p.ready = p.isAI; p.chat = null; p.penaltyNotice = null; });
-  state.logs = ['新遊戲開始！全員初始失分為 0 分（保留整鋪 5 局紀錄）。'];
-  state.turnId = state.players[Math.floor(Math.random() * state.players.length)].id;
-  startNextRound();
-}
-
-function startNextRound() {
-  state.round++;
-  state.pendingRoundEnd = false;
-  selectedR4Indices = [];
-  pendingConfirm = null;
-  if (state.round > 5) {
-    state.phase = 'gameover';
-    state.stageNotice = null;
-    state.players.forEach(p => { p.ready = p.isAI; });
-    if (!state.historyStats) state.historyStats = {};
-    const minScore = Math.min(...state.players.map(p => p.score));
-    state.players.forEach(p => {
-      if (!state.historyStats[p.name]) state.historyStats[p.name] = { games: 0, wins: 0, totalLoss: 0 };
-      state.historyStats[p.name].games += 1;
-      state.historyStats[p.name].totalLoss += p.score;
-      if (p.score === minScore) state.historyStats[p.name].wins += 1;
-    });
-    logMsg('🎉 5 局全部完結！已更新戰績統計，請按「準備好」或離開房間。');
-    broadcastState();
-    return;
-  }
-  state.r1Mode = null;
-  state.r5Mode = null;
-  state.players.forEach(p => { p.cards.push(state.deck.pop()); p.roundDone = false; p.r4Picked = null; });
-
-  const stageTitles = ['', '第 1 局：鬥大細', '第 2 局：兩張十點半', '第 3 局：三公', '第 4 局：4選3 廿一點', '第 5 局：終局二選一'];
-  const stageDescs = [
-    '',
-    '由首位話事人決定本局玩【鬥大】或【鬥細】',
-    '公仔半點，越接近 10.5 點越勝（間距相同打和）',
-    '三條 > 混三公 > 9至0點（取個位數）',
-    '秘密揀選 3 張出戰，越接近 21 點越勝',
-    '由第 4 局最後輸家決定玩【鬥牛】或【德州撲克】'
-  ];
-
-  state.stageNotice = {
-    id: Date.now() + '_' + Math.random(),
-    title: stageTitles[state.round],
-    desc: stageDescs[state.round]
-  };
-
-  if (state.round === 1) {
-    state.phase = 'r1_choose';
-    logMsg('第 1 局（鬥大細）：由首位話事人【' + getPlayerName(state.turnId) + '】決定玩鬥大或鬥細！');
-  } else if (state.round === 4) {
-    state.phase = 'r4_pick';
-    logMsg('第 4 局（4選3廿一點）：請每位玩家秘密揀選 3 張出戰牌！');
-  } else if (state.round === 5) {
-    state.phase = 'r5_choose';
-    logMsg('第 5 局（終局）：由上局最後輸家【' + getPlayerName(state.turnId) + '】決定玩鬥牛或德州撲克！');
-  } else {
-    state.phase = 'playing';
-    logMsg('第 ' + state.round + ' 局開始！由【' + getPlayerName(state.turnId) + '】話事。');
-  }
-  broadcastState();
-  scheduleAITick();
-}
-
-function scheduleAITick() {
-  clearTimeout(aiTimer);
-  if (!isHost || !state || state.phase === 'waiting' || state.phase === 'gameover' || state.pendingRoundEnd) return;
-  let delay = 2200;
-  if (state.lastResult && !state.lastResult.isSurrender) delay += 4200;
-  if (state.stageNotice) delay += 2200;
-  aiTimer = setTimeout(runAILogic, delay);
-}
-
-function getBestR4IndicesForAI(cards) {
-  const combos = [[0,1,2],[0,1,3],[0,2,3],[1,2,3]];
-  let best = combos[0], bestScore = -999;
-  combos.forEach(idxList => {
-    let sum = 0, aces = 0;
-    idxList.forEach(i => {
-      const r = cards[i].rankVal;
-      if (r === 14) { sum += 11; aces++; }
-      else if (r >= 10) sum += 10;
-      else sum += r;
-    });
-    while (sum > 21 && aces > 0) { sum -= 10; aces--; }
-    const is777 = idxList.every(i => cards[i].rankVal === 7);
-    const sc = is777 ? 1000 : (sum > 21 ? -sum : sum);
-    if (sc > bestScore) { bestScore = sc; best = idxList; }
-  });
-  return best;
-}
-
-function evaluateAIHandLevel(p) {
-  const desc = getHandDescription(p, state.round, state.r5Mode);
-  if (desc.includes('沒牛')) return 'weak';
-  if (state.round === 1) {
-    const rv = p.cards[0].rankVal;
-    if (state.r1Mode === 'small') return rv <= 4 ? 'strong' : (rv >= 10 ? 'weak' : 'mid');
-    return rv >= 12 ? 'strong' : (rv <= 6 ? 'weak' : 'mid');
-  }
-  if (state.round === 2) {
-    const c2 = p.cards.slice(0, 2);
-    let sum = 0;
-    c2.forEach(c => { sum += (c.rankVal === 14 ? 1 : (c.rankVal >= 11 ? 0.5 : c.rankVal)); });
-    const diff = Math.abs(10.5 - sum);
-    return diff <= 1 ? 'strong' : (diff >= 5 ? 'weak' : 'mid');
-  }
-  if (state.round === 3) return (desc.includes('三條') || desc.includes('混三公') || desc.includes('8 點') || desc.includes('9 點')) ? 'strong' : ((desc.includes('0 點') || desc.includes('1 點') || desc.includes('2 點')) ? 'weak' : 'mid');
-  if (state.round === 4) return (desc.includes('21點') || desc.includes('20 點') || desc.includes('19 點') || desc.includes('三條7')) ? 'strong' : ((desc.includes('12 點') || desc.includes('13 點')) ? 'weak' : 'mid');
-  return (desc.includes('牛牛') || desc.includes('五花') || desc.includes('炸彈') || desc.includes('葫蘆') || desc.includes('同花') || desc.includes('順子')) ? 'strong' : 'mid';
-}
-
-function checkAIPublicEdge(aiPlayer, targetPlayer) {
-  const pubCards = targetPlayer.cards.filter(c => c.public);
-  if (pubCards.length === 0) return 'unknown';
-  if (state.round === 4 && Array.isArray(targetPlayer.r4Picked)) {
-    const pickedPub = targetPlayer.r4Picked.map(i => targetPlayer.cards[i]).filter(c => c.public);
-    if (pickedPub.length === 3) {
-      const cmp = comparePlayers(aiPlayer, targetPlayer, 4, state.r5Mode);
-      return cmp === 1 ? 'win' : 'lose';
-    }
-  }
-  if (pubCards.length >= state.round) {
-    const cmp = comparePlayers(aiPlayer, targetPlayer, state.round, state.r5Mode);
-    if (cmp === 1) return 'win';
-    if (cmp === 0) return 'tie';
-    return 'lose';
-  }
-  return 'unknown';
-}
-
-function runAILogic() {
-  if (!isHost || !state || state.pendingRoundEnd) return;
-
-  if (state.phase === 'r4_pick') {
-    const unpickedAI = state.players.find(p => p.isAI && !p.r4Picked);
-    if (unpickedAI) {
-      handleClientAction(unpickedAI.id, { type: 'R4_PICK', indices: getBestR4IndicesForAI(unpickedAI.cards) });
-      return;
-    }
-  }
-
-  const turnP = state.players.find(p => p.id === state.turnId);
-  if (!turnP || !turnP.isAI) return;
-
-  if (state.phase === 'r1_choose') {
-    const pickSmall = turnP.cards[0].rankVal <= 7;
-    handleClientAction(turnP.id, { type: 'R1_MODE', mode: pickSmall ? 'small' : 'big' });
-    return;
-  }
-
-  if (state.phase === 'r5_choose') {
-    const bullStr = getHandDescription(turnP, 5, 'bull');
-    const holdemStr = getHandDescription(turnP, 5, 'holdem');
-    const pickHoldem = !holdemStr.includes('高牌') && bullStr.includes('沒牛');
-    handleClientAction(turnP.id, { type: 'R5_MODE', mode: pickHoldem ? 'holdem' : 'bull' });
-    return;
-  }
-
-  if (state.phase === 'playing') {
-    const lvl = evaluateAIHandLevel(turnP);
-    const targets = state.players.filter(p => p.id !== turnP.id && !p.roundDone);
-    if (targets.length === 0) return handleClientAction(turnP.id, { type: 'SURRENDER' });
-
-    const winTargets = targets.filter(t => checkAIPublicEdge(turnP, t) === 'win');
-    const unknownTargets = targets.filter(t => checkAIPublicEdge(turnP, t) === 'unknown');
-    const tieTargets = targets.filter(t => checkAIPublicEdge(turnP, t) === 'tie');
-
-    if (winTargets.length > 0) {
-      return handleClientAction(turnP.id, { type: 'CHALLENGE', targetId: winTargets[0].id });
-    }
-    const validPool = unknownTargets.length > 0 ? unknownTargets : tieTargets;
-    if (validPool.length === 0 || (lvl === 'weak' && tieTargets.length === 0)) {
-      return handleClientAction(turnP.id, { type: 'SURRENDER' });
-    }
-    const target = validPool[Math.floor(Math.random() * validPool.length)];
-    handleClientAction(turnP.id, { type: 'CHALLENGE', targetId: target.id });
-  }
-}
-
-
-
-function getPlayerName(id) {
-  const p = state.players.find(x => x.id === id) || state.spectators.find(x => x.id === id);
-  return p ? p.name : '';
-}
-
-function kickSpectator(targetId) {
-  if (!isHost) return;
-  const spec = state.spectators.find(s => s.id === targetId);
-  if (!spec) return;
-  if (!confirm('確定要將觀戰者【' + spec.name + '】請出房間嗎？')) return;
-  client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/state', JSON.stringify({ type: 'KICKED', targetId }));
-  state.spectators = state.spectators.filter(s => s.id !== targetId);
-  logMsg('👢 房主已將觀戰者【' + spec.name + '】請出房間！');
-  broadcastState();
-}
-
-function kickPlayer(targetId) {
-  if (!isHost || targetId === myId) return;
-  const targetP = state.players.find(p => p.id === targetId);
-  if (!targetP) return;
-  if (!confirm('確定要將【' + targetP.name + '】請出房間嗎？')) return;
-
-  if (!targetP.isAI) {
-    client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/state', JSON.stringify({ type: 'KICKED', targetId }));
-  }
-  state.players = state.players.filter(p => p.id !== targetId);
-  state.spectators = state.spectators.filter(s => s.id !== targetId);
-
-  if (state.phase === 'waiting' || state.phase === 'gameover') {
-    broadcastState();
-    return;
-  }
-
-  logMsg('👢 房主已將【' + targetP.name + '】請出房間！');
-
-  if (state.players.length < 2) {
-    state.phase = 'gameover';
-    state.stageNotice = null;
-    state.pendingRoundEnd = false;
-    state.players.forEach(p => { p.ready = p.isAI; });
-    logMsg('場上不足 2 人，遊戲提前結束！');
-    broadcastState();
-    return;
-  }
-  if (state.turnId === targetId) {
-    const validLast = state.players.find(p => p.id === state.lastPenalizedId);
-    state.turnId = validLast ? validLast.id : state.hostId;
-    logMsg('話事權轉移至【' + getPlayerName(state.turnId) + '】。');
-  }
-  if (state.phase === 'r4_pick' && state.players.every(x => x.r4Picked !== null)) {
-    state.phase = 'playing';
-    logMsg('其餘玩家已選牌完畢，第 4 局比牌開始！');
-  } else if (state.phase === 'playing' && state.players.filter(p => !p.roundDone).length === 0) {
-    logMsg('場上所有玩家均已開牌，第 ' + state.round + ' 局結束！');
-    startNextRound();
-    return;
-  }
-  broadcastState();
-  scheduleAITick();
-}
-
-function getRevealedCardsForResult(player, round) {
-  if (round === 4 && player.r4Picked) {
-    return player.r4Picked.map(i => player.cards[i]);
-  }
-  return [...player.cards];
-}
-
-function handleClientAction(senderId, action) {
-  if (!isHost) return;
-  const existingP = state.players.find(x => x.id === senderId);
-  if (existingP && !existingP.isAI) { existingP.lastSeen = Date.now(); existingP.offline = false; }
-
-  if (action.type === 'PING') {
-    if (existingP || state.spectators.some(s => s.id === senderId)) broadcastState();
-    return;
-  }
-
-  if (action.type === 'FINISH_ROUND_END' && state.pendingRoundEnd) {
-    startNextRound();
-    return;
-  }
-
-  if (action.type === 'CHAT') {
-    if (existingP && action.text) {
-      existingP.chat = { text: action.text.slice(0, 16), ts: Date.now() };
-      broadcastState();
-    }
-    return;
-  }
-
-  if (action.type === 'CHANGE_SEAT' && (state.phase === 'waiting' || state.phase === 'gameover')) {
-    const targetSeat = action.seat;
-    if (existingP && targetSeat >= 0 && targetSeat < 6 && !state.players.some(p => p.seat === targetSeat)) {
-      existingP.seat = targetSeat;
-      broadcastState();
-    }
-    return;
-  }
-
-  if (action.type === 'ADD_AI' && senderId === state.hostId && (state.phase === 'waiting' || state.phase === 'gameover')) {
-    const targetSeat = action.seat;
-    if (state.players.length >= 6 || targetSeat < 0 || targetSeat >= 6 || state.players.some(p => p.seat === targetSeat)) return;
-    const usedNames = state.players.map(p => p.name);
-    let aiName = AI_NAMES.find(n => !usedNames.includes(n)) || ('🤖電腦' + (state.players.length + 1));
-    const aiId = 'ai_' + Math.random().toString(36).slice(2, 8);
-    state.players.push({
-      id: aiId, name: aiName, avatar: AI_AVATAR, seat: targetSeat, isAI: true,
-      score: 0, cards: [], roundDone: false, r4Picked: null, ready: true,
-      lastSeen: Date.now(), offline: false, chat: null, penaltyNotice: null
-    });
-    broadcastState();
-    return;
-  }
-
-  if (action.type === 'LEAVE') {
-    state.spectators = state.spectators.filter(s => s.id !== senderId);
-    state.players = state.players.filter(p => p.id !== senderId);
-    if (state.phase !== 'waiting' && state.phase !== 'gameover') {
-      if (state.players.length < 2) {
-        state.phase = 'gameover';
-        state.stageNotice = null;
-        state.pendingRoundEnd = false;
-        state.players.forEach(p => { p.ready = p.isAI; });
-      } else if (state.turnId === senderId) {
-        state.turnId = state.hostId;
-      }
-    }
-    broadcastState();
-    scheduleAITick();
-    return;
-  }
-
-  if (action.type === 'TOGGLE_READY' && (state.phase === 'waiting' || state.phase === 'gameover')) {
-    if (existingP && !existingP.isAI) {
-      existingP.ready = !existingP.ready;
-      broadcastState();
-    }
-    return;
-  }
-
-  if (action.type === 'START_GAME') {
-    if (state.phase === 'waiting' && senderId === state.hostId) {
-      const othersReady = state.players.filter(p => p.id !== state.hostId).every(p => p.ready);
-      if (!othersReady) return alert('尚有玩家未按「準備好」！');
-      startNewGame();
-    } else if (state.phase === 'gameover' && senderId === getRestartControllerId()) {
-      const allReady = state.players.every(p => p.ready);
-      if (!allReady) return alert('尚有玩家未按「準備好」！');
-      startNewGame();
-    }
-    return;
-  }
-
-  if (action.type === 'JOIN') {
-    if (state.pwd && action.pwd !== state.pwd) {
-      client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/state', JSON.stringify({ type: 'ERR', targetId: senderId, msg: '房間密碼錯誤！' }));
-      return;
-    }
-    if (state.players.some(p => p.id === senderId) || state.spectators.some(s => s.id === senderId)) {
-      broadcastState();
-      return;
-    }
-    const usedNames = [...state.players, ...state.spectators].map(x => x.name);
-    let baseName = (action.name || '').trim();
-    let finalName = '';
-    if (!baseName) {
-      let num = 1;
-      while (usedNames.includes('玩家' + num)) num++;
-      finalName = '玩家' + num;
-    } else {
-      finalName = baseName;
-      let suffix = 2;
-      while (usedNames.includes(finalName)) {
-        finalName = baseName + '(' + suffix + ')';
-        suffix++;
-      }
-    }
-    const avatarData = action.avatar || '';
-    const freeSeat = getFreeSeatIndex();
-    if (state.phase === 'waiting' && freeSeat !== -1) {
-      state.players.push({ id: senderId, name: finalName, avatar: avatarData, seat: freeSeat, isAI: false, score: 0, cards: [], roundDone: false, r4Picked: null, ready: false, lastSeen: Date.now(), offline: false, chat: null, penaltyNotice: null });
-    } else {
-      state.spectators.push({ id: senderId, name: finalName, avatar: avatarData });
-      logMsg('👀 【' + finalName + '】加入觀戰，將於下一場新遊戲參戰。');
-    }
-    broadcastState();
-    return;
-  }
-
-  if (action.type === 'R1_MODE' && state.phase === 'r1_choose' && senderId === state.turnId) {
-    state.r1Mode = action.mode;
-    state.phase = 'playing';
-    const isBig = action.mode === 'big';
-    state.stageNotice = {
-      id: Date.now() + '_' + Math.random(),
-      title: isBig ? '📈 第 1 局：鬥大' : '📉 第 1 局：鬥細',
-      desc: '【' + getPlayerName(senderId) + '】決定本局玩【' + (isBig ? '鬥大' : '鬥細') + '】！\n' +
-        (isBig ? 'A最大、2最小（黑桃 > 紅心 > 梅花 > 方塊）' : '2最小、A最大（方塊 < 梅花 < 紅心 < 黑桃）')
-    };
-    logMsg('【' + getPlayerName(senderId) + '】決定第 1 局玩【' + (isBig ? '鬥大' : '鬥細') + '】！');
-    broadcastState();
-    scheduleAITick();
-    return;
-  }
-
-  if (action.type === 'R4_PICK' && state.phase === 'r4_pick') {
-    if (existingP && action.indices.length === 3) {
-      existingP.r4Picked = action.indices;
-      logMsg('【' + existingP.name + '】已鎖定第 4 局出戰牌。');
-      if (state.players.every(x => x.r4Picked !== null)) {
-        state.phase = 'playing';
-        logMsg('全員選牌完畢！第 4 局比牌開始，由【' + getPlayerName(state.turnId) + '】話事。');
-      }
-      broadcastState();
-      scheduleAITick();
-    }
-    return;
-  }
-
-  if (action.type === 'R5_MODE' && state.phase === 'r5_choose' && senderId === state.turnId) {
-    state.r5Mode = action.mode;
-    state.phase = 'playing';
-    const isBull = action.mode === 'bull';
-    state.stageNotice = {
-      id: Date.now() + '_' + Math.random(),
-      title: isBull ? '🐂 第 5 局：鬥牛' : '♠️ 第 5 局：德州撲克',
-      desc: '【' + getPlayerName(senderId) + '】決定本局玩' + (isBull ? '鬥牛' : '德州撲克') + '！\n' +
-        (isBull ? '五花牛 > 炸彈牛 > 牛牛 > 牛九..牛一 > 沒牛' : '同花順 > 四條 > 葫蘆 > 同花 > 順子 > 三條 > 兩對 > 一對 > 高牌')
-    };
-    logMsg('【' + getPlayerName(senderId) + '】決定第 5 局玩【' + (isBull ? '鬥牛' : '德州撲克') + '】！');
-    broadcastState();
-    scheduleAITick();
-    return;
-  }
-
-  if (action.type === 'SURRENDER' && state.phase !== 'waiting' && state.phase !== 'gameover' && senderId === state.turnId && !state.pendingRoundEnd) {
-    const p = existingP;
-    p.score += 1;
-    p.penaltyNotice = { text: '+1 失分', ts: Date.now() };
-    state.players.forEach(pl => { pl.r4Picked = null; });
-    state.lastPenalizedId = p.id;
-    state.pendingRoundEnd = true;
-    state.lastResult = {
-      id: Date.now() + '_' + Math.random(),
-      isSurrender: true,
-      sAvatar: p.avatar || '',
-      winText: '🏳️ ' + p.name + ' 選擇投降',
-      loseText: p.name + ' +1 失分（本局結束）'
-    };
-    logMsg('🏳️ 【' + p.name + '】選擇投降（+1 失分），本局即時結束！');
-    broadcastState();
-    return;
-  }
-
-  if (action.type === 'CHALLENGE' && state.phase === 'playing' && senderId === state.turnId && !state.pendingRoundEnd) {
-    const challenger = existingP;
-    const target = state.players.find(x => x.id === action.targetId);
-    if (!target || target.roundDone || target.id === challenger.id) return;
-    resolveShowdown(challenger, target);
-  }
-}
-
-
-
-function resolveShowdown(challenger, target) {
-  revealForRound(challenger, state.round);
-  revealForRound(target, state.round);
-  challenger.roundDone = true;
-  target.roundDone = true;
-
-  const cLabel = getHandDescription(challenger, state.round, state.r5Mode).split('→ ').pop();
-  const tLabel = getHandDescription(target, state.round, state.r5Mode).split('→ ').pop();
-  const cCards = getRevealedCardsForResult(challenger, state.round);
-  const tCards = getRevealedCardsForResult(target, state.round);
-  const cmpRes = comparePlayers(challenger, target, state.round, state.r5Mode);
-
-  if (cmpRes === 0) {
-    const noMoreOpponents = state.players.filter(p => p.id !== challenger.id && !p.roundDone).length === 0;
-    state.lastResult = {
-      id: Date.now() + '_' + Math.random(),
-      isSurrender: false,
-      cId: challenger.id, cName: challenger.name, cAvatar: challenger.avatar, cCards, cLabel,
-      tId: target.id, tName: target.name, tAvatar: target.avatar, tCards, tLabel,
-      winText: '🤝 雙方打和！',
-      loseText: '間距相同，雙方不扣分（' + challenger.name + ' 繼續話事）'
-    };
-    logMsg('🤝 【' + challenger.name + '】與【' + target.name + '】間距相同打和，雙方不扣分，話事權不變！');
-    if (noMoreOpponents) {
-      logMsg('場上已無其他未開牌對手，第 ' + state.round + ' 局結束！');
-      state.pendingRoundEnd = true;
-      broadcastState();
-      return;
-    }
-    broadcastState();
-    scheduleAITick();
-    return;
-  } else if (cmpRes === 1) {
-    target.score += 1;
-    target.penaltyNotice = { text: '+1 失分', ts: Date.now() };
-    state.turnId = target.id;
-    state.lastPenalizedId = target.id;
-    state.lastResult = {
-      id: Date.now() + '_' + Math.random(),
-      isSurrender: false,
-      cId: challenger.id, cName: challenger.name, cAvatar: challenger.avatar, cCards, cLabel,
-      tId: target.id, tName: target.name, tAvatar: target.avatar, tCards, tLabel,
-      winText: '🏆 ' + challenger.name + ' 勝',
-      loseText: '💀 ' + target.name + ' 輸（+1 失分）'
-    };
-    logMsg('⚔️ 【' + challenger.name + '】擊敗【' + target.name + '】！【' + target.name + '】+1 失分。');
-  } else {
-    challenger.score += 2;
-    challenger.penaltyNotice = { text: '+2 失分', ts: Date.now() };
-    state.turnId = challenger.id;
-    state.lastPenalizedId = challenger.id;
-    state.lastResult = {
-      id: Date.now() + '_' + Math.random(),
-      isSurrender: false,
-      cId: challenger.id, cName: challenger.name, cAvatar: challenger.avatar, cCards, cLabel,
-      tId: target.id, tName: target.name, tAvatar: target.avatar, tCards, tLabel,
-      winText: '🏆 ' + target.name + ' 勝',
-      loseText: '💀 ' + challenger.name + ' 輸（+2 失分）'
-    };
-    logMsg('💥 【' + challenger.name + '】不敵【' + target.name + '】！【' + challenger.name + '】+2 失分。');
-  }
-
-  if (state.players.filter(p => !p.roundDone).length === 0) {
-    logMsg('全場所有玩家均已開牌，第 ' + state.round + ' 局結束！');
-    state.pendingRoundEnd = true;
-    broadcastState();
-  } else {
-    broadcastState();
-    scheduleAITick();
-  }
-}
-
-function revealForRound(player, round) {
-  if (round === 4 && player.r4Picked) {
-    player.r4Picked.forEach(idx => { player.cards[idx].public = true; });
-  } else {
-    player.cards.forEach(c => { c.public = true; });
-  }
-}
-
-function formatCards(cards) {
-  return cards.map(c => c.suit + c.rank).join(' ');
-}
-
-function getHandDescription(player, round, r5Mode) {
-  if (round === 1) {
-    const modeTag = state && state.r1Mode ? (state.r1Mode === 'big' ? ' [鬥大]' : ' [鬥細]') : '';
-    return formatCards([player.cards[0]]) + ' → <b>' + player.cards[0].suit + player.cards[0].rank + modeTag + '</b>';
-  }
-  if (round === 2) {
-    const c2 = player.cards.slice(0, 2);
-    let sum = 0;
-    c2.forEach(c => {
-      if (c.rankVal === 14) sum += 1;
-      else if (c.rankVal >= 11) sum += 0.5;
-      else sum += c.rankVal;
-    });
-    const diff = Math.abs(10.5 - sum);
-    const tag = diff === 0 ? ' (完美十點半!)' : ' (距10.5差 ' + diff + ')';
-    return formatCards(c2) + ' → <b>' + sum + ' 點' + tag + '</b>';
-  }
-  if (round === 3) {
-    const c3 = player.cards.slice(0, 3);
-    const isSame = c3[0].rankVal === c3[1].rankVal && c3[1].rankVal === c3[2].rankVal;
-    const faceCount = c3.filter(c => c.rankVal >= 11 && c.rankVal <= 13).length;
-    let label = '';
-    if (isSame) label = '三條 (' + c3[0].rank + ')';
-    else if (faceCount === 3) label = '混三公';
-    else {
-      let pts = 0;
-      c3.forEach(c => { if (c.rankVal === 14) pts += 1; else if (c.rankVal <= 9) pts += c.rankVal; });
-      label = (pts % 10) + ' 點';
-    }
-    return formatCards(c3) + ' → <b>' + label + '</b>';
-  }
-  if (round === 4) {
-    const c3 = player.r4Picked ? player.r4Picked.map(i => player.cards[i]) : player.cards.slice(0, 3);
-    let sum = 0, aces = 0;
-    c3.forEach(c => {
-      if (c.rankVal === 14) { sum += 11; aces++; }
-      else if (c.rankVal >= 10) sum += 10;
-      else sum += c.rankVal;
-    });
-    while (sum > 21 && aces > 0) { sum -= 10; aces--; }
-    const is777 = c3.every(c => c.rankVal === 7);
-    const tag = is777 ? ' (三條7!)' : (sum > 21 ? ' (爆煲!)' : (sum === 21 ? ' (21點!)' : ''));
-    return formatCards(c3) + ' → <b>' + sum + ' 點' + tag + '</b>';
-  }
-  if (round === 5) {
-    const c5 = player.cards.slice(0, 5);
-    if (r5Mode === 'bull') {
-      const vals = c5.map(c => c.rankVal === 14 ? 1 : (c.rankVal >= 10 ? 10 : c.rankVal));
-      const isFiveFace = c5.every(c => c.rankVal >= 11 && c.rankVal <= 13);
-      const counts = {}; c5.forEach(c => counts[c.rankVal] = (counts[c.rankVal] || 0) + 1);
-      const isBomb = Object.values(counts).includes(4);
-      let bestBull = -1;
-      for (let i = 0; i < 3; i++) {
-        for (let j = i + 1; j < 4; j++) {
-          for (let k = j + 1; k < 5; k++) {
-            if ((vals[i] + vals[j] + vals[k]) % 10 === 0) {
-              const rem = vals.reduce((a, b) => a + b, 0) - (vals[i] + vals[j] + vals[k]);
-              const bull = rem % 10 === 0 ? 10 : rem % 10;
-              if (bull > bestBull) bestBull = bull;
-            }
-          }
-        }
-      }
-      const bullNames = ['沒牛','牛一','牛二','牛三','牛四','牛五','牛六','牛七','牛八','牛九','牛牛'];
-      let label = isFiveFace ? '五花牛' : (isBomb ? '炸彈牛' : (bestBull >= 0 ? bullNames[bestBull] : '沒牛'));
-      return formatCards(c5) + ' → <b>' + label + '</b>';
-    } else {
-      const sorted = [...c5].sort((a, b) => b.rankVal - a.rankVal);
-      const ranks = sorted.map(c => c.rankVal);
-      const isFlush = c5.every(c => c.suit === c5[0].suit);
-      let isStraight = (ranks[0] - ranks[4] === 4 && new Set(ranks).size === 5);
-      if (JSON.stringify(ranks) === JSON.stringify([14,5,4,3,2])) isStraight = true;
-      const counts = {}; ranks.forEach(r => counts[r] = (counts[r] || 0) + 1);
-      const groups = Object.values(counts).sort((a, b) => b - a);
-      let label = '高牌';
-      if (isFlush && isStraight) label = '同花順';
-      else if (groups[0] === 4) label = '四條';
-      else if (groups[0] === 3 && groups[1] === 2) label = '葫蘆';
-      else if (isFlush) label = '同花';
-      else if (isStraight) label = '順子';
-      else if (groups[0] === 3) label = '三條';
-      else if (groups[0] === 2 && groups[1] === 2) label = '兩對';
-      else if (groups[0] === 2) label = '一對';
-      return formatCards(c5) + ' → <b>' + label + '</b>';
-    }
-  }
-  return '';
-}
-
-function getHighCardScore(cards, aceHigh) {
-  let best = -1;
-  cards.forEach(c => {
-    let r = c.rankVal;
-    if (!aceHigh && r === 14) r = 1;
-    const val = r * 10 + c.suitVal;
-    if (val > best) best = val;
-  });
-  return best;
-}
-
-function getHoldemTieScore(cards) {
-  const sorted = [...cards].sort((a, b) => b.rankVal - a.rankVal || b.suitVal - a.suitVal);
-  let score = 0;
-  sorted.forEach(c => { score = score * 15 + c.rankVal; });
-  return score * 10 + sorted[0].suitVal;
-}
-
-function comparePlayers(p1, p2, round, r5Mode) {
-  if (round === 1) {
-    const s1 = getHighCardScore([p1.cards[0]], true);
-    const s2 = getHighCardScore([p2.cards[0]], true);
-    const isSmall = state && state.r1Mode === 'small';
-    return (isSmall ? s1 < s2 : s1 > s2) ? 1 : -1;
-  }
-  if (round === 2) {
-    const eval105Diff = (cards) => {
-      let sum = 0;
-      cards.slice(0, 2).forEach(c => {
-        if (c.rankVal === 14) sum += 1;
-        else if (c.rankVal >= 11) sum += 0.5;
-        else sum += c.rankVal;
-      });
-      return Math.abs(10.5 - sum);
-    };
-    const d1 = eval105Diff(p1.cards), d2 = eval105Diff(p2.cards);
-    if (d1 === d2) return 0;
-    return d1 < d2 ? 1 : -1;
-  }
-  if (round === 3) {
-    const evalSanGong = (cards) => {
-      const c3 = cards.slice(0, 3);
-      const isSame = c3[0].rankVal === c3[1].rankVal && c3[1].rankVal === c3[2].rankVal;
-      const faceCount = c3.filter(c => c.rankVal >= 11 && c.rankVal <= 13).length;
-      const kRank = (r) => r === 14 ? 1 : r;
-      if (isSame) return { tier: 3, sub: kRank(c3[0].rankVal), face: faceCount, tie: getHighCardScore(c3, false) };
-      if (faceCount === 3) return { tier: 2, sub: 0, face: 3, tie: getHighCardScore(c3, false) };
-      let pts = 0;
-      c3.forEach(c => { if (c.rankVal === 14) pts += 1; else if (c.rankVal <= 9) pts += c.rankVal; });
-      return { tier: 1, sub: pts % 10, face: faceCount, tie: getHighCardScore(c3, false) };
-    };
-    const a = evalSanGong(p1.cards), b = evalSanGong(p2.cards);
-    if (a.tier !== b.tier) return a.tier > b.tier ? 1 : -1;
-    if (a.sub !== b.sub) return a.sub > b.sub ? 1 : -1;
-    if (a.face !== b.face) return a.face > b.face ? 1 : -1;
-    return a.tie > b.tie ? 1 : -1;
-  }
-  if (round === 4) {
-    const eval21 = (p) => {
-      const c3 = p.r4Picked.map(i => p.cards[i]);
-      let sum = 0, aces = 0;
-      c3.forEach(c => {
-        if (c.rankVal === 14) { sum += 11; aces++; }
-        else if (c.rankVal >= 10) sum += 10;
-        else sum += c.rankVal;
-      });
-      while (sum > 21 && aces > 0) { sum -= 10; aces--; }
-      const is777 = c3.every(c => c.rankVal === 7);
-      const bust = sum > 21;
-      const rank = is777 ? 2000 : (bust ? (100 - sum) : (1000 + sum));
-      return { rank, tie: getHighCardScore(c3, false) };
-    };
-    const a = eval21(p1), b = eval21(p2);
-    return (a.rank !== b.rank ? a.rank > b.rank : a.tie > b.tie) ? 1 : -1;
-  }
-  if (round === 5) {
-    if (r5Mode === 'bull') {
-      const evalBull = (cards) => {
-        const vals = cards.map(c => c.rankVal === 14 ? 1 : (c.rankVal >= 10 ? 10 : c.rankVal));
-        const isFiveFace = cards.every(c => c.rankVal >= 11 && c.rankVal <= 13);
-        const counts = {}; cards.forEach(c => counts[c.rankVal] = (counts[c.rankVal] || 0) + 1);
-        const isBomb = Object.values(counts).includes(4);
-        let bestBull = -1;
-        for (let i = 0; i < 3; i++) {
-          for (let j = i + 1; j < 4; j++) {
-            for (let k = j + 1; k < 5; k++) {
-              if ((vals[i] + vals[j] + vals[k]) % 10 === 0) {
-                const rem = vals.reduce((a, b) => a + b, 0) - (vals[i] + vals[j] + vals[k]);
-                const bull = rem % 10 === 0 ? 10 : rem % 10;
-                if (bull > bestBull) bestBull = bull;
-              }
-            }
-          }
-        }
-        let tier = isFiveFace ? 12 : (isBomb ? 11 : (bestBull >= 0 ? bestBull : -1));
-        return { tier, tie: getHighCardScore(cards, false) };
-      };
-      const a = evalBull(p1.cards), b = evalBull(p2.cards);
-      return (a.tier !== b.tier ? a.tier > b.tier : a.tie > b.tie) ? 1 : -1;
-    } else {
-      const evalHoldem = (cards) => {
-        const sorted = [...cards].sort((a, b) => b.rankVal - a.rankVal);
-        const ranks = sorted.map(c => c.rankVal);
-        const isFlush = cards.every(c => c.suit === cards[0].suit);
-        let isStraight = (ranks[0] - ranks[4] === 4 && new Set(ranks).size === 5);
-        let straightHigh = ranks[0];
-        if (JSON.stringify(ranks) === JSON.stringify([14,5,4,3,2])) { isStraight = true; straightHigh = 5; }
-        const counts = {}; ranks.forEach(r => counts[r] = (counts[r] || 0) + 1);
-        const groups = Object.entries(counts).map(([r, cnt]) => ({ r: +r, cnt })).sort((a, b) => b.cnt - a.cnt || b.r - a.r);
-        let tier = 0;
-        if (isFlush && isStraight) tier = 8;
-        else if (groups[0].cnt === 4) tier = 7;
-        else if (groups[0].cnt === 3 && groups[1].cnt === 2) tier = 6;
-        else if (isFlush) tier = 5;
-        else if (isStraight) tier = 4;
-        else if (groups[0].cnt === 3) tier = 3;
-        else if (groups[0].cnt === 2 && groups[1].cnt === 2) tier = 2;
-        else if (groups[0].cnt === 2) tier = 1;
-        const groupScore = groups.reduce((acc, g) => acc * 15 + g.r, 0);
-        return { tier, sub: isStraight ? straightHigh : groupScore, tie: getHoldemTieScore(cards) };
-      };
-      const a = evalHoldem(p1.cards), b = evalHoldem(p2.cards);
-      if (a.tier !== b.tier) return a.tier > b.tier ? 1 : -1;
-      if (a.sub !== b.sub) return a.sub > b.sub ? 1 : -1;
-      return a.tie > b.tie ? 1 : -1;
-    }
-  }
-  return -1;
-}
-
-function renderMiniCardsHtml(cards) {
-  return (cards || []).map(c => {
-    const isRed = c.suit === '♥' || c.suit === '♦';
-    return '<div class="card mini-card ' + (isRed ? 'red' : '') + '"><div>' + c.suit + '</div><div>' + c.rank + '</div></div>';
-  }).join('');
 }
 
 function skipCannonNow() {
-  cannonTimers.forEach(t => clearTimeout(t));
-  cannonTimers = [];
-  const oldBeam = document.getElementById('cannon-beam');
-  if (oldBeam) oldBeam.remove();
   document.getElementById('cannon-layer').classList.add('hidden');
-  openVsModalAfterCannon();
-}
-
-function playCannonAttack(r) {
-  cannonTimers.forEach(t => clearTimeout(t));
-  cannonTimers = [];
-  const layer = document.getElementById('cannon-layer');
-  const titleEl = document.getElementById('cannon-title');
-  const turret = document.getElementById('cannon-turret');
-  const shell = document.getElementById('cannon-shell');
-
-  titleEl.innerText = '⚔️ ' + r.cName + ' 向 ' + r.tName + ' 發起開牌挑戰！';
-
-  const sEl = document.querySelector('#game-table #seat-box-' + r.cId);
-  const vEl = document.querySelector('#game-table #seat-box-' + r.tId);
-  const sRect = (sEl && sEl.getBoundingClientRect().width > 0) ? sEl.getBoundingClientRect() : { left: window.innerWidth * 0.5, top: window.innerHeight * 0.72, width: 0, height: 0 };
-  const vRect = (vEl && vEl.getBoundingClientRect().width > 0) ? vEl.getBoundingClientRect() : { left: window.innerWidth * 0.5, top: window.innerHeight * 0.28, width: 0, height: 0 };
-
-  const x1 = sRect.left + sRect.width / 2;
-  const y1 = sRect.top + sRect.height / 2;
-  const x2 = vRect.left + vRect.width / 2;
-  const y2 = vRect.top + vRect.height / 2;
-
-  const dist = Math.hypot(x2 - x1, y2 - y1);
-  const angle = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
-  const oldBeam = document.getElementById('cannon-beam');
-  if (oldBeam) oldBeam.remove();
-  const beam = document.createElement('div');
-  beam.id = 'cannon-beam';
-  beam.style.cssText = 'position:fixed; left:' + x1 + 'px; top:' + (y1 - 3) + 'px; width:' + dist + 'px; height:6px; background:linear-gradient(90deg, transparent, rgba(253,224,71,0.85)); transform-origin:0 50%; transform:rotate(' + angle + 'deg); z-index:1000; pointer-events:none; border-radius:4px;';
-  layer.appendChild(beam);
-
-  turret.style.left = (x1 - 22) + 'px';
-  turret.style.top = (y1 - 22) + 'px';
-  shell.style.transition = 'none';
-  shell.style.left = (x1 - 17) + 'px';
-  shell.style.top = (y1 - 17) + 'px';
-  layer.classList.remove('hidden');
-
-  cannonTimers.push(setTimeout(() => {
-    shell.style.transition = 'left 0.75s cubic-bezier(0.22, 0.85, 0.45, 1), top 0.75s cubic-bezier(0.22, 0.85, 0.45, 1)';
-    shell.style.left = (x2 - 17) + 'px';
-    shell.style.top = (y2 - 17) + 'px';
-  }, 80));
-
-  cannonTimers.push(setTimeout(() => {
-    const blast = document.createElement('div');
-    blast.className = 'cannon-blast';
-    blast.style.left = x2 + 'px';
-    blast.style.top = y2 + 'px';
-    layer.appendChild(blast);
-    setTimeout(() => blast.remove(), 500);
-  }, 820));
-
-  cannonTimers.push(setTimeout(() => {
-    if (beam) beam.remove();
-    layer.classList.add('hidden');
-    openVsModalAfterCannon();
-  }, 1300));
-}
-
-function startAutoAdvanceIfPending(sec) {
-  clearInterval(autoNextTimer);
-  if (!state || !state.pendingRoundEnd) return;
-  let left = sec;
-  const btn = document.getElementById('res-action-btn');
-  btn.className = 'success';
-  btn.innerText = isHost ? ('✅ 確定 / 繼續遊戲 (' + left + 's)') : ('⏳ 等待下一局 (' + left + 's)');
-  autoNextTimer = setInterval(() => {
-    left--;
-    if (left <= 0) {
-      clearInterval(autoNextTimer);
-      dismissResultModal();
-    } else if (btn && vsAnimFinished) {
-      btn.innerText = isHost ? ('✅ 確定 / 繼續遊戲 (' + left + 's)') : ('⏳ 等待下一局 (' + left + 's)');
-    }
-  }, 1000);
-}
-
-function revealVsAllNow() {
-  if (!state || !state.lastResult || state.lastResult.isSurrender) return;
-  const r = state.lastResult;
-  vsTimers.forEach(t => clearTimeout(t));
-  vsTimers = [];
-  const vsBadge = document.getElementById('vs-badge');
-  const tBox = document.getElementById('vs-target-box');
-  const outBox = document.getElementById('vs-outcome-box');
-  const btn = document.getElementById('res-action-btn');
-
-  vsBadge.classList.remove('hidden');
-  tBox.classList.remove('hidden');
-  const tOverlap = (r.tCards && r.tCards.length >= 4) ? 'overlap' : '';
-  tBox.innerHTML = '<div style="display:flex; align-items:center; gap:4px; margin-bottom:5px;">' +
-    '<img class="avatar" src="' + (r.tAvatar || DEFAULT_AVATAR) + '"><strong style="font-size:0.8rem;">' + r.tName + '</strong></div>' +
-    '<div class="cards-row ' + tOverlap + '">' + renderMiniCardsHtml(r.tCards) + '</div>' +
-    '<div style="margin-top:4px; color:#fde047; font-size:0.78rem;">' + r.tLabel + '</div>';
-
-  outBox.classList.remove('hidden');
-  vsAnimFinished = true;
-  if (state.pendingRoundEnd) {
-    startAutoAdvanceIfPending(5);
-  } else {
-    btn.className = 'success';
-    btn.innerText = '✅ 確定 / 繼續遊戲';
-  }
 }
 
 function handleResultModalBtn() {
-  if (!vsAnimFinished) revealVsAllNow();
-  else dismissResultModal();
-}
-
-function checkResultModal() {
-  if (!state || !state.lastResult || state.lastResult.id === lastResultShownId) return;
-  const r = state.lastResult;
-  lastResultShownId = r.id;
-  vsTimers.forEach(t => clearTimeout(t));
-  vsTimers = [];
-  clearInterval(autoNextTimer);
-
-  if (r.isSurrender) {
-    const pill = document.getElementById('res-mult-pill');
-    const arena = document.getElementById('vs-arena');
-    const surBox = document.getElementById('surrender-avatar-box');
-    const outBox = document.getElementById('vs-outcome-box');
-    document.getElementById('res-win-text').innerText = r.winText;
-    document.getElementById('res-lose-text').innerText = r.loseText;
-    pill.innerText = '🏳️ 本局投降結算';
-    arena.classList.add('hidden');
-    surBox.classList.remove('hidden');
-    document.getElementById('surrender-avatar-img').src = r.sAvatar || DEFAULT_AVATAR;
-    outBox.classList.remove('hidden');
-    vsAnimFinished = true;
-    document.getElementById('result-modal').classList.remove('hidden');
-    startAutoAdvanceIfPending(3);
-    return;
-  }
-
-  playCannonAttack(r);
-}
-
-function openVsModalAfterCannon() {
-  if (!state || !state.lastResult || state.lastResult.isSurrender) return;
-  const r = state.lastResult;
-  vsTimers.forEach(t => clearTimeout(t));
-  vsTimers = [];
-
-  const pill = document.getElementById('res-mult-pill');
-  const arena = document.getElementById('vs-arena');
-  const surBox = document.getElementById('surrender-avatar-box');
-  const cBox = document.getElementById('vs-challenger-box');
-  const vsBadge = document.getElementById('vs-badge');
-  const tBox = document.getElementById('vs-target-box');
-  const outBox = document.getElementById('vs-outcome-box');
-  const btn = document.getElementById('res-action-btn');
-
-  document.getElementById('res-win-text').innerText = r.winText;
-  document.getElementById('res-lose-text').innerText = r.loseText;
-  pill.innerText = '⚔️ 開牌比拼決戰';
-
-  surBox.classList.add('hidden');
-  arena.classList.remove('hidden');
-  vsAnimFinished = false;
-  btn.className = '';
-  btn.innerText = '⏩ 跳過動畫（直接看結果）';
-
-  cBox.classList.remove('hidden', 'slam-anim');
-  void cBox.offsetWidth;
-  cBox.classList.add('slam-anim');
-  const cOverlap = (r.cCards && r.cCards.length >= 4) ? 'overlap' : '';
-  cBox.innerHTML = '<div style="display:flex; align-items:center; gap:4px; margin-bottom:5px;">' +
-    '<img class="avatar" src="' + (r.cAvatar || DEFAULT_AVATAR) + '"><strong style="font-size:0.8rem;">' + r.cName + '</strong></div>' +
-    '<div class="cards-row ' + cOverlap + '">' + renderMiniCardsHtml(r.cCards) + '</div>' +
-    '<div style="margin-top:4px; color:#fde047; font-size:0.78rem;">' + r.cLabel + '</div>';
-
-  vsBadge.classList.add('hidden');
-  tBox.classList.add('hidden');
-  outBox.classList.add('hidden');
-  document.getElementById('result-modal').classList.remove('hidden');
-
-  vsTimers.push(setTimeout(() => { vsBadge.classList.remove('hidden'); }, 650));
-  vsTimers.push(setTimeout(() => {
-    tBox.classList.remove('hidden', 'slam-anim');
-    void tBox.offsetWidth;
-    tBox.classList.add('slam-anim');
-    const tOverlap = (r.tCards && r.tCards.length >= 4) ? 'overlap' : '';
-    tBox.innerHTML = '<div style="display:flex; align-items:center; gap:4px; margin-bottom:5px;">' +
-      '<img class="avatar" src="' + (r.tAvatar || DEFAULT_AVATAR) + '"><strong style="font-size:0.8rem;">' + r.tName + '</strong></div>' +
-      '<div class="cards-row ' + tOverlap + '">' + renderMiniCardsHtml(r.tCards) + '</div>' +
-      '<div style="margin-top:4px; color:#fde047; font-size:0.78rem;">' + r.tLabel + '</div>';
-  }, 1050));
-  vsTimers.push(setTimeout(() => {
-    outBox.classList.remove('hidden');
-    vsAnimFinished = true;
-    if (state.pendingRoundEnd) {
-      startAutoAdvanceIfPending(5);
-    } else {
-      btn.className = 'success';
-      btn.innerText = '✅ 確定 / 繼續遊戲';
-    }
-  }, 2150));
-}
-
-function dismissResultModal() {
-  vsTimers.forEach(t => clearTimeout(t));
-  vsTimers = [];
-  clearInterval(autoNextTimer);
   document.getElementById('result-modal').classList.add('hidden');
-  if (state && state.pendingRoundEnd) {
-    if (isHost) sendAction({ type: 'FINISH_ROUND_END' });
-    return;
-  }
-  if (pendingStageData) {
-    const sData = pendingStageData;
-    pendingStageData = null;
-    playStageModal(sData);
-  }
-}
-
-function checkStageModal() {
-  if (!state || !state.stageNotice || state.stageNotice.id === lastStageShownId) return;
-  lastStageShownId = state.stageNotice.id;
-  const isResultOpen = !document.getElementById('result-modal').classList.contains('hidden');
-  const isCannonOpen = !document.getElementById('cannon-layer').classList.contains('hidden');
-  if (isResultOpen || isCannonOpen || state.pendingRoundEnd) pendingStageData = state.stageNotice;
-  else playStageModal(state.stageNotice);
-}
-
-function playStageModal(sData) {
-  stageTimers.forEach(t => clearTimeout(t));
-  stageTimers = [];
-  document.getElementById('stage-main-title').innerText = '🃏 ' + sData.title;
-  document.getElementById('stage-sub-desc').innerText = sData.desc;
-  document.getElementById('stage-modal').classList.remove('hidden');
-  stageTimers.push(setTimeout(dismissStageModal, 2000));
 }
 
 function dismissStageModal() {
-  stageTimers.forEach(t => clearTimeout(t));
-  stageTimers = [];
   document.getElementById('stage-modal').classList.add('hidden');
-  if (state) {
-    dealAnimReadyRound = state.round;
-    render();
-  }
+  if (state) dealAnimReadyRound = state.round;
 }
 
-function getMyHintText(me) {
-  if (!me || !me.cards || me.cards.length === 0) return '';
-  if (state.round === 1 && !state.r1Mode) {
-    const c = me.cards[0];
-    return '💡 單張【' + c.suit + c.rank + '】 ｜ 等待話事人揀鬥大或鬥細';
-  }
-  if (state.round === 4 && state.phase === 'r4_pick') {
-    if (selectedR4Indices.length === 0) return '💡 點擊手牌揀 3 張出戰（即時計算點數）';
-    const pickedCards = selectedR4Indices.map(i => me.cards[i]);
-    let sum = 0, aces = 0;
-    pickedCards.forEach(c => {
-      if (c.rankVal === 14) { sum += 11; aces++; }
-      else if (c.rankVal >= 10) sum += 10;
-      else sum += c.rankVal;
-    });
-    while (sum > 21 && aces > 0) { sum -= 10; aces--; }
-    const remain = 3 - selectedR4Indices.length;
-    const extraTag = remain > 0 ? '（再選 ' + remain + ' 張）' : (sum > 21 ? ' (爆煲!)' : '');
-    return '💡 已選 ' + selectedR4Indices.length + ' 張：' + sum + ' 點' + extraTag;
-  }
-  if (state.round === 5 && !state.r5Mode) {
-    const bullStr = getHandDescription(me, 5, 'bull').split('→ ')[1].replace(/<[^>]+>/g, '');
-    const holdemStr = getHandDescription(me, 5, 'holdem').split('→ ')[1].replace(/<[^>]+>/g, '');
-    return '💡 鬥牛【' + bullStr + '】 ｜ 德州【' + holdemStr + '】';
-  }
-  return '💡 牌力：' + getHandDescription(me, state.round, state.r5Mode).replace(/<[^>]+>/g, '');
+function checkStageModal() {
+  if (!state || !state.stageBanner) return;
+  if (state.stageBanner.sig === lastStageSig) return;
+  lastStageSig = state.stageBanner.sig;
+  document.getElementById('stage-main-title').innerText = state.stageBanner.title;
+  document.getElementById('stage-sub-desc').innerText = state.stageBanner.desc;
+  document.getElementById('stage-modal').classList.remove('hidden');
 }
 
-function selectTargetForKai(targetId) {
-  const tName = getPlayerName(targetId);
-  if (!tName) return;
-  askConfirm('確定要向【' + tName + '】喊「⚔️ 開」比牌嗎？', { type: 'CHALLENGE', targetId });
-}
+function checkResultModal() {
+  if (!state || !state.resultBanner) return;
+  if (state.resultBanner.sig === lastResultSig) return;
+  lastResultSig = state.resultBanner.sig;
+  const rb = state.resultBanner;
+  const chBox = document.getElementById('vs-challenger-box');
+  const tgBox = document.getElementById('vs-target-box');
+  const vsBadge = document.getElementById('vs-badge');
+  const surrBox = document.getElementById('surrender-avatar-box');
 
-function askConfirm(label, actionObj) { pendingConfirm = { label, actionObj }; render(); }
-function cancelConfirm() { pendingConfirm = null; render(); }
-function execConfirmedAction() {
-  if (!pendingConfirm) return;
-  const act = pendingConfirm.actionObj;
-  pendingConfirm = null;
-  sendAction(act);
-}
-
-function buildCenterHubHtml(isWaiting) {
-  const me = state.players.find(p => p.id === myId);
-  let sig = '', bodyHtml = '';
-
-  if (state.pendingRoundEnd) {
-    sig = 'pending_end';
-    bodyHtml = '<div style="font-size:0.88rem; font-weight:900; color:#fde047;">⚔️ 本局對決結算中...</div>' +
-      '<div style="font-size:0.76rem; color:#d1fae5; margin-top:4px;">請查看結算結果後進入下一階段</div>';
-  } else if (pendingConfirm) {
-    sig = 'confirm_' + pendingConfirm.label;
-    bodyHtml = '<div style="font-size:0.86rem; font-weight:900; color:#fde047; margin-bottom:8px;">⚠️ ' + pendingConfirm.label + '</div>' +
-      '<div class="grid-2">' +
-      '<button class="success" onclick="execConfirmedAction()">✅ 確定執行</button>' +
-      '<button class="help-btn" style="margin:0;" onclick="cancelConfirm()">↩️ 取消</button></div>';
-  } else if (isWaiting) {
-    if (isHost) {
-      const othersReady = state.players.length >= 2 && state.players.filter(p => p.id !== state.hostId).every(p => p.ready);
-      sig = 'wait_host_' + othersReady + '_' + state.players.length;
-      bodyHtml = '<button ' + (!othersReady ? 'disabled' : '') + ' onclick="sendAction({type:\'START_GAME\'})">' +
-        (othersReady ? '🚀 開始第 1 局遊戲' : '等待全員按準備 (2~6人)') + '</button>' +
-        '<button class="danger" onclick="leaveRoom()">離開房間（自動繼承）</button>';
-    } else if (me) {
-      sig = 'wait_p_' + me.ready;
-      bodyHtml = '<button class="' + (me.ready ? 'secondary' : 'success') + '" onclick="sendAction({type:\'TOGGLE_READY\'})">' +
-        (me.ready ? '取消準備' : '✅ 準備好') + '</button>' +
-        '<button class="danger" onclick="leaveRoom()">離開房間</button>';
-    } else {
-      sig = 'wait_spec';
-      bodyHtml = '<div style="font-size:0.8rem; color:#fde68a; margin-bottom:6px;">👀 觀戰中，下場自動加入</div>' +
-        '<button class="danger" onclick="leaveRoom()">離開房間</button>';
-    }
-  } else if (state.phase === 'gameover') {
-    const restartCtrlId = getRestartControllerId();
-    const allReady = state.players.length >= 2 && state.players.every(p => p.ready);
-    sig = 'go_' + (me ? me.ready : 's') + '_' + (myId === restartCtrlId) + '_' + allReady;
-    if (me) {
-      bodyHtml += '<button class="' + (me.ready ? 'secondary' : 'success') + '" onclick="sendAction({type:\'TOGGLE_READY\'})">' +
-        (me.ready ? '取消準備' : '✅ 準備好（下一場）') + '</button>';
-    }
-    if (myId === restartCtrlId) {
-      bodyHtml += '<button ' + (!allReady ? 'disabled' : '') + ' onclick="sendAction({type:\'START_GAME\'})">' +
-        (allReady ? '🔄 重開一局（由你決定）' : '等待全員按準備後方可重開') + '</button>';
-    }
-    bodyHtml += '<button class="danger" onclick="leaveRoom()">離開房間' + (isHost ? '（自動繼承）' : '') + '</button>';
-  } else if (me) {
-    const isMyTurn = state.turnId === myId;
-    const surBtn = isMyTurn ? '<button class="danger" onclick="askConfirm(\'確定要【🏳️ 投降】嗎？（立即 +1 失分並結束本局）\',{type:\'SURRENDER\'})">🏳️ 投降（+1 失分）</button>' : '';
-    if (state.phase === 'r1_choose' && isMyTurn) {
-      sig = 'r1_choose_' + myId;
-      bodyHtml = '<div style="font-size:0.82rem; color:#fde047; font-weight:bold; margin-bottom:6px;">第 1 局話事：請揀鬥大或鬥細</div>' +
-        '<div class="grid-2">' +
-        '<button onclick="sendAction({type:\'R1_MODE\',mode:\'big\'})">📈 鬥大</button>' +
-        '<button class="secondary" onclick="sendAction({type:\'R1_MODE\',mode:\'small\'})">📉 鬥細</button></div>' + surBtn;
-    } else if (state.phase === 'r4_pick') {
-      if (!me.r4Picked) {
-        sig = 'r4_pick_' + selectedR4Indices.length + '_' + isMyTurn;
-        bodyHtml = '<div style="font-size:0.8rem; color:#fde047; margin-bottom:5px;">點下方手牌揀 3 張（' + selectedR4Indices.length + '/3）</div>' +
-          '<button class="success" ' + (selectedR4Indices.length !== 3 ? 'disabled' : '') + ' onclick="confirmR4()">✅ 鎖定這 3 張牌</button>' + surBtn;
-      } else if (isMyTurn) {
-        sig = 'r4_wait_turn';
-        bodyHtml = '<div style="font-size:0.8rem; color:#d1fae5; margin-bottom:5px;">已鎖定，等待其他玩家選牌...</div>' + surBtn;
-      }
-    } else if (state.phase === 'r5_choose' && isMyTurn) {
-      const bullStr = getHandDescription(me, 5, 'bull').split('→ ')[1].replace(/<[^>]+>/g, '');
-      const holdemStr = getHandDescription(me, 5, 'holdem').split('→ ')[1].replace(/<[^>]+>/g, '');
-      sig = 'r5_choose_' + myId;
-      bodyHtml = '<div style="font-size:0.78rem; color:#fde047; font-weight:bold; margin-bottom:5px;">鬥牛【' + bullStr + '】｜德州【' + holdemStr + '】</div>' +
-        '<div class="grid-2">' +
-        '<button onclick="sendAction({type:\'R5_MODE\',mode:\'bull\'})">🐂 玩鬥牛</button>' +
-        '<button class="secondary" onclick="sendAction({type:\'R5_MODE\',mode:\'holdem\'})">♠️ 德州撲克</button></div>' + surBtn;
-    } else if (state.phase === 'playing' && isMyTurn) {
-      const targets = state.players.filter(p => p.id !== myId && !p.roundDone);
-      sig = 'myturn_idle_' + targets.length;
-      bodyHtml = '<div style="font-size:0.82rem; color:#fde047; font-weight:bold; margin-bottom:6px;">⚔️ 輪到你話事！點擊對手頭像開牌</div>' + surBtn;
-    }
+  if (rb.type === 'surrender') {
+    document.getElementById('res-mult-pill').innerText = '🏳️ 話事人棄守投降';
+    chBox.innerHTML = '<img class="avatar" src="' + (rb.ch.avatar || DEFAULT_AVATAR) + '"><b>' + rb.ch.name + '</b>';
+    tgBox.classList.add('hidden');
+    vsBadge.classList.add('hidden');
+    surrBox.classList.remove('hidden');
+    document.getElementById('surrender-avatar-img').src = rb.ch.avatar || DEFAULT_AVATAR;
+  } else {
+    document.getElementById('res-mult-pill').innerText = '⚔️ 開牌比拼決戰';
+    chBox.innerHTML = '<img class="avatar" src="' + (rb.ch.avatar || DEFAULT_AVATAR) + '"><b>' + rb.ch.name + '</b>';
+    tgBox.innerHTML = '<img class="avatar" src="' + (rb.tg.avatar || DEFAULT_AVATAR) + '"><b>' + rb.tg.name + '</b>';
+    tgBox.classList.remove('hidden');
+    vsBadge.classList.remove('hidden');
+    surrBox.classList.add('hidden');
   }
+  document.getElementById('res-win-text').innerText = rb.winText;
+  document.getElementById('res-lose-text').innerText = rb.loseText;
+  document.getElementById('vs-outcome-box').classList.remove('hidden');
+  document.getElementById('result-modal').classList.remove('hidden');
+}
 
-  if (!bodyHtml) { lastHubSig = ''; return ''; }
-  const animCls = (sig !== lastHubSig) ? 'anim-enter' : '';
-  lastHubSig = sig;
-  return '<div class="center-hub-wrap"><div class="center-hub-card ' + animCls + '">' + bodyHtml + '</div></div>';
+function renderCardHtml(card, showFace, isSelected, onClickStr) {
+  if (!showFace || !card) {
+    return '<div class="card back"' + (onClickStr ? ' onclick="' + onClickStr + '"' : '') + '></div>';
+  }
+  const isRed = (card.suit === '♥' || card.suit === '♦');
+  const cls = 'card revealed' + (isRed ? ' red' : '') + (isSelected ? ' selected' : '');
+  return '<div class="' + cls + '"' + (onClickStr ? ' onclick="' + onClickStr + '"' : '') + '>' +
+    '<span>' + card.rank + '</span><span style="align-self:flex-end;">' + card.suit + '</span></div>';
 }
 
 function buildTableHtml(isWaiting) {
-  const me = state.players.find(p => p.id === myId);
-  const mySeat = me ? me.seat : 0;
+  const mySeatIdx = state.seats.findIndex(s => s && s.id === myId);
+  const anchorIdx = mySeatIdx >= 0 ? mySeatIdx : 0;
   const now = Date.now();
-  const canIChallenge = !isWaiting && state.phase === 'playing' && state.turnId === myId && !state.pendingRoundEnd;
-  const canModifySeats = isWaiting || state.phase === 'gameover';
-  const isStageOpen = !document.getElementById('stage-modal').classList.contains('hidden');
-  const shouldDealAnim = !isWaiting && !isStageOpen && state.round > 0 && state.phase !== 'gameover' && dealAnimReadyRound === state.round && animatedRound !== state.round;
+  chatBubbles = chatBubbles.filter(b => b.expire > now);
 
-  let seatsHtml = '<div class="poker-felt"><div class="center-deck"></div>' +
-    '<div class="table-watermark"><div class="wm-line1">以李會友</div><div class="wm-line2">POKER 5</div></div></div>' + buildCenterHubHtml(isWaiting);
+  let hubHtml = '';
+  if (isWaiting) {
+    const activeCount = state.seats.filter(Boolean).length;
+    if (isHost) {
+      hubHtml = '<div class="center-hub-wrap"><div class="center-hub-card anim-enter">' +
+        '<div style="font-size:0.86rem; color:#fde047; font-weight:bold; margin-bottom:6px;">目前已入座：' + activeCount + ' / 6 人</div>' +
+        '<button class="success" onclick="sendAction({type:\'START_GAME\'})">🚀 開始五局決戰</button>' +
+        '<button class="danger" onclick="goPlatformHome()">🚪 關閉房間返回平台</button></div></div>';
+    } else {
+      hubHtml = '<div class="center-hub-wrap"><div class="center-hub-card anim-enter">' +
+        '<div style="font-size:0.86rem; color:#fde047; font-weight:bold; margin-bottom:6px;">等待房主開始遊戲 (' + activeCount + '/6)</div>' +
+        '<button class="danger" onclick="goPlatformHome()">🚪 離開房間返回平台</button></div></div>';
+    }
+  } else if (state.phase === 'playing') {
+    const isMyTurn = (state.turnId === myId);
+    if (state.round === 1 && !state.r1Mode) {
+      hubHtml = isMyTurn
+        ? '<div class="center-hub-wrap"><div class="center-hub-card anim-enter"><div style="font-size:0.84rem; color:#fde047; margin-bottom:6px;">你是第 1 局話事人，請選擇玩法：</div>' +
+          '<button class="success" onclick="sendAction({type:\'SET_R1_MODE\',mode:\'big\'})">⬆️ 本局玩【鬥大】</button>' +
+          '<button class="secondary" onclick="sendAction({type:\'SET_R1_MODE\',mode:\'small\'})">⬇️ 本局玩【鬥細】</button></div></div>'
+        : '<div class="center-hub-wrap"><div class="center-hub-card"><div style="font-size:0.82rem; color:#fde68a;">等待話事人選擇鬥大或鬥細...</div></div></div>';
+    } else if (state.round === 5 && !state.r5Mode) {
+      hubHtml = isMyTurn
+        ? '<div class="center-hub-wrap"><div class="center-hub-card anim-enter"><div style="font-size:0.84rem; color:#fde047; margin-bottom:6px;">第 5 局終局決戰，請選擇牌型：</div>' +
+          '<button class="success" onclick="sendAction({type:\'SET_R5_MODE\',mode:\'bull\'})">🐂 終局玩【鬥牛】</button>' +
+          '<button class="secondary" onclick="sendAction({type:\'SET_R5_MODE\',mode:\'holdem\'})">♠️ 終局玩【德州撲克】</button></div></div>'
+        : '<div class="center-hub-wrap"><div class="center-hub-card"><div style="font-size:0.82rem; color:#fde68a;">等待話事人選擇終局玩法...</div></div></div>';
+    } else if (isMyTurn) {
+      const r4Hint = (state.round === 4 && selectedR4Indices.length === 3)
+        ? '<button class="success" onclick="confirmR4()">✅ 鎖定已選 3 張牌</button>'
+        : (state.round === 4 ? '<div style="font-size:0.74rem; color:#fde047; margin-bottom:4px;">先點選下方 3 張手牌，再點對手頭像開牌</div>' : '');
+      hubHtml = '<div class="center-hub-wrap"><div class="center-hub-card anim-enter">' +
+        '<div style="font-size:0.82rem; color:#fde047; font-weight:bold; margin-bottom:5px;">⚔️ 輪到你話事！點擊發光對手頭像【開】</div>' +
+        r4Hint +
+        '<button class="danger" onclick="sendAction({type:\'SURRENDER\'})">🏳️ 投降棄守（+1失分結束本局）</button></div></div>';
+    }
+  } else if (state.phase === 'gameover') {
+    const me = state.players.find(p => p.id === myId);
+    const readyBtn = (me && !me.ready)
+      ? '<button class="success" onclick="sendAction({type:\'READY_RESTART\'})">🔄 準備再戰新一鋪</button>'
+      : '<div style="font-size:0.8rem; color:#a7f3d0; margin-bottom:5px;">✅ 已準備，等待其他玩家...</div>';
+    hubHtml = '<div class="center-hub-wrap"><div class="center-hub-card anim-enter">' + readyBtn +
+      '<button class="danger" onclick="goPlatformHome()">🏠 返回平台大廳</button></div></div>';
+  }
 
-  for (let visualPos = 0; visualPos < 6; visualPos++) {
-    const realSeat = (mySeat + visualPos) % 6;
-    const p = state.players.find(x => x.seat === realSeat);
-
+  let seatsHtml = '';
+  for (let rel = 0; rel < 6; rel++) {
+    const absIdx = (anchorIdx + rel) % 6;
+    const p = state.seats.at(absIdx);
     if (!p) {
-      if (canModifySeats) {
-        const swapBtn = me ? '<button class="seat-btn secondary" onclick="sendAction({type:\'CHANGE_SEAT\', seat:' + realSeat + '})">💺 坐這</button>' : '';
-        const aiBtn = isHost ? '<button class="seat-btn success" onclick="sendAction({type:\'ADD_AI\', seat:' + realSeat + '})">🤖 +AI</button>' : '';
-        seatsHtml += '<div class="seat-node seat-pos-' + visualPos + '"><div class="empty-seat-box"><div class="empty-seat-title">空位 ' + (realSeat + 1) + '</div><div class="empty-seat-btns">' + swapBtn + aiBtn + '</div></div></div>';
-      } else {
-        seatsHtml += '<div class="seat-node seat-pos-' + visualPos + '"><div class="empty-seat-box" style="opacity:0.35;"><div class="empty-seat-title" style="margin:0;">空位</div></div></div>';
-      }
+      if (!isWaiting) continue;
+      const aiBtn = isHost ? '<button class="seat-btn secondary" onclick="sendAction({type:\'ADD_AI\',seatIdx:' + absIdx + '})">+AI</button>' : '';
+      seatsHtml += '<div class="seat-node seat-pos-' + rel + '"><div class="empty-seat-box">' +
+        '<div class="empty-seat-title">空位 ' + (absIdx + 1) + '</div>' +
+        '<div class="empty-seat-btns"><button class="seat-btn" onclick="sendAction({type:\'SIT\',seatIdx:' + absIdx + '})">入座</button>' + aiBtn + '</div></div></div>';
       continue;
     }
 
-    const isMe = p.id === myId;
-    const isTurn = !isWaiting && p.id === state.turnId && state.phase !== 'gameover';
-    const isTargetable = canIChallenge && !isMe && !p.roundDone;
-    const hasChat = p.chat && (now - p.chat.ts < 3500);
-    const hasPenalty = !isWaiting && p.penaltyNotice && (now - p.penaltyNotice.ts < 2800);
+    const isTurn = (!isWaiting && state.phase === 'playing' && state.turnId === p.id);
+    const canTarget = (!isWaiting && state.phase === 'playing' && state.turnId === myId && p.id !== myId && !p.revealed.at(state.round - 1));
+    const cardCls = 'seat-card-box' + (isTurn ? ' is-turn' : '') + (canTarget ? ' targetable' : '');
+    const clickAttr = canTarget ? ' onclick="sendAction({type:\'DUEL\',targetId:\'' + p.id + '\'})"' : '';
+    const targetTag = canTarget ? '<div class="target-tag">⚔️ 點擊開牌</div>' : '';
+    const kickBtn = (isWaiting && isHost && p.id !== myId)
+      ? '<button class="mini-btn" onclick="sendAction({type:\'KICK\',targetId:\'' + p.id + '\'})">✕</button>'
+      : '';
+    const bubble = chatBubbles.find(b => b.uid === p.id);
+    const bubbleHtml = bubble ? '<div class="chat-bubble">' + bubble.text + '</div>' : '';
 
-    const chatHtml = hasChat ? '<div class="chat-bubble">' + p.chat.text + '</div>' : '';
-    const penHtml = hasPenalty ? '<div class="penalty-float">' + p.penaltyNotice.text + '</div>' : '';
-    const targetTag = isTargetable ? '<div class="target-tag">⚔️ 點擊開牌</div>' : '';
-    const clickAttr = isTargetable ? 'onclick="selectTargetForKai(\'' + p.id + '\')"' : '';
-
-    let subText = '';
-    if (isWaiting) {
-      subText = p.id === state.hostId ? '<span style="color:#93c5fd;">房主</span>' : (p.ready ? '<span style="color:#6ee7b7;">✅已準備</span>' : '<span style="color:#9ca3af;">⏳未準備</span>');
-    } else if (state.phase === 'r4_pick') {
-      subText = '<span class="seat-score">失:' + p.score + '</span>' + (p.r4Picked ? '<span class="badge">✅選好</span>' : '<span class="badge wait">⏳選牌</span>');
-    } else {
-      subText = '<span class="seat-score">失分:' + p.score + '</span>' + (p.roundDone && state.phase !== 'gameover' ? '<span class="badge" style="background:#9ca3af;">開</span>' : '');
-    }
-
-    const kickHtml = (isHost && !isMe) ? '<button class="mini-btn" onclick="event.stopPropagation(); kickPlayer(\'' + p.id + '\')">✕</button>' : '';
-    const offlineDot = p.offline ? '🔴' : '';
-
-    let cardsHtml = '';
-    if (!isWaiting && p.cards && p.cards.length > 0) {
-      const fanClass = (!isMe && p.cards.length >= 3) ? 'seat-fan' : '';
-      const canSeeR4Pick = (state.round === 4 && Array.isArray(p.r4Picked) && ((me && me.r4Picked !== null && (state.phase === 'r4_pick' || state.phase === 'playing')) || (!me && state.phase === 'playing')));
-      cardsHtml = '<div class="cards-row ' + fanClass + '">' + p.cards.map((c, idx) => {
-        const isLastIdx = (idx === p.cards.length - 1) && (state.round === p.cards.length);
-        const hideBeforeDeal = isLastIdx && isStageOpen;
-        const isNewCard = shouldDealAnim && isLastIdx;
-        const animStyle = hideBeforeDeal ? 'style="visibility:hidden;"' : (isNewCard ? 'style="animation-delay:' + (visualPos * 0.18) + 's;"' : '');
-        const animClass = isNewCard ? 'deal-anim' : '';
-        const isR4Chosen = canSeeR4Pick && p.r4Picked.includes(idx);
-        const isR4Discard = canSeeR4Pick && !p.r4Picked.includes(idx) && p.roundDone;
-        const r4Class = isR4Chosen ? 'r4-picked' : (isR4Discard ? 'r4-discarded' : '');
-        if ((c.hidden || (!isMe && !c.public)) && state.phase !== 'gameover') {
-          return '<div class="card back ' + r4Class + ' ' + animClass + '" ' + animStyle + '></div>';
-        }
-        const isRed = c.suit === '♥' || c.suit === '♦';
-        const isSel = isMe && state.phase === 'r4_pick' && selectedR4Indices.includes(idx);
-        const cardClick = (isMe && state.phase === 'r4_pick' && !p.r4Picked) ? 'onclick="toggleR4Card(' + idx + ')"' : '';
-        return '<div class="card ' + (isRed ? 'red' : '') + ' ' + (c.public ? 'public-tag' : '') + ' ' + (isSel ? 'selected' : '') + ' ' + r4Class + ' ' + animClass + '" ' + animStyle + ' ' + cardClick + '><div>' + c.suit + '</div><div>' + c.rank + '</div></div>';
+    let handHtml = '';
+    if (!isWaiting && p.hand && p.hand.length > 0) {
+      handHtml = '<div class="cards-fan">' + p.hand.map((c, cIdx) => {
+        const isMe = (p.id === myId);
+        const showFace = isMe || p.revealed.at(cIdx) || state.phase === 'gameover';
+        const isSel = (isMe && state.round === 4 && selectedR4Indices.includes(cIdx));
+        const onCardClick = (isMe && state.round === 4 && state.phase === 'playing') ? ('toggleR4Card(' + cIdx + ')') : '';
+        return renderCardHtml(c, showFace, isSel, onCardClick);
       }).join('') + '</div>';
     }
 
-    const hintHtml = (!isWaiting && isMe && state.phase !== 'gameover') ? '<div class="my-hint">' + getMyHintText(p) + '</div>' : '';
-
-    seatsHtml += '<div class="seat-node seat-pos-' + visualPos + '">' +
-      '<div id="seat-box-' + p.id + '" class="seat-card-box ' + (isTurn ? 'is-turn' : '') + ' ' + (isTargetable ? 'targetable' : '') + '" ' + clickAttr + '>' +
-      chatHtml + penHtml + targetTag +
+    seatsHtml += '<div class="seat-node seat-pos-' + rel + '">' + bubbleHtml +
+      '<div class="' + cardCls + '"' + clickAttr + '>' + targetTag +
       '<img class="avatar" src="' + (p.avatar || DEFAULT_AVATAR) + '">' +
-      '<div class="seat-meta"><div class="seat-name">' + offlineDot + p.name + '</div><div class="seat-score">' + subText + '</div></div>' +
-      kickHtml + '</div>' + cardsHtml + hintHtml + '</div>';
+      '<div class="seat-meta"><div class="seat-name">' + p.name + kickBtn + '</div>' +
+      '<div class="seat-score">失分：' + p.score + '</div></div></div>' + handHtml + '</div>';
   }
-  return seatsHtml;
-}
 
+  return '<div class="poker-felt"><div class="center-deck"></div><div class="table-watermark"><div class="wm-line1">以李會友</div><div class="wm-line2">POKER 5</div></div></div>' + hubHtml + seatsHtml;
+}
 function render() {
   if (!state) return;
 
@@ -2144,20 +1479,17 @@ function render() {
   const amSpec = state.spectators.some(s => s.id === myId);
   if (amSpec || state.spectators.length > 0) {
     specBanner.classList.remove('hidden');
-    const specListHtml = state.spectators.map(s => {
-      const kBtn = isHost ? '<button class="mini-btn" onclick="kickSpectator(\'' + s.id + '\')">✕</button>' : '';
-      return '<span>' + s.name + kBtn + '</span>';
-    }).join('、');
-    specBanner.innerHTML = (amSpec ? '<span>👀 你目前處於【觀戰模式】，下場自動加入！ | </span>' : '') +
-      '<span>觀戰中 (' + state.spectators.length + '人)：</span>' + specListHtml;
+    const specListHtml = state.spectators.map(s => '<span>' + s.name + '</span>').join('、');
+    specBanner.innerHTML = (amSpec ? '<span>👀 觀戰中，下鋪自動補位！ | </span>' : '') +
+      '<span>觀戰席 (' + state.spectators.length + ')：</span>' + specListHtml;
   } else {
     specBanner.classList.add('hidden');
   }
 
   const r1Text = state.r1Mode === 'big' ? '鬥大' : (state.r1Mode === 'small' ? '鬥細' : '鬥大細');
   const r5Text = state.r5Mode === 'bull' ? '鬥牛' : (state.r5Mode === 'holdem' ? '德州撲克' : '終局二選一');
-  const roundNames = ['', '第 1 局：' + r1Text, '第 2 局：兩張十點半', '第 3 局：三公', '第 4 局：4選3 廿一點', '第 5 局：' + r5Text];
-  document.getElementById('round-title').innerText = state.phase === 'gameover' ? '🏆 五局總結算' : roundNames[state.round];
+  const roundNames = Array.of('', '第 1 局：' + r1Text, '第 2 局：兩張十點半', '第 3 局：三公', '第 4 局：4選3 廿一點', '第 5 局：' + r5Text);
+  document.getElementById('round-title').innerText = state.phase === 'gameover' ? '🏆 五局總結算' : roundNames.at(state.round);
 
   const logEl = document.getElementById('game-log');
   const prevScroll = logEl.scrollTop;
@@ -2172,10 +1504,6 @@ function render() {
   document.getElementById('game-table').innerHTML = buildTableHtml(false);
   checkResultModal();
   checkStageModal();
-  const stageStillOpen = !document.getElementById('stage-modal').classList.contains('hidden');
-  if (!stageStillOpen && state.round > 0 && state.phase !== 'gameover' && dealAnimReadyRound === state.round) {
-    animatedRound = state.round;
-  }
 
   const goPanel = document.getElementById('gameover-panel');
   const chatBar = document.getElementById('quick-chat-bar');
@@ -2184,25 +1512,14 @@ function render() {
   if (state.phase === 'gameover') {
     chatBar.classList.add('hidden');
     goPanel.classList.remove('hidden');
-    const sorted = [...state.players].sort((a, b) => a.score - b.score);
-    const minScore = sorted[0].score;
-    const maxScore = sorted[sorted.length - 1].score;
-    const restartCtrlId = getRestartControllerId();
-    let currentRank = 1;
+    const sorted = Array.from(state.players).sort((a, b) => a.score - b.score);
+    const minScore = sorted.at(0).score;
     document.getElementById('final-scores').innerHTML = sorted.map((p, idx) => {
-      if (idx > 0 && p.score > sorted[idx - 1].score) currentRank = idx + 1;
-      const isMvp = p.score === minScore;
-      const isBiggestLoser = p.score === maxScore;
-      const isCtrl = p.id === restartCtrlId;
+      const mvpTag = (p.score === minScore) ? '<span class="badge">👑 冠軍</span>' : '';
       const readyTag = p.ready ? '<span class="badge">✅ 已準備</span>' : '<span class="badge wait">⏳ 未準備</span>';
-      const mvpTag = isMvp ? '<span class="badge" style="background:#fde047; color:#000;">👑 本場大贏家</span>' : '';
-      const loserTag = isBiggestLoser ? '<span class="badge" style="background:#fca5a5;">💣 終極大輸家</span>' : '';
-      const ctrlTag = isCtrl ? '<span class="badge" style="background:#93c5fd;">🔄 話事重開</span>' : '';
-      const kickBtn = (isHost && p.id !== myId) ? '<button class="mini-btn" onclick="kickPlayer(\'' + p.id + '\')">踢出</button>' : '';
-      return '<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; background:rgba(255,255,255,0.08); padding:8px; border-radius:8px; margin-bottom:6px;">' +
-        '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; flex:1; min-width:0;"><img class="avatar ' + (isMvp ? 'mvp-ring' : '') + '" src="' + (p.avatar || DEFAULT_AVATAR) + '">' +
-        '<span>第 ' + currentRank + ' 名：<strong>' + p.name + '</strong> ' + mvpTag + loserTag + ctrlTag + readyTag + '</span></div>' +
-        '<div style="flex-shrink:0; white-space:nowrap; display:flex; align-items:center;"><span style="color:#f59e0b; font-weight:bold;">' + p.score + ' 分</span>' + kickBtn + '</div></div>';
+      return '<div style="display:flex; justify-content:space-between; align-items:center; background:rgba(255,255,255,0.08); padding:7px 10px; border-radius:8px; margin-bottom:5px;">' +
+        '<span>第 ' + (idx + 1) + ' 名：<b>' + p.name + '</b> ' + mvpTag + readyTag + '</span>' +
+        '<span style="color:#fde047; font-weight:bold;">' + p.score + ' 失分</span></div>';
     }).join('');
     return;
   }
@@ -2217,8 +1534,8 @@ function toggleR4Card(idx) {
 
 function confirmR4() {
   if (selectedR4Indices.length === 3) {
-    sendAction({ type: 'R4_PICK', indices: [...selectedR4Indices] });
-    selectedR4Indices = [];
+    sendAction({ type: 'R4_PICK', indices: Array.from(selectedR4Indices) });
+    selectedR4Indices = Array.of();
   }
 }
 </script>

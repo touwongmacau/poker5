@@ -8,7 +8,8 @@
 <meta name="apple-mobile-web-app-title" content="坦克大戰">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="icon" href="icon.png">
-<title>坦克大戰 - 以李會友</title>
+<link rel="manifest" href="manifest.json">
+<title>坦克大戰 - 以李會友 v2.46</title>
 <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; user-select: none; -webkit-user-select: none; }
     body { background: #060a10; color: #f8fafc; overflow: hidden; width: 100vw; height: 100dvh; }
@@ -189,18 +190,6 @@
         cursor: pointer; width: 100%; box-shadow: 0 4px 12px rgba(16,185,129,0.4);
     }
     .btn-ready.done { background: #334155; color: #94a3b8; box-shadow: none; cursor: default; }
-    #spectator-bar {
-        position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
-        background: rgba(15, 23, 42, 0.92); border: 1.5px solid #38bdf8;
-        padding: 4px 10px; border-radius: 20px; display: none; align-items: center; gap: 5px;
-        z-index: 25; pointer-events: auto; box-shadow: 0 4px 16px rgba(0,0,0,0.7); flex-wrap: wrap; justify-content: center;
-    }
-    .spec-label { font-size: 11px; color: #94a3b8; font-weight: bold; }
-    .spec-btn {
-        width: auto !important; background: #1e293b; color: #e2e8f0; border: 1px solid #475569;
-        padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; cursor: pointer;
-    }
-    .spec-btn.active { background: #38bdf8; color: #082f49; border-color: #fff; }
     .hud-bottom-bar {
         position: relative; width: 100%; flex-shrink: 0;
         display: flex; justify-content: center; align-items: center; gap: 5px; z-index: 28;
@@ -255,11 +244,11 @@
     </div>
 </div>
 
-<div id="ios-pwa-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.94); z-index:99995; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; text-align:center;">
+<div id="mobile-pwa-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.94); z-index:99995; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:16px; text-align:center;">
     <div style="background:#111827; border:2px solid #38bdf8; border-radius:18px; padding:16px; width:100%; max-width:380px; box-shadow:0 10px 30px rgba(0,0,0,0.95);">
-        <div style="font-size:17px; font-weight:900; color:#fde047; margin-bottom:4px;">📱 建議先存至主畫面（100% 全屏無遮擋）</div>
-        <div style="font-size:12px; color:#cbd5e1; line-height:1.45;">已自動將網址鎖定為<b>《以李會友 遊戲平台》</b>總入口，存好後從桌面圖示打開即享無邊框全屏：</div>
-        <div class="safari-guide" style="margin:10px 0;">
+        <div style="font-size:17px; font-weight:900; color:#fde047; margin-bottom:4px;">📱 建議先存至主畫面（100% 全屏無網址列）</div>
+        <div id="tank-pwa-sub" style="font-size:12px; color:#cbd5e1; line-height:1.45;"></div>
+        <div id="tank-safari-box" class="safari-guide hidden" style="margin:10px 0;">
             <div class="safari-url">touwongmacau.github.io/.../index.html</div>
             <div class="safari-icons">
                 <span>‹</span><span>›</span>
@@ -267,19 +256,16 @@
                 <span>📖</span><span>❐</span>
             </div>
         </div>
-        <div style="text-align:left; font-size:12.5px; color:#f8fafc; line-height:1.6; background:rgba(0,0,0,0.4); padding:8px 10px; border-radius:10px; margin-bottom:10px;">
-            1. 點擊紅圈 <b>分享鍵 (⬆️)</b> ➔ 選 <b>「加入主畫面」</b>（自動存為「以李會友」總平台）<br>
-            2. 若要立即跟朋友開局，可先點下方按鈕直接入房：
-        </div>
-        <button class="btn-start" style="margin:0; padding:9px;" onclick="dismissIosPwaModal()">▶️ 暫時直接遊玩（繼續入房）</button>
+        <div id="tank-pwa-steps" style="text-align:left; font-size:12.5px; color:#f8fafc; line-height:1.6; background:rgba(0,0,0,0.4); padding:8px 10px; border-radius:10px; margin:8px 0 10px 0;"></div>
+        <button class="btn-start" style="margin:0; padding:9px;" onclick="dismissMobilePwaModal()">▶️ 暫時直接遊玩（繼續入房）</button>
     </div>
 </div>
 
 <div id="rotate-warning"><h2>📱 請將手機打橫遊玩</h2><p style="margin-top:8px; color:#94a3b8;">請開啟自動旋轉以使用雙搖桿</p></div>
 <button id="btn-fullscreen" onclick="toggleFullscreen()">⛶ 全屏</button>
 <div id="ios-tip" onclick="this.style.display='none'">
-    📱 <b>iPhone 100% 全屏教學：</b>
-    <div class="safari-guide">
+    📱 <b>手機 100% 全屏教學：</b>
+    <div id="tip-safari-visual" class="safari-guide">
         <div class="safari-url">touwongmacau.github.io</div>
         <div class="safari-icons">
             <span>‹</span><span>›</span>
@@ -287,8 +273,7 @@
             <span>📖</span><span>❐</span>
         </div>
     </div>
-    1. 點擊紅圈 <b>分享鍵</b> ➔ 選 <b>「加入主畫面」</b><br>
-    2. 從桌面圖示打開即變無邊框全屏 App！<br>
+    <div id="tip-pwa-body"></div>
     <div style="color:#38bdf8; font-weight:bold; text-align:center; margin-top:4px;">[ 點擊此處關閉 ]</div>
 </div>
 
@@ -404,7 +389,7 @@
     <div class="modal-card" onclick="event.stopPropagation()">
         <h3 style="display:flex; justify-content:space-between; align-items:center;">
             <span>📖 坦克大戰 — 遊戲說明書</span>
-            <span style="font-size:11px; background:rgba(56,189,248,0.18); color:#38bdf8; border:1px solid rgba(56,189,248,0.45); padding:2px 8px; border-radius:10px;">v2.45</span>
+            <span style="font-size:11px; background:rgba(56,189,248,0.18); color:#38bdf8; border:1px solid rgba(56,189,248,0.45); padding:2px 8px; border-radius:10px;">v2.46</span>
         </h3>
         <div class="rules-body">
             <h4>🕹️ 雙平台操控與保護機制</h4>
@@ -521,7 +506,6 @@ function handleTankAvatarUpload(e) {
     };
     reader.readAsDataURL(file);
 }
-
 function clearTankAvatar() {
     myAvatar = '';
     localStorage.removeItem('pk5_avatar');
@@ -539,6 +523,7 @@ function saveTankName() {
     }
 }
 
+const isMobileTank = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
 const isWeChatTank = /micromessenger/i.test(navigator.userAgent);
@@ -552,30 +537,50 @@ const isWeChatTank = /micromessenger/i.test(navigator.userAgent);
     }
     if (isStandalone) {
         if (btn) btn.style.display = 'none';
-    } else if (isIOS) {
+    } else if (isMobileTank) {
         if (btn) btn.innerText = '📱 全屏教學';
         const baseDir = window.location.pathname.replace(/[^/]*$/, '');
         window.history.replaceState({}, '', baseDir + 'index.html');
         document.title = '以李會友 遊戲平台';
         const metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
         if (metaTitle) metaTitle.setAttribute('content', '以李會友');
-        document.getElementById('ios-pwa-modal').classList.remove('hidden');
+
+        const subEl = document.getElementById('tank-pwa-sub');
+        const stepsEl = document.getElementById('tank-pwa-steps');
+        const safariBox = document.getElementById('tank-safari-box');
+        const tipVisual = document.getElementById('tip-safari-visual');
+        const tipBody = document.getElementById('tip-pwa-body');
+
+        if (isIOS) {
+            if (subEl) subEl.innerHTML = '已自動將網址鎖定為<b>《以李會友 遊戲平台》</b>總入口，存好後從桌面圖示打開即享 100% 全屏無網址列：';
+            if (safariBox) safariBox.classList.remove('hidden');
+            if (stepsEl) stepsEl.innerHTML = '1. 請用 <b>Safari 瀏覽器</b> 點擊紅圈 <b>分享鍵 (⬆️)</b> ➔ 選 <b>「加入主畫面」</b><br>2. 若要立即跟朋友開局，可先點下方按鈕直接入房：';
+            if (tipVisual) tipVisual.classList.remove('hidden');
+            if (tipBody) tipBody.innerHTML = '1. 用 Safari 點擊紅圈 <b>分享鍵</b> ➔ 選 <b>「加入主畫面」</b><br>2. 從桌面圖示打開即變無邊框全屏 App！';
+        } else {
+            if (subEl) subEl.innerHTML = '建議將<b>《以李會友 遊戲平台》</b>加到手機桌面，打開即享 100% 全屏無網址列：';
+            if (safariBox) safariBox.classList.add('hidden');
+            if (stepsEl) stepsEl.innerHTML = '1. 點擊瀏覽器右上角選單 <b>「⋮」</b> ➔ 選 <b>「加到主畫面」</b> 或 <b>「安裝應用程式」</b><br>2. 若要立即跟朋友開局，可先點下方按鈕直接入房：';
+            if (tipVisual) tipVisual.classList.add('hidden');
+            if (tipBody) tipBody.innerHTML = '1. 點擊瀏覽器右上角 <b>「⋮」</b> ➔ 選 <b>「加到主畫面」</b><br>2. 從桌面圖示打開即變無邊框全屏 App！';
+        }
+        document.getElementById('mobile-pwa-modal').classList.remove('hidden');
         if (tip) tip.style.display = 'none';
     }
 })();
 
-function dismissIosPwaModal() {
-    document.getElementById('ios-pwa-modal').classList.add('hidden');
+function dismissMobilePwaModal() {
+    document.getElementById('mobile-pwa-modal').classList.add('hidden');
     const baseDir = window.location.pathname.replace(/[^/]*$/, '');
     window.history.replaceState({}, '', baseDir + 'tank.html');
-    document.title = '坦克大戰 - 以李會友';
+    document.title = '坦克大戰 - 以李會友 v2.46';
     const metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
     if (metaTitle) metaTitle.setAttribute('content', '坦克大戰');
     if (typeof scheduleTankAutoJoin === 'function') scheduleTankAutoJoin();
 }
 
 function toggleFullscreen() {
-    if (isIOS) {
+    if (isMobileTank && !isStandalone) {
         const tip = document.getElementById('ios-tip');
         tip.style.display = (tip.style.display === 'block') ? 'none' : 'block';
         return;
@@ -692,7 +697,7 @@ let pendingCreateRoom = false;
 let peerWatchdogTimer = null;
 
 const initialTankParams = new URLSearchParams(window.location.search);
-let pendingAutoJoinRoom = initialTankParams.get('room') || '';
+let pendingAutoJoinRoom = (initialTankParams.get('room') || '').replace(/^tank-game-|^poker5-/, '');
 if (!/^\d{4}$/.test(pendingAutoJoinRoom)) pendingAutoJoinRoom = '';
 let autoJoinPollTimer = null;
 
@@ -757,22 +762,17 @@ function scheduleTankAutoJoin() {
     document.getElementById('room-code-input').value = targetCode;
     document.getElementById('status-text').innerText = '正在自動連入坦克房間 ' + targetCode + '...';
 
-    let tries = 0;
     clearInterval(autoJoinPollTimer);
     autoJoinPollTimer = setInterval(() => {
         if (inRoom || !pendingAutoJoinRoom) {
             clearInterval(autoJoinPollTimer);
             return;
         }
-        tries++;
-        const rInfo = lobbyRooms.get('tank_' + targetCode);
-        if (myId && rInfo && rInfo.peerId) {
+        if (myId && peer && !peer.disconnected) {
             clearInterval(autoJoinPollTimer);
             pendingAutoJoinRoom = '';
-            if (!rInfo.hasPwd) {
-                document.getElementById('join-tank-pwd').value = '';
-                joinRoomByCode();
-            } else {
+            const rInfo = lobbyRooms.get('tank_' + targetCode);
+            if (rInfo && rInfo.hasPwd) {
                 const pwd = prompt('🔒 坦克房間 ' + targetCode + ' 需要 4 位數字密碼，請輸入密碼：');
                 if (pwd !== null && pwd.trim() !== '') {
                     document.getElementById('join-tank-pwd').value = pwd.trim();
@@ -781,15 +781,12 @@ function scheduleTankAutoJoin() {
                     document.getElementById('join-tank-pwd').focus();
                     document.getElementById('status-text').innerText = '請輸入房間 ' + targetCode + ' 的 4 位數字密碼後按「加入」';
                 }
+            } else {
+                document.getElementById('join-tank-pwd').value = '';
+                joinRoomByCode();
             }
-            return;
         }
-        if (tries >= 25) {
-            clearInterval(autoJoinPollTimer);
-            pendingAutoJoinRoom = '';
-            document.getElementById('status-text').innerText = '⚠️ 未搜尋到房間 ' + targetCode + '（可能已關閉），請手動點選或開房';
-        }
-    }, 400);
+    }, 300);
 }
 function initTankMqtt() {
     const brokerUrl = 'wss://broker.' + 'emqx.io:8084/mqtt';
@@ -802,7 +799,7 @@ function initTankMqtt() {
         mqttClient.subscribe(POKER_TOPIC_PREFIX + 'lobby/+');
         if (pendingAutoJoinRoom && !inRoom) {
             const baseDir = window.location.pathname.replace(/[^/]*$/, '');
-            if (document.getElementById('ios-pwa-modal').classList.contains('hidden')) {
+            if (document.getElementById('mobile-pwa-modal').classList.contains('hidden')) {
                 window.history.replaceState({}, '', baseDir + 'tank.html');
             }
             scheduleTankAutoJoin();
@@ -837,7 +834,18 @@ function initPeerNetwork() {
         peer = null;
     }
     const randomCode = Math.floor(1000 + Math.random() * 9000).toString();
-    peer = new Peer('tank-game-' + randomCode, { debug: 0 });
+    peer = new Peer('tank-game-' + randomCode, {
+        debug: 0,
+        config: {
+            iceServers: Array.of(
+                 { urls: 'stun:' + ['stun', 'cloudflare', 'com:3478'].join('.') },
+                { urls: 'stun:' + ['stun', 'l', 'google', 'com:19302'].join('.') },
+                { urls: 'stun:' + ['stun1', 'l', 'google', 'com:19302'].join('.') },
+                { urls: 'stun:' + ['global', 'stun', 'twilio', 'com:3478'].join('.') },
+                { urls: 'stun:' + ['stun', 'miwifi', 'com:3478'].join('.') }
+            )
+        }
+    });
     peer.on('open', (id) => {
         myId = id.replace('tank-game-', '');
         if (!roomCreated && !inRoom) {
@@ -1135,8 +1143,6 @@ function exitGame() {
     if (dt) dt.style.display = 'none';
     const rb = document.getElementById('round-banner');
     if (rb) rb.style.display = 'none';
-    const sbBar = document.getElementById('spectator-bar');
-    if (sbBar) sbBar.style.display = 'none';
     document.getElementById('game-container').style.display = 'none';
     document.getElementById('lobby').style.display = 'flex';
 
@@ -1288,9 +1294,9 @@ function joinRoomByCode() {
 
     const connTimeout = setTimeout(() => {
         if (!connectedOk && !inRoom) {
-            document.getElementById('status-text').innerText = '❌ 連線超時，請確認房號是否正確或重試';
+            document.getElementById('status-text').innerText = '❌ 連線超時（房主可能已離開或網絡受限），請重試';
         }
-    }, 6500);
+    }, 12000);
 
     hostConn.on('open', () => {
         connectedOk = true;
@@ -1539,6 +1545,7 @@ function updateLobbyUI() {
         document.getElementById('host-controls').classList.add('hidden');
     }
 }
+
 function findBounceAimAngle(p, target) {
     const mirrors = Array.of(
         { x: target.x, y: 2 * zone.y - target.y },
@@ -1579,193 +1586,135 @@ function findBounceAimAngle(p, target) {
     }
     return null;
 }
+function leaveGuestRoom() {
+    if (hostConn) { try { hostConn.close(); } catch (e) {} hostConn = null; }
+    inRoom = false; isSpectator = false;
+    players = Array.of(); spectators = Array.of(); roomStats = {};
+    document.getElementById('uncreated-panel').classList.remove('hidden');
+    document.getElementById('guest-controls').classList.add('hidden');
+    document.getElementById('status-text').innerText = '已離開房間';
+    updateLobbyUI();
+}
 
-function updateAI(p) {
-    let target = null;
-    let minD = Infinity;
-    players.forEach(other => {
-        if (other.id !== p.id && other.alive) {
-            const d = Math.hypot(other.x - p.x, other.y - p.y);
-            if (d < minD) { minD = d; target = other; }
-        }
+function sendReadyNext() {
+    if (isHost) {
+        readySet.add(myId);
+        broadcastRoundReady();
+        checkAllReadyToStart();
+    } else if (hostConn && hostConn.open) {
+        readySet.add(myId);
+        refreshRoundBanner();
+        hostConn.send({ type: 'ready_next' });
+    }
+}
+
+function addAI() {
+    if (!isHost || players.length >= 4) return;
+    const idx = players.length;
+    const color = PALETTE.at(idx);
+    const aiNames = Array.of('🤖 細明', '🤖 阿強', '🤖 大文', '🤖 阿珍');
+    const usedNames = players.map(p => p.name);
+    const pickedName = aiNames.find(n => !usedNames.includes(n)) || ('🤖 AI 電腦 ' + idx);
+    players.push({
+        id: 'ai-' + idx + '-' + Date.now(), name: pickedName, avatar: AI_AVATAR,
+        color: color.hex, colorName: color.name,
+        type: 'ai', wins: 0, kills: 0, roundKills: 0, alive: true, invuln: 0,
+        x: 0, y: 0, vx: 0, vy: 0, angle: 0, turretAngle: 0, cooldown: 0, moveAngle: null,
+        aiDir: Math.random() * Math.PI * 2, aiTimer: 0, aiFireDelay: 0,
+        aiBreakoutFrames: 0, aiStuckTicks: 0, lastX: 0, lastY: 0
     });
+    broadcastLobby();
+    updateLobbyUI();
+}
 
-    if (p.aiBreakoutFrames > 0) p.aiBreakoutFrames--;
-
-    if (p.aiTimer % 10 === 0) {
-        const movedDist = Math.hypot(p.x - (p.lastX || p.x), p.y - (p.lastY || p.y));
-        if (movedDist < 6) p.aiStuckTicks = (p.aiStuckTicks || 0) + 1;
-        else p.aiStuckTicks = 0;
-        p.lastX = p.x;
-        p.lastY = p.y;
-        if (p.aiStuckTicks >= 2 && p.aiBreakoutFrames <= 0) {
-            p.aiBreakoutFrames = 55;
-            p.aiStuckTicks = 0;
-            p.aiTimer = 0;
-        }
+function updateLobbyUI() {
+    const list = document.getElementById('slot-list');
+    const specStrip = document.getElementById('lobby-spec-strip');
+    if (!inRoom && !roomCreated) {
+        list.innerHTML = '<div style="color:#64748b; text-align:center; padding:36px 12px; background:rgba(0,0,0,0.28); border:1px dashed #334155; border-radius:10px; font-size:12.5px; line-height:1.6;">🏠 尚未進入任何房間<br><span style="font-size:11.5px; color:#94a3b8;">請先在左側「開設新房間」或點選「開放房間」加入</span></div>';
+        specStrip.classList.add('hidden');
+        document.getElementById('host-controls').classList.add('hidden');
+        document.getElementById('guest-controls').classList.add('hidden');
+        return;
     }
 
-    p.aiTimer--;
-    const lookX = p.x + Math.cos(p.aiDir) * 65;
-    const lookY = p.y + Math.sin(p.aiDir) * 65;
-    const blockedAhead = lookX < zone.x + 42 || lookX > zone.x + zone.w - 42 ||
-                         lookY < zone.y + 42 || lookY > zone.y + zone.h - 42 ||
-                         walls.some(w => lookX > w.x - 24 && lookX < w.x + w.w + 24 && lookY > w.y - 24 && lookY < w.y + w.h + 24);
-
-    if (p.aiTimer <= 0 || blockedAhead) {
-        const zcx = zone.x + zone.w / 2;
-        const zcy = zone.y + zone.h / 2;
-        const nearDangerEdge = p.x < zone.x + 85 || p.x > zone.x + zone.w - 85 ||
-                               p.y < zone.y + 85 || p.y > zone.y + zone.h - 85;
-        const safeAngle = Math.atan2(zcy - p.y, zcx - p.x);
-        const enemyAngle = target ? Math.atan2(target.y - p.y, target.x - p.x) : safeAngle;
-        const retreatAngle = enemyAngle + Math.PI;
-        const strafeSign = Math.random() < 0.5 ? 1 : -1;
-        const strafeAngle = enemyAngle + strafeSign * (Math.PI / 2);
-
-        const candidates = Array.of();
-        let blockedCount = 0;
-        for (let k = 0; k < 12; k++) {
-            const ang = (k / 12) * Math.PI * 2;
-            const tx = p.x + Math.cos(ang) * 78;
-            const ty = p.y + Math.sin(ang) * 78;
-            const bad = tx < zone.x + 42 || tx > zone.x + zone.w - 42 ||
-                        ty < zone.y + 42 || ty > zone.y + zone.h - 42 ||
-                        walls.some(w => tx > w.x - 24 && tx < w.x + w.w + 24 && ty > w.y - 24 && ty < w.y + w.h + 24);
-            if (bad) {
-                blockedCount++;
-                continue;
-            }
-            let score = Math.random() * 0.45;
-            if (nearDangerEdge) {
-                score += Math.cos(ang - safeAngle) * 2.2;
-            } else if (p.aiBreakoutFrames > 0) {
-                score += Math.cos(ang - strafeAngle) * 1.4 + Math.cos(ang - enemyAngle) * 0.9;
-            } else if (target && minD < 350) {
-                score += Math.cos(ang - retreatAngle) * 1.8 + Math.cos(ang - strafeAngle) * 0.6;
-            } else if (target && minD > 760) {
-                score += Math.cos(ang - enemyAngle) * 1.3 + Math.cos(ang - strafeAngle) * 0.7;
-            } else {
-                score += Math.cos(ang - strafeAngle) * 1.6;
-            }
-            candidates.push({ ang: ang, score: score });
-        }
-
-        if (blockedCount >= 8 && p.aiBreakoutFrames <= 0) {
-            p.aiBreakoutFrames = 55;
-        }
-
-        if (candidates.length > 0) {
-            candidates.sort((a, b) => b.score - a.score);
-            p.aiDir = candidates.at(0).ang;
+    list.innerHTML = '';
+    for (let i = 0; i < 4; i++) {
+        const p = players.at(i);
+        const div = document.createElement('div');
+        div.className = 'slot-item';
+        if (p) {
+            const kickBtn = (isHost && p.id !== myId)
+                ? '<button class="kick-mini" onclick="kickTankMember(\'' + p.id + '\')">✕踢出</button>'
+                : '';
+            const avSrc = p.avatar || (p.type === 'ai' ? AI_AVATAR : DEFAULT_AVATAR);
+            div.innerHTML = '<div style="display:flex; align-items:center; gap:6px;"><span class="color-dot" style="background:' + p.color + '"></span>' +
+                '<img src="' + avSrc + '" style="width:22px; height:22px; border-radius:50%; object-fit:cover; border:1px solid #94a3b8;">' +
+                '<b>' + p.name + '</b></div><div><span style="font-size:11px; color:#94a3b8;">' + (p.type === 'ai' ? 'AI' : '玩家') + '</span>' + kickBtn + '</div>';
         } else {
-            p.aiDir += Math.PI * 0.75;
+            div.innerHTML = '<span style="color:#475569">空位 ' + (i + 1) + '</span><span>-</span>';
         }
-        p.aiTimer = 28 + Math.floor(Math.random() * 32);
+        list.appendChild(div);
     }
-    p.moveAngle = p.aiDir;
 
-    if (target) {
-        const directAng = Math.atan2(target.y - p.y, target.x - p.x);
-        const steps = Math.floor(minD / 28);
-        let clearLine = true;
-        for (let s = 1; s < steps; s++) {
-            const cx = p.x + Math.cos(directAng) * (s * 28);
-            const cy = p.y + Math.sin(directAng) * (s * 28);
-            if (walls.some(w => cx > w.x && cx < w.x + w.w && cy > w.y && cy < w.y + w.h)) {
-                clearLine = false;
+    if (spectators.length > 0) {
+        specStrip.classList.remove('hidden');
+        specStrip.innerHTML = '<span>👁️ 觀戰席 (' + spectators.length + ')：</span>' + spectators.map(sp => {
+            const kBtn = isHost ? '<button class="kick-mini" onclick="kickTankMember(\'' + sp.id + '\')">✕踢</button>' : '';
+            return '<span>' + sp.name + kBtn + '</span>';
+        }).join('');
+    } else {
+        specStrip.classList.add('hidden');
+    }
+
+    if (isHost && roomCreated) {
+        document.getElementById('host-controls').classList.remove('hidden');
+        document.getElementById('guest-controls').classList.add('hidden');
+    } else {
+        document.getElementById('host-controls').classList.add('hidden');
+    }
+}
+
+function findBounceAimAngle(p, target) {
+    const mirrors = Array.of(
+        { x: target.x, y: 2 * zone.y - target.y },
+        { x: target.x, y: 2 * (zone.y + zone.h) - target.y },
+        { x: 2 * zone.x - target.x, y: target.y },
+        { x: 2 * (zone.x + zone.w) - target.x, y: target.y }
+    );
+    for (let m of mirrors) {
+        const ang = Math.atan2(m.y - p.y, m.x - p.x);
+        const stepX = Math.cos(ang) * 32;
+        const stepY = Math.sin(ang) * 32;
+        let tx = p.x + stepX;
+        let ty = p.y + stepY;
+        let hitFirstWall = false;
+        let validBounce = false;
+        let vx = Math.cos(ang);
+        let vy = Math.sin(ang);
+        for (let step = 0; step < 34; step++) {
+            tx += vx * 32;
+            ty += vy * 32;
+            if (tx < zone.x + 8 || tx > zone.x + zone.w - 8) {
+                if (hitFirstWall) break;
+                vx = -vx; hitFirstWall = true;
+            }
+            if (ty < zone.y + 8 || ty > zone.y + zone.h - 8) {
+                if (hitFirstWall) break;
+                vy = -vy; hitFirstWall = true;
+            }
+            if (walls.some(w => tx > w.x - 4 && tx < w.x + w.w + 4 && ty > w.y - 4 && ty < w.y + w.h + 4)) {
+                break;
+            }
+            if (hitFirstWall && Math.hypot(tx - target.x, ty - target.y) < 38) {
+                validBounce = true;
                 break;
             }
         }
-        if (clearLine) {
-            p.turretAngle = directAng + (Math.random() - 0.5) * 0.14;
-            if (p.aiFireDelay-- <= 0 && p.cooldown <= 0 && minD < 820) {
-                fireBullet(p);
-                p.aiFireDelay = 28 + Math.floor(Math.random() * 30);
-            }
-        } else {
-            const bounceAng = findBounceAimAngle(p, target);
-            if (bounceAng !== null) {
-                p.turretAngle = bounceAng + (Math.random() - 0.5) * 0.08;
-                if (p.aiFireDelay-- <= 0 && p.cooldown <= 0) {
-                    fireBullet(p);
-                    p.aiFireDelay = 36 + Math.floor(Math.random() * 34);
-                }
-            } else {
-                p.turretAngle = directAng;
-            }
-        }
+        if (validBounce) return ang;
     }
+    return null;
 }
-
-updateLobbyUI();
-function addKillFeed(text) {
-    const feed = document.getElementById('kill-feed');
-    if (!feed) return;
-    const div = document.createElement('div');
-    div.className = 'kill-msg';
-    div.innerText = text;
-    feed.appendChild(div);
-    setTimeout(() => { if (div.parentNode) div.remove(); }, 3200);
-}
-
-function spawnExplosion(x, y, color) {
-    for (let i = 0; i < 16; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const spd = 1.5 + Math.random() * 4.5;
-        particles.push({ x: x, y: y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, color: color, life: 22 });
-    }
-}
-
-function showBanner(html) {
-    const b = document.getElementById('round-banner');
-    if (!b) return;
-    if (!html) { b.style.display = 'none'; return; }
-    b.innerHTML = html;
-    b.style.display = 'block';
-}
-
-function updateScoreboard() {
-    const sb = document.getElementById('scoreboard');
-    if (!sb) return;
-    sb.innerHTML = players.map(p => {
-        const avSrc = p.avatar || (p.type === 'ai' ? AI_AVATAR : DEFAULT_AVATAR);
-        const deadStyle = p.alive ? '' : 'opacity:0.45; text-decoration:line-through;';
-        return '<span class="sb-player" style="color:' + p.color + ';' + deadStyle + '">' +
-            '<img src="' + avSrc + '" style="width:16px; height:16px; border-radius:50%; object-fit:cover;">' +
-            p.name + ':' + p.wins + '</span>';
-    }).join('<span style="color:#475569;">|</span>');
-}
-
-function getWatchedPlayer() { return null; }
-function updateSpectatorBar() {}
-
-function pushTankChat(senderId, name, text) {
-    myChats = myChats.filter(c => c.id !== senderId);
-    myChats.push({ id: senderId, name: name, text: text, expire: Date.now() + 3600 });
-}
-
-function sendTankChat(text) {
-    if (!gameRunning) return;
-    const now = Date.now();
-    if (now < tankChatCooldown) return;
-    tankChatCooldown = now + 2000;
-    document.querySelectorAll('.hud-btn.chat-btn').forEach(b => { b.disabled = true; });
-    setTimeout(() => { document.querySelectorAll('.hud-btn.chat-btn').forEach(b => { b.disabled = false; }); }, 2000);
-
-    if (isHost) {
-        const me = players.find(pl => pl.id === myId);
-        const sName = me ? me.name : '房主';
-        pushTankChat(myId, sName, text);
-        broadcastRaw({ type: 'chat', senderId: myId, name: sName, text: text });
-    } else if (hostConn && hostConn.open) {
-        hostConn.send({ type: 'chat', text: text });
-    }
-}
-
-function openRules() { document.getElementById('rules-modal').classList.remove('hidden'); }
-function closeRules() { document.getElementById('rules-modal').classList.add('hidden'); }
-
 function openStats() {
     const listEl = document.getElementById('stats-list');
     const entries = Object.entries(roomStats || {}).sort((a, b) => b.at(1).wins - a.at(1).wins || b.at(1).kills - a.at(1).kills);
@@ -2205,8 +2154,6 @@ let touchFiring = false;
 window.addEventListener('keydown', (e) => {
     keys[e.code] = true;
     if (e.code === 'Space') { e.preventDefault(); mouseDown = true; }
-    if (e.code === 'KeyQ') { watchIndex = (watchIndex + 3) % 4; updateSpectatorBar(); }
-    if (e.code === 'KeyE') { watchIndex = (watchIndex + 1) % 4; updateSpectatorBar(); }
 });
 window.addEventListener('keyup', (e) => {
     keys[e.code] = false;
