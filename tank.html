@@ -402,7 +402,10 @@
 
 <div id="rules-modal" class="modal-overlay hidden" onclick="closeRules()">
     <div class="modal-card" onclick="event.stopPropagation()">
-        <h3>📖 坦克大戰 — 遊戲說明書</h3>
+        <h3 style="display:flex; justify-content:space-between; align-items:center;">
+            <span>📖 坦克大戰 — 遊戲說明書</span>
+            <span style="font-size:11px; background:rgba(56,189,248,0.18); color:#38bdf8; border:1px solid rgba(56,189,248,0.45); padding:2px 8px; border-radius:10px;">v2.45</span>
+        </h3>
         <div class="rules-body">
             <h4>🕹️ 雙平台操控與保護機制</h4>
             • <b>手機橫屏雙搖桿</b>：左半屏拖動控制移動；右半屏拖動瞄準（按住連發、放開單發）。<br>
@@ -410,7 +413,7 @@
             • <b>開局保護與碰撞</b>：每局首 <b>1.5 秒</b>全場坦克無敵閃爍保護；坦克具備真實實體碰撞體積，不可互相穿透。
             <h4>💥 掩體破壞、炮彈反彈與觀戰</h4>
             • 地圖隨機生成藍色鋼牆（不可破壞）與<b>橙色木箱</b>（中 2 炮爆碎開路）；炮彈最多反彈 <b>3 次</b>並具射程限制。<br>
-            • 每淘汰 1 人觸發一級安全區縮小（先給 3 秒預警）；激戰中可中途加入觀戰，下一小局有空位自動補位參戰。
+            • 每淘汰 1 人觸發一級安全區縮小（決賽圈面積為最大圈一半，長寬與方位隨機）；激戰中可中途加入觀戰，下一小局有空位自動補位參戰。
         </div>
         <button class="btn-start" style="margin-top:10px;" onclick="closeRules()">關閉說明</button>
     </div>
@@ -810,10 +813,12 @@ function initTankMqtt() {
             const data = JSON.parse(payload.toString());
             const parts = topic.split('/');
             const gameType = parts.at(1);
-            const code = parts.at(3);
+            const rawCode = String(parts.at(3) || data.code || data.peerId || '');
+            const code = rawCode.replace(/^tank-game-|^poker5-/, '');
+            if (!/^\d{4}$/.test(code)) return;
             const key = gameType + '_' + code;
             if (data.closed) lobbyRooms.delete(key);
-            else lobbyRooms.set(key, { ...data, gameType, code, ts: Date.now() });
+            else lobbyRooms.set(key, { ...data, peerId: code, gameType: gameType, code: code, ts: Date.now() });
             renderTankLobbyRooms();
         } catch (e) {}
     });
@@ -891,11 +896,15 @@ function initPeerNetwork() {
                     spectators.push({ id: conn.peer, name: gName, avatar: gAvatar });
                     conn.send({ type: 'joined', role: 'spectator', players: sanitizePlayersForNet(true), spectators: spectators, myPeerId: conn.peer, roomStats: roomStats });
                     if (gameRunning) {
-                        conn.send({
-                            type: 'start', players: sanitizePlayersForNet(true), spectators: spectators,
-                            walls: walls, wallVer: wallVer, zone: zone, roundNumber: roundNumber,
-                            countdownFrames: countdownFrames, roomStats: roomStats
-                        });
+                        setTimeout(() => {
+                            if (conn.open && gameRunning) {
+                                conn.send({
+                                    type: 'start', players: sanitizePlayersForNet(true), spectators: spectators,
+                                    walls: walls, wallVer: wallVer, zone: zone, roundNumber: roundNumber,
+                                    countdownFrames: countdownFrames, roomStats: roomStats
+                                });
+                            }
+                        }, 120);
                     }
                     broadcastLobby();
                     updateLobbyUI();
@@ -1122,9 +1131,12 @@ function exitGame() {
     lastZoneAlertText = '';
     const za = document.getElementById('zone-alert');
     if (za) za.style.visibility = 'hidden';
-    document.getElementById('death-toast').style.display = 'none';
-    document.getElementById('round-banner').style.display = 'none';
-    document.getElementById('spectator-bar').style.display = 'none';
+    const dt = document.getElementById('death-toast');
+    if (dt) dt.style.display = 'none';
+    const rb = document.getElementById('round-banner');
+    if (rb) rb.style.display = 'none';
+    const sbBar = document.getElementById('spectator-bar');
+    if (sbBar) sbBar.style.display = 'none';
     document.getElementById('game-container').style.display = 'none';
     document.getElementById('lobby').style.display = 'flex';
 
@@ -1227,7 +1239,8 @@ function initRound() {
     lastZoneAlertText = '';
     const za = document.getElementById('zone-alert');
     if (za) za.style.visibility = 'hidden';
-    document.getElementById('death-toast').style.display = 'none';
+    const dt = document.getElementById('death-toast');
+    if (dt) dt.style.display = 'none';
     walls = generateChaoticMap();
     wallVer++;
     countdownFrames = 180;
@@ -1259,16 +1272,18 @@ function joinRoomByCode() {
         document.getElementById('status-text').innerText = '連線元件載入中，就緒後將自動嘗試連入...';
         return;
     }
-    const code = document.getElementById('room-code-input').value.trim();
+    const rawCode = document.getElementById('room-code-input').value.trim();
+    const code = rawCode.replace(/^tank-game-|^poker5-/, '');
+    document.getElementById('room-code-input').value = code;
     const pwd = document.getElementById('join-tank-pwd').value.trim();
-    if (code.length !== 4) return alert('請輸入 4 位數字房號');
+    if (!/^\d{4}$/.test(code)) return alert('請輸入 4 位數字房號');
     if (code === myId && roomCreated) return alert('不能加入自己開設的房間');
     const name = document.getElementById('tank-name-input').value.trim();
     localStorage.setItem('pk5_name', name);
 
     document.getElementById('status-text').innerText = '正在連線至坦克房 ' + code + ' ...';
     if (hostConn) { try { hostConn.close(); } catch (e) {} }
-    hostConn = peer.connect('tank-game-' + code, { reliable: false });
+    hostConn = peer.connect('tank-game-' + code);
     let connectedOk = false;
 
     const connTimeout = setTimeout(() => {
@@ -1333,7 +1348,8 @@ function joinRoomByCode() {
             lastZoneAlertText = '';
             const za = document.getElementById('zone-alert');
             if (za) za.style.visibility = 'hidden';
-            document.getElementById('death-toast').style.display = 'none';
+            const dt = document.getElementById('death-toast');
+            if (dt) dt.style.display = 'none';
             bullets = Array.of(); particles = Array.of(); roundKillsLog = Array.of();
             gameRunning = true;
             document.getElementById('lobby').style.display = 'none';

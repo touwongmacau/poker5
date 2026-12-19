@@ -6,358 +6,356 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="以李會友">
-<link id="app-touch-icon" rel="apple-touch-icon" href="icon.png">
-<link id="app-favicon" rel="icon" href="icon.png">
-<title>以李會友 遊戲平台</title>
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<title>以李會友 — 多人聯機遊戲平台 v2.45</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body {
-    min-height: 100vh; background: radial-gradient(circle at top, #133b27 0%, #09151e 65%, #050a0f 100%);
-    color: #fff; display: flex; flex-direction: column; align-items: center; padding: 18px 14px 36px 14px;
+    background: radial-gradient(circle at top, #132a46 0%, #070d17 78%);
+    color: #f8fafc; min-height: 100dvh; padding: 14px 12px 36px 12px;
+    display: flex; flex-direction: column; align-items: center;
   }
-  .container { width: 100%; max-width: 500px; }
-  .header { text-align: center; margin-bottom: 16px; }
-  .header h1 { font-size: 1.75rem; font-weight: 900; color: #fde047; letter-spacing: 1px; text-shadow: 0 3px 10px rgba(0,0,0,0.7); }
-  .header p { font-size: 0.85rem; color: #cbd5e1; margin-top: 4px; }
-  .box-panel {
-    background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.18);
-    border-radius: 16px; padding: 13px 14px; margin-bottom: 14px; backdrop-filter: blur(6px);
-  }
-  .profile-top { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-  .avatar-lg { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid #f59e0b; background: #9ca3af; flex-shrink: 0; }
-  .avatar-btns { display: flex; gap: 6px; flex: 1; }
-  .btn-mini {
-    flex: 1; padding: 8px 10px; border-radius: 8px; border: none; font-size: 0.82rem; font-weight: bold; cursor: pointer;
-  }
-  .btn-upload { background: #3b82f6; color: #fff; }
-  .btn-reset { background: rgba(255,255,255,0.16); color: #e2e8f0; border: 1px solid rgba(255,255,255,0.25); }
-  .box-panel label { display: block; font-size: 0.78rem; color: #fde68a; font-weight: bold; margin-bottom: 5px; }
-  .box-panel input[type="text"] {
-    width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25);
-    background: rgba(0,0,0,0.45); color: #fff; font-size: 0.95rem; outline: none;
-  }
-  .box-panel input[type="text"]:focus { border-color: #f59e0b; }
   .hidden { display: none !important; }
-  .game-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
+  .wrap { width: 100%; max-width: 680px; display: flex; flex-direction: column; gap: 12px; }
+  .hero-header {
+    text-align: center; padding: 14px 10px 6px 10px;
+  }
+  .hero-title {
+    font-size: 26px; font-weight: 900; color: #fde047; letter-spacing: 2px;
+    text-shadow: 0 3px 12px rgba(253, 224, 71, 0.35);
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap;
+  }
+  .ver-pill {
+    font-size: 11px; font-weight: 800; letter-spacing: 0.5px;
+    background: rgba(56, 189, 248, 0.16); color: #38bdf8;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    padding: 2px 8px; border-radius: 12px; vertical-align: middle; text-shadow: none;
+  }
+  .hero-sub { font-size: 12.5px; color: #94a3b8; margin-top: 4px; }
+  .card-panel {
+    background: rgba(15, 23, 42, 0.88); border: 1.5px solid #28374d;
+    border-radius: 16px; padding: 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+  }
+  .profile-row { display: flex; align-items: center; gap: 10px; }
+  .avatar-preview {
+    width: 48px; height: 48px; border-radius: 50%; object-fit: cover;
+    border: 2px solid #38bdf8; flex-shrink: 0; background: #1e293b;
+  }
+  input {
+    width: 100%; padding: 9px 12px; border-radius: 10px; border: 1px solid #334155;
+    background: #0b111a; color: #fff; font-size: 14px; outline: none;
+  }
+  input:focus { border-color: #38bdf8; }
+  .btn-pill {
+    padding: 7px 11px; border-radius: 9px; border: 1px solid rgba(255,255,255,0.22);
+    background: rgba(255,255,255,0.1); color: #f8fafc; font-size: 12px; font-weight: bold;
+    cursor: pointer; white-space: nowrap;
+  }
+  .games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .games-grid { grid-template-columns: 1fr; } }
   .game-card {
-    display: flex; align-items: center; gap: 13px; padding: 15px 14px; border-radius: 16px;
-    color: #fff; transition: transform 0.18s; cursor: pointer;
-    border: 2px solid rgba(255,255,255,0.18); position: relative;
+    border-radius: 16px; padding: 16px; display: flex; flex-direction: column;
+    justify-content: space-between; gap: 10px; cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s; border: 2px solid transparent;
   }
   .game-card:active { transform: scale(0.98); }
-  .card-poker { background: linear-gradient(135deg, #14532d 0%, #064e3b 100%); border-color: #f59e0b; box-shadow: 0 6px 18px rgba(245,158,11,0.2); }
-  .card-tank { background: linear-gradient(135deg, #0c4a6e 0%, #1e1b4b 100%); border-color: #38bdf8; box-shadow: 0 6px 18px rgba(56,189,248,0.2); }
-  .game-icon { font-size: 2.4rem; flex-shrink: 0; }
-  .game-info { flex: 1; }
-  .game-title { font-size: 1.12rem; font-weight: 900; margin-bottom: 3px; display: flex; align-items: center; gap: 7px; }
-  .tag { font-size: 0.68rem; padding: 2px 7px; border-radius: 10px; font-weight: bold; }
-  .tag-portrait { background: #f59e0b; color: #111; }
-  .tag-landscape { background: #38bdf8; color: #082f49; }
-  .game-desc { font-size: 0.8rem; color: #e2e8f0; line-height: 1.4; }
-  .go-arrow { font-size: 1.25rem; font-weight: bold; opacity: 0.85; }
-  .live-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-  .live-header h3 { font-size: 0.98rem; color: #fde047; }
-  .live-status { font-size: 0.74rem; color: #6ee7b7; }
-  .live-room-item {
-    display: flex; justify-content: space-between; align-items: center; gap: 8px;
-    background: rgba(0,0,0,0.42); padding: 10px 12px; border-radius: 10px; margin-bottom: 7px;
-    cursor: pointer; border: 1px solid rgba(255,255,255,0.16); transition: border-color 0.15s;
+  .game-poker {
+    background: linear-gradient(145deg, #12472b 0%, #092616 100%);
+    border-color: #f59e0b; box-shadow: 0 6px 20px rgba(245, 158, 11, 0.2);
   }
-  .live-room-item:hover { border-color: #fde047; }
-  .game-badge-p { background: #f59e0b; color: #111; font-size: 0.72rem; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
-  .game-badge-t { background: #38bdf8; color: #082f49; font-size: 0.72rem; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
-
-  #ios-lock-screen {
-    position: fixed; inset: 0; background: #000000; z-index: 99999;
-    display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 22px; text-align: center;
+  .game-tank {
+    background: linear-gradient(145deg, #0d2b45 0%, #071626 100%);
+    border-color: #38bdf8; box-shadow: 0 6px 20px rgba(56, 189, 248, 0.2);
   }
-  .ios-lock-card {
-    background: #111827; border: 2px solid #38bdf8; border-radius: 18px; padding: 20px 16px;
-    width: 100%; max-width: 360px; box-shadow: 0 10px 30px rgba(0,0,0,0.95);
+  .game-icon { font-size: 34px; }
+  .game-name { font-size: 19px; font-weight: 900; color: #fff; margin-top: 2px; }
+  .game-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.5; }
+  .game-enter-btn {
+    width: 100%; padding: 10px; border-radius: 10px; border: none; font-size: 14px;
+    font-weight: 900; cursor: pointer; text-align: center;
   }
+  .room-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: rgba(255,255,255,0.06); border: 1px solid #334155;
+    padding: 9px 11px; border-radius: 10px; margin-bottom: 6px; cursor: pointer;
+  }
+  .room-item:hover { border-color: #38bdf8; }
+  .badge-game {
+    font-size: 11px; font-weight: 900; padding: 2px 6px; border-radius: 5px; margin-right: 4px;
+  }
+  .badge-poker { background: #f59e0b; color: #111; }
+  .badge-tank { background: #38bdf8; color: #082f49; }
   .safari-guide {
-    margin: 14px 0; background: #1c222d; border-radius: 12px; padding: 10px 12px;
-    border: 1px solid #334155; display: flex; flex-direction: column; align-items: center; gap: 8px;
-  }
-  .safari-url {
-    width: 100%; background: #2c3340; border-radius: 8px; padding: 5px 8px;
-    font-size: 12px; color: #cbd5e1; text-align: center; font-family: monospace;
+    margin: 8px 0; background: #1c222d; border-radius: 10px; padding: 8px 10px;
+    border: 1px solid #334155; display: flex; flex-direction: column; align-items: center; gap: 6px;
   }
   .safari-icons {
-    width: 100%; display: flex; justify-content: space-around; align-items: center;
-    color: #94a3b8; font-size: 16px; padding-top: 2px;
+    width: 100%; display: flex; justify-content: space-around; align-items: center; color: #94a3b8; font-size: 15px;
   }
   .share-circle {
     display: inline-flex; justify-content: center; align-items: center;
-    width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid #ff2a55;
-    color: #fff; box-shadow: 0 0 12px #ff2a55; animation: pulseRing 1.4s infinite;
+    width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid #ff2a55;
+    color: #fff; box-shadow: 0 0 10px #ff2a55; animation: pulseRing 1.4s infinite;
   }
   @keyframes pulseRing {
     0% { transform: scale(0.94); box-shadow: 0 0 5px #ff2a55; }
-    50% { transform: scale(1.08); box-shadow: 0 0 16px #ff2a55; }
+    50% { transform: scale(1.08); box-shadow: 0 0 15px #ff2a55; }
     100% { transform: scale(0.94); box-shadow: 0 0 5px #ff2a55; }
   }
 </style>
 </head>
 <body>
-<div id="ios-lock-screen" class="hidden">
-  <div id="ios-wx-step" class="ios-lock-card hidden">
-    <div style="position:fixed; top:12px; right:20px; font-size:2.2rem; color:#fde047; font-weight:bold;">↗</div>
-    <div style="position:fixed; top:54px; right:14px; background:#f59e0b; color:#111; padding:5px 11px; border-radius:8px; font-weight:900; font-size:0.85rem;">點擊右上角「...」</div>
-    <div style="font-size:1.25rem; font-weight:900; color:#fde047; margin-bottom:8px;">⚠️ 第一步：先轉用 Safari 打開</div>
-    <div style="font-size:0.86rem; color:#e2e8f0; line-height:1.65; text-align:left; background:rgba(0,0,0,0.4); padding:12px; border-radius:10px;">
-      微信內建瀏覽器無法儲存主畫面全屏 App，請先完成以下兩步：<br><br>
-      1. 點擊右上角 <b>「...」</b> 選單<br>
-      2. 點選 <b>「在 Safari 中打開」</b><br>
-      3. 跳轉至 Safari 後即可加入主畫面！
-    </div>
+
+<div id="wx-guide" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.95); z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
+  <div style="position:fixed; top:14px; right:20px; font-size:2.2rem; color:#fde047; font-weight:bold;">↗</div>
+  <div style="position:fixed; top:56px; right:16px; background:#f59e0b; color:#111; padding:6px 12px; border-radius:8px; font-weight:bold; font-size:0.9rem;">點擊右上角「...」</div>
+  <div style="background:#0f172a; border:2px solid #f59e0b; border-radius:16px; padding:22px 18px; max-width:340px;">
+    <h2 style="color:#fde047; margin-bottom:10px;">⚠️ 請用手機瀏覽器打開</h2>
+    <p style="font-size:14px; line-height:1.65; color:#e5e7eb;">
+      為確保多人即時連線流暢不斷線，請切換至手機瀏覽器：<br><br>
+      1. 點擊右上角 <b>「...」</b><br>
+      2. 選擇 <b>「在瀏覽器中打開」</b>（Safari / Chrome）
+    </p>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="hero-header">
+    <div class="hero-title">★ 以李會友 遊戲平台 ★ <span class="ver-pill">v2.45</span></div>
+    <div class="hero-sub">好友即時開房 · 免下載跨裝置聯機對戰</div>
   </div>
 
-  <div id="ios-safari-step" class="ios-lock-card hidden">
-    <div style="font-size:1.25rem; font-weight:900; color:#fde047; margin-bottom:6px;">📱 請先將本網站加入主畫面</div>
-    <div style="font-size:0.84rem; color:#cbd5e1; line-height:1.5;">為確保《坦克大戰》與《Poker5》100% 無邊框全屏運作，iPhone 必須儲存至主畫面後打開：</div>
+  <div id="ios-home-banner" class="card-panel hidden" style="border-color:#f59e0b; background:rgba(30,27,18,0.92);">
+    <div style="font-size:14px; font-weight:900; color:#fde047; margin-bottom:4px;">📱 iPhone 全屏暢玩小貼士</div>
+    <div style="font-size:12px; color:#e2e8f0; line-height:1.5;">
+      點擊 Safari 底部紅圈 <b>分享鍵</b> ➔ 選 <b>「加入主畫面」</b>，即可將《以李會友》總平台存為桌面圖示，暢玩所有遊戲 100% 無邊框全屏！
+    </div>
     <div class="safari-guide">
-      <div class="safari-url">touwongmacau.github.io</div>
       <div class="safari-icons">
         <span>‹</span><span>›</span>
-        <span class="share-circle">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
-        </span>
+        <span class="share-circle"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></span>
         <span>📖</span><span>❐</span>
       </div>
     </div>
-    <div style="text-align:left; font-size:0.88rem; color:#f8fafc; line-height:1.7; background:rgba(0,0,0,0.4); padding:10px 12px; border-radius:10px;">
-      1. 點擊下方紅圈 <b>分享鍵 (⬆️)</b><br>
-      2. 往下拉點選 <b>「加入主畫面」</b><br>
-      3. 回到手機桌面點擊 <b>「以李會友」</b> 圖示打開！
-    </div>
-  </div>
-</div>
-
-<div id="main-platform" class="container">
-  <div class="header">
-    <h1>🎮 以李會友 遊戲平台</h1>
-    <p>好友即時連線對戰 · 頭像暱稱全平台通用</p>
   </div>
 
-  <div class="box-panel">
-    <div class="profile-top">
-      <img id="avatar-preview" class="avatar-lg" alt="頭像">
-      <div style="flex:1;">
-        <div style="font-size:0.8rem; color:#fde68a; font-weight:bold; margin-bottom:6px;">🖼️ 平台通用頭像</div>
-        <div class="avatar-btns">
-          <input type="file" id="avatar-input" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
-          <button class="btn-mini btn-upload" onclick="document.getElementById('avatar-input').click()">📷 上傳頭像</button>
-          <button class="btn-mini btn-reset" onclick="clearAvatar()">恢復預設</button>
+  <div class="card-panel">
+    <div style="font-size:12px; color:#93c5fd; font-weight:bold; margin-bottom:8px;">👤 個人玩家名片（全平台遊戲自動同步）</div>
+    <div class="profile-row">
+      <img id="home-avatar" class="avatar-preview" alt="頭像">
+      <input type="file" id="home-avatar-input" accept="image/*" class="hidden" onchange="handleHomeAvatar(event)">
+      <div style="flex:1; display:flex; flex-direction:column; gap:6px;">
+        <input type="text" id="home-name" placeholder="輸入你的專屬暱稱（留空自動命名）" maxlength="10" oninput="saveHomeProfile()">
+        <div style="display:flex; gap:6px;">
+          <button class="btn-pill" style="background:#2563eb; border:none;" onclick="document.getElementById('home-avatar-input').click()">📷 更換頭像</button>
+          <button class="btn-pill" onclick="clearHomeAvatar()">恢復預設</button>
         </div>
       </div>
     </div>
-    <label for="global-name">👤 平台通用暱稱（進入遊戲自動帶入）</label>
-    <input type="text" id="global-name" placeholder="輸入你的暱稱（可留空自動命名）" maxlength="10" oninput="saveGlobalName()">
   </div>
 
-  <div class="game-grid">
-    <div class="game-card card-poker" onclick="openGamePage('poker5.html')">
-      <div class="game-icon">🃏</div>
-      <div class="game-info">
-        <div class="game-title">以李會友 Poker5 <span class="tag tag-portrait">📱 直屏單手</span></div>
-        <div class="game-desc">2～6人心理博弈撲克！五局制（鬥大細、十點半、三公、廿一點、鬥牛/德州），支援 AI 陪玩。</div>
+  <div class="games-grid">
+    <div class="game-card game-poker" onclick="enterGame('poker5.html')">
+      <div>
+        <div class="game-icon">🃏</div>
+        <div class="game-name">Poker 5（五局決戰）</div>
+        <div class="game-desc">2–6 人直屏單手操作！鬥大細、五揀三鬥牛、終局德州加倍與幸運轉盤懲罰，智勇大比拼。</div>
       </div>
-      <div class="go-arrow">❯</div>
+      <button class="game-enter-btn" style="background:#f59e0b; color:#111;">進入 Poker 5 大廳 ➔</button>
     </div>
 
-    <div class="game-card card-tank" onclick="openGamePage('tank.html')">
-      <div class="game-icon">🚀</div>
-      <div class="game-info">
-        <div class="game-title">坦克大戰 <span class="tag tag-landscape">📱 橫屏雙搖桿</span></div>
-        <div class="game-desc">1～4人霓虹迷宮坦克亂鬥！4位數房號密碼開房、實體碰撞、中途觀戰、戰績統計與完整複盤。</div>
+    <div class="game-card game-tank" onclick="enterGame('tank.html')">
+      <div>
+        <div class="game-icon">🚀</div>
+        <div class="game-name">坦克大戰（霓虹混戰）</div>
+        <div class="game-desc">1–4 人橫屏雙搖桿射擊！反彈炮彈、爆破木箱掩體、隨機縮圈決戰與智能 AI 陪練。</div>
       </div>
-      <div class="go-arrow">❯</div>
+      <button class="game-enter-btn" style="background:#38bdf8; color:#082f49;">進入坦克大戰大廳 ➔</button>
     </div>
   </div>
 
-  <div class="box-panel" style="margin-bottom:0;">
-    <div class="live-header">
-      <h3>🔥 目前開放房間（點擊直接入房）</h3>
-      <span id="lobby-conn" class="live-status">連線大廳中...</span>
+  <div class="card-panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span style="font-size:13.5px; font-weight:900; color:#fde047;">🏠 全平台即時開放房間（點擊直接參戰或觀戰）</span>
     </div>
-    <div id="all-rooms-list" style="font-size:0.84rem; color:#cbd5e1;">正在搜尋所有遊戲房間...</div>
+    <div id="platform-room-list" style="font-size:13px; color:#94a3b8;">正在搜尋大廳房間...</div>
+  </div>
+
+  <div style="text-align:center; font-size:11.5px; color:#64748b; padding-top:2px;">
+    以李會友 遊戲平台 · 版本 v2.45
   </div>
 </div>
 <script>
-const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const isStandalone = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
-const isWeChat = /micromessenger/i.test(navigator.userAgent);
-
-if (isIOS && !isStandalone) {
-  document.getElementById('ios-lock-screen').classList.remove('hidden');
-  document.getElementById('main-platform').classList.add('hidden');
-  if (isWeChat) {
-    document.getElementById('ios-wx-step').classList.remove('hidden');
-  } else {
-    document.getElementById('ios-safari-step').classList.remove('hidden');
-  }
-}
-
-(function loadMqttWithFallback() {
-  const urls = Array.of(
-    'https://unpkg.' + 'com/mqtt@5.10.1/dist/mqtt.min.js',
-    'https://cdn.jsdelivr.' + 'net/npm/mqtt@5.10.1/dist/mqtt.min.js'
-  );
-  let idx = 0;
-  function tryNext() {
-    if (typeof mqtt !== 'undefined' || idx >= urls.length) return;
-    const s = document.createElement('script');
-    s.src = urls.at(idx++);
-    s.onerror = tryNext;
-    document.head.appendChild(s);
-  }
-  tryNext();
-})();
-
-(function buildAppIcon() {
-  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-  const g = c.getContext('2d');
-  g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512);
-  g.fillStyle = '#f8e71c';
-  g.beginPath(); g.roundRect(18, 18, 476, 476, 86); g.fill();
-  g.save(); g.translate(275, 250); g.transform(1, 0, -0.18, 1, 0, 0);
-  g.fillStyle = '#000';
-  g.beginPath(); g.roundRect(-125, -145, 250, 56, 12); g.fill();
-  g.beginPath(); g.roundRect(-30, -100, 60, 245, 14); g.fill();
-  g.restore();
-  g.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const r = i % 2 === 0 ? 92 : 38;
-    const a = -Math.PI / 2 + i * Math.PI / 5;
-    if (i === 0) g.moveTo(165 + r * Math.cos(a), 365 + r * Math.sin(a));
-    else g.lineTo(165 + r * Math.cos(a), 365 + r * Math.sin(a));
-  }
-  g.closePath();
-  g.fillStyle = '#fff'; g.fill(); g.lineWidth = 14; g.strokeStyle = '#000'; g.stroke();
-  const dataUrl = c.toDataURL('image/png');
-  const testImg = new Image();
-  testImg.onerror = () => {
-    document.getElementById('app-touch-icon').href = dataUrl;
-    document.getElementById('app-favicon').href = dataUrl;
-  };
-  testImg.src = 'icon.png';
+(function buildPlatformIcon() {
+    const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = '#000'; g.fillRect(0, 0, 512, 512);
+    g.fillStyle = '#f8e71c';
+    g.beginPath(); g.roundRect(18, 18, 476, 476, 86); g.fill();
+    g.save(); g.translate(275, 250); g.transform(1, 0, -0.18, 1, 0, 0);
+    g.fillStyle = '#000';
+    g.beginPath(); g.roundRect(-125, -145, 250, 56, 12); g.fill();
+    g.beginPath(); g.roundRect(-30, -100, 60, 245, 14); g.fill();
+    g.restore();
+    g.beginPath();
+    for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? 92 : 38;
+        const a = -Math.PI / 2 + i * Math.PI / 5;
+        if (i === 0) g.moveTo(165 + r * Math.cos(a), 365 + r * Math.sin(a));
+        else g.lineTo(165 + r * Math.cos(a), 365 + r * Math.sin(a));
+    }
+    g.closePath();
+    g.fillStyle = '#fff'; g.fill(); g.lineWidth = 14; g.strokeStyle = '#000'; g.stroke();
+    const dataUrl = c.toDataURL('image/png');
+    const testImg = new Image();
+    testImg.onerror = () => { document.querySelectorAll('link[rel*="icon"]').forEach(el => { el.href = dataUrl; }); };
+    testImg.src = 'icon.png';
 })();
 
 const DEFAULT_AVATAR = (() => {
-  const c = document.createElement('canvas'); c.width = 72; c.height = 72;
-  const g = c.getContext('2d');
-  g.fillStyle = '#9ca3af'; g.beginPath(); g.arc(36, 36, 36, 0, Math.PI * 2); g.fill();
-  g.fillStyle = '#f3f4f6'; g.beginPath(); g.arc(36, 27, 13, 0, Math.PI * 2); g.fill();
-  g.beginPath(); g.arc(36, 65, 22, Math.PI, 0); g.fill();
-  return c.toDataURL('image/png');
+    const c = document.createElement('canvas'); c.width = 72; c.height = 72;
+    const g = c.getContext('2d');
+    g.fillStyle = '#9ca3af'; g.beginPath(); g.arc(36, 36, 36, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#f3f4f6'; g.beginPath(); g.arc(36, 27, 13, 0, Math.PI * 2); g.fill();
+    g.beginPath(); g.arc(36, 65, 22, Math.PI, 0); g.fill();
+    return c.toDataURL('image/png');
 })();
 
 let myAvatar = localStorage.getItem('pk5_avatar') || '';
-const nameInp = document.getElementById('global-name');
 const savedName = localStorage.getItem('pk5_name') || '';
-if (savedName) nameInp.value = savedName;
+document.getElementById('home-avatar').src = myAvatar || DEFAULT_AVATAR;
+if (savedName) document.getElementById('home-name').value = savedName;
 
-function updatePreview() { document.getElementById('avatar-preview').src = myAvatar || DEFAULT_AVATAR; }
-updatePreview();
-
-function saveGlobalName() { localStorage.setItem('pk5_name', nameInp.value.trim()); }
-
-function openGamePage(url) {
-  saveGlobalName();
-  window.location.assign(url);
+function saveHomeProfile() {
+    localStorage.setItem('pk5_name', document.getElementById('home-name').value.trim());
 }
 
-function handleAvatarUpload(e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(ev) {
-    const img = new Image();
-    img.onload = function() {
-      const canvas = document.createElement('canvas');
-      canvas.width = 72; canvas.height = 72;
-      const ctx = canvas.getContext('2d');
-      const minSide = Math.min(img.width, img.height);
-      const sx = (img.width - minSide) / 2;
-      const sy = (img.height - minSide) / 2;
-      ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 72, 72);
-      myAvatar = canvas.toDataURL('image/jpeg', 0.68);
-      localStorage.setItem('pk5_avatar', myAvatar);
-      updatePreview();
+function handleHomeAvatar(e) {
+    const file = e.target.files.item(0);
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        const img = new Image();
+        img.onload = function() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 72; canvas.height = 72;
+            const ctx = canvas.getContext('2d');
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, 72, 72);
+            myAvatar = canvas.toDataURL('image/jpeg', 0.68);
+            localStorage.setItem('pk5_avatar', myAvatar);
+            document.getElementById('home-avatar').src = myAvatar;
+        };
+        img.src = ev.target.result;
     };
-    img.src = ev.target.result;
-  };
-  reader.readAsDataURL(file);
+    reader.readAsDataURL(file);
 }
 
-function clearAvatar() {
-  myAvatar = '';
-  localStorage.removeItem('pk5_avatar');
-  document.getElementById('avatar-input').value = '';
-  updatePreview();
+function clearHomeAvatar() {
+    myAvatar = '';
+    localStorage.removeItem('pk5_avatar');
+    document.getElementById('home-avatar').src = DEFAULT_AVATAR;
+    const inp = document.getElementById('home-avatar-input');
+    if (inp) inp.value = '';
 }
 
-const liveRooms = new Map();
-function startPlatformLobby() {
-  if (isIOS && !isStandalone) return;
-  if (typeof mqtt === 'undefined') { setTimeout(startPlatformLobby, 200); return; }
-  const client = mqtt.connect('wss://broker.' + 'emqx.io:8084/mqtt', {
-    clientId: 'plat_' + Math.random().toString(36).slice(2, 9),
-    reconnectPeriod: 2000
-  });
-  client.on('connect', () => {
-    document.getElementById('lobby-conn').innerText = '● 大廳已連線';
-    client.subscribe('touwongmacau/poker5/lobby/+');
-    client.subscribe('touwongmacau/tank/lobby/+');
-  });
-  client.on('message', (topic, payload) => {
-    try {
-      const data = JSON.parse(payload.toString());
-      const parts = topic.split('/');
-      const gameType = parts.at(1);
-      const code = parts.at(3);
-      const key = gameType + '_' + code;
-      if (data.closed) liveRooms.delete(key);
-      else liveRooms.set(key, { ...data, gameType, code, ts: Date.now() });
-      renderPlatformRooms();
-    } catch (e) {}
-  });
+function enterGame(target) {
+    saveHomeProfile();
+    window.location.assign(target);
 }
 
-function enterGameRoom(gameType, code) {
-  saveGlobalName();
-  const page = gameType === 'tank' ? 'tank.html' : 'poker5.html';
-  window.location.assign(page + '?room=' + code);
+const isWeChatHome = /micromessenger/i.test(navigator.userAgent);
+const isIOSHome = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandaloneHome = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
+
+if (isWeChatHome) {
+    document.getElementById('wx-guide').classList.remove('hidden');
+} else if (isIOSHome && !isStandaloneHome) {
+    document.getElementById('ios-home-banner').classList.remove('hidden');
+}
+
+const lobbyMap = new Map();
+
+function loadMqttWithFallback(urls, doneCb) {
+    let idx = 0;
+    function tryNext() {
+        if (typeof mqtt !== 'undefined') { doneCb(); return; }
+        if (idx >= urls.length) {
+            setTimeout(() => { idx = 0; tryNext(); }, 2500);
+            return;
+        }
+        const s = document.createElement('script');
+        s.src = urls.at(idx++);
+        const t = setTimeout(() => { if (typeof mqtt === 'undefined') tryNext(); }, 3500);
+        s.onload = () => { clearTimeout(t); if (typeof mqtt !== 'undefined') doneCb(); else tryNext(); };
+        s.onerror = () => { clearTimeout(t); tryNext(); };
+        document.head.appendChild(s);
+    }
+    tryNext();
 }
 
 function renderPlatformRooms() {
-  const el = document.getElementById('all-rooms-list');
-  const now = Date.now();
-  const items = Array.of();
-  liveRooms.forEach((r, k) => {
-    if (now - r.ts > 600000) liveRooms.delete(k);
-    else items.push(r);
-  });
-  if (items.length === 0) {
-    el.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:8px 0;">暫時未有開放房間，點擊上方遊戲卡片立即開房！</div>';
-    return;
-  }
-  el.innerHTML = items.map(r => {
-    const isTank = r.gameType === 'tank';
-    const badge = isTank ? '<span class="game-badge-t">🚀 坦克大戰</span>' : '<span class="game-badge-p">🃏 Poker5</span>';
-    const maxP = isTank ? 4 : 6;
-    const lock = r.hasPwd ? '🔒' : '🔓';
-    const statusText = r.phase === 'waiting' ? '等待中' : (r.phase === 'gameover' ? '結算中' : '激戰中(可觀戰)');
-    return '<div class="live-room-item" onclick="enterGameRoom(\'' + r.gameType + '\',\'' + r.code + '\')">' +
-      '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' + badge +
-      '<strong>' + lock + ' ' + r.code + '</strong> <span style="color:#fde68a; font-size:0.8rem;">(' + r.hostName + ')</span></div>' +
-      '<div style="font-size:0.78rem; color:#e2e8f0; white-space:nowrap;">' + r.count + '/' + maxP + '人 · ' + statusText + ' ❯</div></div>';
-  }).join('');
+    const el = document.getElementById('platform-room-list');
+    const now = Date.now();
+    const list = Array.of();
+    lobbyMap.forEach((r, k) => {
+        if (now - r.ts > 600000) lobbyMap.delete(k);
+        else list.push(r);
+    });
+    if (list.length === 0) {
+        el.innerHTML = '<div style="color:#64748b; text-align:center; padding:12px 0;">目前大廳暫無開放房間，快點擊上方遊戲開房吧！</div>';
+        return;
+    }
+    el.innerHTML = list.map(r => {
+        const isTank = r.gameType === 'tank';
+        const badge = isTank
+            ? '<span class="badge-game badge-tank">🚀 坦克大戰</span>'
+            : '<span class="badge-game badge-poker">🃏 Poker 5</span>';
+        const maxP = isTank ? 4 : 6;
+        const lock = r.hasPwd ? '🔒' : '🔓';
+        const st = r.phase === 'waiting' ? '等待開局' : '激戰中(可觀戰)';
+        const targetFile = isTank ? 'tank.html' : 'poker5.html';
+        return '<div class="room-item" onclick="enterGame(\'' + targetFile + '?room=' + r.code + '\')">' +
+            '<div>' + badge + ' <b>' + lock + ' 房號 ' + r.code + '</b> <span style="color:#fde68a;">(' + r.hostName + ')</span></div>' +
+            '<div style="font-size:12px; color:#94a3b8;">' + r.count + '/' + maxP + ' · ' + st + ' ➔</div></div>';
+    }).join('');
 }
 
-window.addEventListener('load', startPlatformLobby);
-setInterval(renderPlatformRooms, 4000);
+(function initPlatformMqtt() {
+    if (isWeChatHome) return;
+    const mqttUrls = Array.of(
+        'https://unpkg.' + 'com/mqtt@5.10.1/dist/mqtt.min.js',
+        'https://cdn.jsdelivr.' + 'net/npm/mqtt@5.10.1/dist/mqtt.min.js'
+    );
+    loadMqttWithFallback(mqttUrls, () => {
+        const brokerUrl = 'wss://broker.' + 'emqx.io:8084/mqtt';
+        const client = mqtt.connect(brokerUrl, {
+            clientId: 'hub_' + Math.random().toString(36).slice(2, 9),
+            reconnectPeriod: 1500
+        });
+        client.on('connect', () => {
+            client.subscribe('touwongmacau/poker5/lobby/+');
+            client.subscribe('touwongmacau/tank/lobby/+');
+        });
+        client.on('message', (topic, payload) => {
+            try {
+                const data = JSON.parse(payload.toString());
+                const parts = topic.split('/');
+                const gameType = parts.at(1);
+                const rawCode = String(parts.at(3) || data.code || data.peerId || '');
+                const code = rawCode.replace(/^tank-game-|^poker5-/, '');
+                if (!/^\d{4}$/.test(code)) return;
+                const key = gameType + '_' + code;
+                if (data.closed) lobbyMap.delete(key);
+                else lobbyMap.set(key, { ...data, peerId: code, gameType: gameType, code: code, ts: Date.now() });
+                renderPlatformRooms();
+            } catch (e) {}
+        });
+    });
+})();
 </script>
 </body>
 </html>
