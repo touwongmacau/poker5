@@ -1863,17 +1863,60 @@ function fireBullet(p) {
 function triggerNextShrink() {
     const aliveCount = players.filter(p => p.alive).length;
     if (aliveCount <= 1) return;
-    const shrinkStepX = 210;
-    const shrinkStepY = 130;
-    const nextW = Math.max(460, targetZone.w - shrinkStepX * 2);
-    const nextH = Math.max(300, targetZone.h - shrinkStepY * 2);
+
+    const fullArea = WORLD_W * WORLD_H;
+    const finalArea = fullArea * 0.5;
+    const curArea = targetZone.w * targetZone.h;
+    if (curArea <= finalArea + 5000) return;
+
+    const isFirstStep = curArea > fullArea * 0.85;
+    const nextArea = isFirstStep ? (fullArea * 0.71) : finalArea;
+
+    const minW = isFirstStep ? 1160 : 960;
+    const maxW = isFirstStep ? 1500 : 1420;
+    let nextW = Math.round(minW + Math.random() * (maxW - minW));
+    let nextH = Math.round(nextArea / nextW);
+
+    if (nextH < 540) {
+        nextH = 540;
+        nextW = Math.min(maxW, Math.round(nextArea / nextH));
+    } else if (nextH > 900) {
+        nextH = 900;
+        nextW = Math.min(maxW, Math.round(nextArea / nextH));
+    }
+
+    nextW = Math.min(targetZone.w, nextW);
+    nextH = Math.min(targetZone.h, nextH);
+
+    const slackX = Math.max(0, targetZone.w - nextW);
+    const slackY = Math.max(0, targetZone.h - nextH);
+
+    const anchors = Array.of(
+        { rx: 0.04, ry: 0.04 },
+        { rx: 0.96, ry: 0.04 },
+        { rx: 0.04, ry: 0.96 },
+        { rx: 0.96, ry: 0.96 },
+        { rx: 0.05, ry: 0.50 },
+        { rx: 0.95, ry: 0.50 },
+        { rx: 0.50, ry: 0.05 },
+        { rx: 0.50, ry: 0.95 },
+        { rx: 0.50, ry: 0.50 }
+    );
+    const pick = anchors.at(Math.floor(Math.random() * anchors.length));
+    const jitterX = (Math.random() - 0.5) * 0.14;
+    const jitterY = (Math.random() - 0.5) * 0.14;
+    const ratioX = Math.max(0, Math.min(1, pick.rx + jitterX));
+    const ratioY = Math.max(0, Math.min(1, pick.ry + jitterY));
+
+    const nextX = targetZone.x + ratioX * slackX;
+    const nextY = targetZone.y + ratioY * slackY;
     targetZone = {
-        x: (WORLD_W - nextW) / 2,
-        y: (WORLD_H - nextH) / 2,
+        x: nextX,
+        y: nextY,
         w: nextW,
         h: nextH
     };
-    zoneWarningFrames = 180;
+    zoneWarningFrames = 60;
 }
 
 function updateZoneAlertUI() {
@@ -1890,9 +1933,9 @@ function updateZoneAlertUI() {
     if (zoneWarningFrames > 0) {
         const sec = Math.ceil(zoneWarningFrames / 60);
         nextText = '⚠️ 安全區即將推進縮小 (' + sec + 's)';
-    } else if (Math.abs(zone.w - targetZone.w) > 2) {
+    } else if (Math.abs(zone.w - targetZone.w) > 2 || Math.abs(zone.x - targetZone.x) > 2) {
         nextText = '🔥 安全區推進中（被掩體夾住將被淘汰）';
-    } else if (zone.w < WORLD_W - 10) {
+    } else if (zone.w < WORLD_W - 10 || zone.h < WORLD_H - 10) {
         nextText = '⚡ 終極決戰（切勿被掩體夾在圈邊）';
     }
     if (nextText === lastZoneAlertText) return;
@@ -1951,15 +1994,24 @@ function updatePhysics() {
     if (zoneWarningFrames > 0) {
         zoneWarningFrames--;
     } else {
-        const shrinkSpd = 0.75;
-        if (zone.w > targetZone.w) {
-            zone.x = Math.min(targetZone.x, zone.x + shrinkSpd);
-            zone.w = Math.max(targetZone.w, zone.w - shrinkSpd * 2);
-        }
-        if (zone.h > targetZone.h) {
-            zone.y = Math.min(targetZone.y, zone.y + shrinkSpd * (WORLD_H / WORLD_W));
-            zone.h = Math.max(targetZone.h, zone.h - shrinkSpd * 2 * (WORLD_H / WORLD_W));
-        }
+        const shrinkSpd = 1.45;
+        const shrinkSpdY = shrinkSpd * (WORLD_H / WORLD_W);
+        const curR = zone.x + zone.w;
+        const curB = zone.y + zone.h;
+        const tgtR = targetZone.x + targetZone.w;
+        const tgtB = targetZone.y + targetZone.h;
+
+        if (zone.x < targetZone.x) zone.x = Math.min(targetZone.x, zone.x + shrinkSpd);
+        else if (zone.x > targetZone.x) zone.x = Math.max(targetZone.x, zone.x - shrinkSpd);
+
+        if (zone.y < targetZone.y) zone.y = Math.min(targetZone.y, zone.y + shrinkSpdY);
+        else if (zone.y > targetZone.y) zone.y = Math.max(targetZone.y, zone.y - shrinkSpdY);
+
+        const nextR = curR > tgtR ? Math.max(tgtR, curR - shrinkSpd) : Math.min(tgtR, curR + shrinkSpd);
+        const nextB = curB > tgtB ? Math.max(tgtB, curB - shrinkSpdY) : Math.min(tgtB, curB + shrinkSpdY);
+        zone.w = Math.max(200, nextR - zone.x);
+        zone.h = Math.max(150, nextB - zone.y);
+
         const prevWallLen = walls.length;
         walls = walls.filter(w =>
             w.x + w.w > zone.x && w.x < zone.x + zone.w &&
@@ -2340,7 +2392,9 @@ function drawWorld() {
     });
 
     bullets.forEach(b => {
-        const alpha = Math.max(0.38, Math.min(1, b.distLeft / 120));
+        const isMyBullet = (b.ownerId === myId);
+        const ownerMult = isMyBullet ? 0.48 : 1.0;
+        const alpha = Math.max(0.38, Math.min(1, b.distLeft / 120)) * ownerMult;
         ctx.save();
         if (b.trail && b.trail.length > 1) {
             const totalSegs = b.trail.length;
@@ -2446,7 +2500,7 @@ function gameLoop() {
             const statePacket = {
                 type: 'state',
                 players: sanitizePlayersForNet(false),
-                bullets: bullets.map(b => ({ x: Math.round(b.x), y: Math.round(b.y), color: b.color, distLeft: Math.round(b.distLeft), trail: b.trail })),
+                bullets: bullets.map(b => ({ ownerId: b.ownerId, x: Math.round(b.x), y: Math.round(b.y), color: b.color, distLeft: Math.round(b.distLeft), trail: b.trail })),
                 zone: zone,
                 targetZone: targetZone,
                 zoneWarningFrames: zoneWarningFrames,
