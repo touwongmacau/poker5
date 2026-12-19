@@ -66,93 +66,77 @@
   .live-room-item:hover { border-color: #fde047; }
   .game-badge-p { background: #f59e0b; color: #111; font-size: 0.72rem; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
   .game-badge-t { background: #38bdf8; color: #082f49; font-size: 0.72rem; font-weight: 900; padding: 2px 6px; border-radius: 6px; }
-  #wx-mask {
-    display: none; position: fixed; inset: 0; background: rgba(5, 10, 15, 0.95);
-    z-index: 99999; flex-direction: column; justify-content: center; align-items: center;
-    padding: 24px; text-align: center; backdrop-filter: blur(6px);
+
+  #ios-lock-screen {
+    position: fixed; inset: 0; background: #000000; z-index: 99999;
+    display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 22px; text-align: center;
   }
-  .wx-arrow-box {
-    position: fixed; top: 14px; right: 16px; display: flex; flex-direction: column;
-    align-items: flex-end; gap: 6px; animation: wxBounce 1.2s infinite;
+  .ios-lock-card {
+    background: #111827; border: 2px solid #38bdf8; border-radius: 18px; padding: 20px 16px;
+    width: 100%; max-width: 360px; box-shadow: 0 10px 30px rgba(0,0,0,0.95);
   }
-  .wx-arrow { font-size: 32px; color: #facc15; line-height: 1; font-weight: bold; }
-  .wx-tag {
-    background: #eab308; color: #0f172a; font-weight: bold; font-size: 14px;
-    padding: 6px 14px; border-radius: 10px; box-shadow: 0 4px 12px rgba(234, 179, 8, 0.4);
+  .safari-guide {
+    margin: 14px 0; background: #1c222d; border-radius: 12px; padding: 10px 12px;
+    border: 1px solid #334155; display: flex; flex-direction: column; align-items: center; gap: 8px;
   }
-  @keyframes wxBounce { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
-  .wx-card {
-    background: #0d3b26; border: 2px solid #eab308; border-radius: 18px;
-    padding: 26px 22px; max-width: 340px; width: 100%; color: #f8fafc;
-    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.85);
+  .safari-url {
+    width: 100%; background: #2c3340; border-radius: 8px; padding: 5px 8px;
+    font-size: 12px; color: #cbd5e1; text-align: center; font-family: monospace;
   }
-  .wx-title { font-size: 20px; font-weight: bold; color: #facc15; margin-bottom: 12px; }
-  .wx-desc { font-size: 14px; color: #cbd5e1; line-height: 1.6; margin-bottom: 16px; }
-  .wx-steps {
-    background: rgba(0, 0, 0, 0.35); border-radius: 12px; padding: 12px 14px;
-    font-size: 14px; line-height: 1.8; color: #fff; font-weight: bold; margin-bottom: 14px;
+  .safari-icons {
+    width: 100%; display: flex; justify-content: space-around; align-items: center;
+    color: #94a3b8; font-size: 16px; padding-top: 2px;
   }
-  .wx-note { font-size: 12px; color: #94a3b8; }
-  /* iPhone Safari 轉入後彈出加入主畫面全屏教學 */
-  #ios-tip {
-    display: none; position: fixed; bottom: 86px; left: 50%; transform: translateX(-50%);
-    width: 92%; max-width: 340px; background: rgba(15, 23, 42, 0.98);
-    border: 2px solid #38bdf8; color: #e2e8f0; padding: 14px 16px; border-radius: 14px;
-    font-size: 13px; line-height: 1.55; z-index: 9000; box-shadow: 0 12px 35px rgba(0,0,0,0.95);
+  .share-circle {
+    display: inline-flex; justify-content: center; align-items: center;
+    width: 34px; height: 34px; border-radius: 50%; border: 2.5px solid #ff2a55;
+    color: #fff; box-shadow: 0 0 12px #ff2a55; animation: pulseRing 1.4s infinite;
   }
-  .safari-guide { margin: 8px 0; background: #1c222d; border-radius: 12px; padding: 8px 12px; border: 1px solid #334155; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  .safari-url { width: 100%; background: #2c3340; border-radius: 8px; padding: 4px 8px; font-size: 11px; color: #cbd5e1; text-align: center; font-family: monospace; }
-  .safari-icons { width: 100%; display: flex; justify-content: space-around; align-items: center; color: #94a3b8; font-size: 14px; padding-top: 2px; }
-  .share-circle { display: inline-flex; justify-content: center; align-items: center; width: 30px; height: 30px; border-radius: 50%; border: 2.5px solid #ff2a55; color: #fff; box-shadow: 0 0 10px #ff2a55; animation: pulseRing 1.4s infinite; }
-  @keyframes pulseRing { 0% { transform: scale(0.95); } 50% { transform: scale(1.08); } 100% { transform: scale(0.95); } }
+  @keyframes pulseRing {
+    0% { transform: scale(0.94); box-shadow: 0 0 5px #ff2a55; }
+    50% { transform: scale(1.08); box-shadow: 0 0 16px #ff2a55; }
+    100% { transform: scale(0.94); box-shadow: 0 0 5px #ff2a55; }
+  }
 </style>
 </head>
 <body>
-<div id="wx-mask">
-  <div class="wx-arrow-box">
-    <div class="wx-arrow">↗</div>
-    <div class="wx-tag">點擊右上角「...」</div>
-  </div>
-  <div class="wx-card">
-    <div class="wx-title">⚠️ 請用手機瀏覽器打開</div>
-    <div class="wx-desc">為避免微信內建網頁切出覆訊息時斷線，本平台必須使用手機瀏覽器遊玩：</div>
-    <div class="wx-steps">
-      1. 點擊右上角「...」<br>
-      2. 選擇「在瀏覽器中打開」（Safari / Chrome）
+<div id="ios-lock-screen" class="hidden">
+  <div id="ios-wx-step" class="ios-lock-card hidden">
+    <div style="position:fixed; top:12px; right:20px; font-size:2.2rem; color:#fde047; font-weight:bold;">↗</div>
+    <div style="position:fixed; top:54px; right:14px; background:#f59e0b; color:#111; padding:5px 11px; border-radius:8px; font-weight:900; font-size:0.85rem;">點擊右上角「...」</div>
+    <div style="font-size:1.25rem; font-weight:900; color:#fde047; margin-bottom:8px;">⚠️ 第一步：先轉用 Safari 打開</div>
+    <div style="font-size:0.86rem; color:#e2e8f0; line-height:1.65; text-align:left; background:rgba(0,0,0,0.4); padding:12px; border-radius:10px;">
+      微信內建瀏覽器無法儲存主畫面全屏 App，請先完成以下兩步：<br><br>
+      1. 點擊右上角 <b>「...」</b> 選單<br>
+      2. 點選 <b>「在 Safari 中打開」</b><br>
+      3. 跳轉至 Safari 後即可加入主畫面！
     </div>
-    <div class="wx-note">（跳轉後會自動保留房號，無需重新輸入）</div>
+  </div>
+
+  <div id="ios-safari-step" class="ios-lock-card hidden">
+    <div style="font-size:1.25rem; font-weight:900; color:#fde047; margin-bottom:6px;">📱 請先將本網站加入主畫面</div>
+    <div style="font-size:0.84rem; color:#cbd5e1; line-height:1.5;">為確保《坦克大戰》與《Poker5》100% 無邊框全屏運作，iPhone 必須儲存至主畫面後打開：</div>
+    <div class="safari-guide">
+      <div class="safari-url">touwongmacau.github.io</div>
+      <div class="safari-icons">
+        <span>‹</span>
+        <span>›</span>
+        <span class="share-circle">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+        </span>
+        <span>📖</span>
+        <span>❐</span>
+      </div>
+    </div>
+    <div style="text-align:left; font-size:0.88rem; color:#f8fafc; line-height:1.7; background:rgba(0,0,0,0.4); padding:10px 12px; border-radius:10px;">
+      1. 點擊下方紅圈 <b>分享鍵 (⬆️)</b><br>
+      2. 往下拉點選 <b>「加入主畫面」</b><br>
+      3. 回到手機桌面點擊 <b>「以李會友」</b> 圖示打開！
+    </div>
   </div>
 </div>
 
-<div id="ios-tip" onclick="this.style.display='none'">
-  📱 <b>建議先加入主畫面（100% 全屏無網址列）：</b>
-  <div class="safari-guide">
-    <div class="safari-url">touwongmacau.github.io</div>
-    <div class="safari-icons">
-      <span>‹</span><span>›</span>
-      <span class="share-circle"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></span>
-      <span>📖</span><span>❐</span>
-    </div>
-  </div>
-  1. 點擊正下方紅圈 <b>分享鍵 (⬆️)</b><br>
-  2. 往下拉選 <b>「加入主畫面」</b><br>
-  3. 從桌面圖示打開即變無邊框全屏遊戲平台！<br>
-  <div style="color:#38bdf8; font-weight:bold; text-align:center; margin-top:6px;">[ 已了解 / 暫不加入，點擊關閉 ]</div>
-</div>
-
-<script>
-(function checkEnv() {
-  const isWX = /MicroMessenger/i.test(navigator.userAgent);
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isStandalone = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
-  if (isWX) {
-    document.getElementById('wx-mask').style.display = 'flex';
-  } else if (isIOS && !isStandalone) {
-    document.getElementById('ios-tip').style.display = 'block';
-  }
-})();
-</script>
-<div class="container">
+<div id="main-platform" class="container">
   <div class="header">
     <h1>🎮 以李會友 遊戲平台</h1>
     <p>好友即時連線對戰 · 頭像暱稱全平台通用</p>
@@ -188,7 +172,7 @@
       <div class="game-icon">🚀</div>
       <div class="game-info">
         <div class="game-title">坦克大戰 <span class="tag tag-landscape">📱 橫屏雙搖桿</span></div>
-        <div class="game-desc">1～4人霓虹迷宮坦克亂鬥！4位數房號開房、子彈反彈、淘汰縮圈、戰績統計與完整複盤。</div>
+        <div class="game-desc">1～4人霓虹迷宮坦克亂鬥！4位數房號密碼開房、實體碰撞、中途觀戰、戰績統計與完整複盤。</div>
       </div>
       <div class="go-arrow">❯</div>
     </a>
@@ -204,6 +188,20 @@
 </div>
 
 <script>
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
+const isWeChat = /micromessenger/i.test(navigator.userAgent);
+
+if (isIOS && !isStandalone) {
+  document.getElementById('ios-lock-screen').classList.remove('hidden');
+  document.getElementById('main-platform').classList.add('hidden');
+  if (isWeChat) {
+    document.getElementById('ios-wx-step').classList.remove('hidden');
+  } else {
+    document.getElementById('ios-safari-step').classList.remove('hidden');
+  }
+}
+
 const mqttScript = document.createElement('script');
 mqttScript.src = 'https://unpkg.' + 'com/mqtt@5.10.1/dist/mqtt.min.js';
 document.head.appendChild(mqttScript);
@@ -257,7 +255,7 @@ updatePreview();
 function saveGlobalName() { localStorage.setItem('pk5_name', nameInp.value.trim()); }
 
 function handleAvatarUpload(e) {
-  const file = e.target.files.item(0);
+  const file = e.target.files[0];
   if (!file) return;
   const reader = new FileReader();
   reader.onload = function(ev) {
@@ -288,6 +286,7 @@ function clearAvatar() {
 
 const liveRooms = new Map();
 function startPlatformLobby() {
+  if (isIOS && !isStandalone) return;
   if (typeof mqtt === 'undefined') { setTimeout(startPlatformLobby, 200); return; }
   const client = mqtt.connect('wss://broker.' + 'emqx.io:8084/mqtt', {
     clientId: 'plat_' + Math.random().toString(36).slice(2, 9),
@@ -335,7 +334,7 @@ function renderPlatformRooms() {
     const badge = isTank ? '<span class="game-badge-t">🚀 坦克大戰</span>' : '<span class="game-badge-p">🃏 Poker5</span>';
     const maxP = isTank ? 4 : 6;
     const lock = r.hasPwd ? '🔒' : '🔓';
-    const statusText = r.phase === 'waiting' ? '等待中' : (r.phase === 'gameover' ? '結算中' : (isTank ? '激戰中' : '遊戲中(可觀戰)'));
+    const statusText = r.phase === 'waiting' ? '等待中' : (r.phase === 'gameover' ? '結算中' : '激戰中(可觀戰)');
     return '<div class="live-room-item" onclick="enterGameRoom(\'' + r.gameType + '\',\'' + r.code + '\')">' +
       '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' + badge +
       '<strong>' + lock + ' ' + r.code + '</strong> <span style="color:#fde68a; font-size:0.8rem;">(' + r.hostName + ')</span></div>' +
@@ -348,3 +347,4 @@ setInterval(renderPlatformRooms, 4000);
 </script>
 </body>
 </html>
+

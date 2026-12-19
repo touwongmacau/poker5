@@ -36,7 +36,6 @@
   .table-watermark { text-align: center; line-height: 1.25; pointer-events: none; }
   .wm-line1 { font-size: 1.05rem; font-weight: 900; color: rgba(253,224,71,0.42); letter-spacing: 3px; text-shadow: 0 1px 2px rgba(0,0,0,0.5); }
   .wm-line2 { font-size: 0.85rem; font-weight: 800; color: rgba(255,255,255,0.35); letter-spacing: 2px; }
-
   .center-hub-wrap { position: absolute; inset: 85px 28px 105px 28px; display: flex; justify-content: center; align-items: center; z-index: 38; pointer-events: none; }
   .center-hub-card { pointer-events: auto; background: rgba(12, 34, 22, 0.95); border: 2px solid #fde047; border-radius: 15px; padding: 10px 11px; width: 100%; max-width: 248px; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.88); backdrop-filter: blur(5px); }
   .center-hub-card.anim-enter { animation: hubPop 0.2s ease-out; }
@@ -101,7 +100,8 @@
   .card.r4-picked { transform: translateY(-5px); border: 2px solid #fbbf24; box-shadow: 0 3px 6px rgba(251,191,36,0.55); }
   .seat-pos-0 .card.r4-picked { transform: translateY(-7px); border: 3px solid #fbbf24; }
   .card.r4-discarded { opacity: 0.42; transform: scale(0.88) translateY(3px); }
-  .card.public-tag::after { content: "明"; position: absolute; top: 1px; right: 1px; font-size: 0.52rem; background: #ef4444; color: #fff; padding: 0 2px; border-radius: 2px; }
+  .card.public-tag::before { content: "明"; position: absolute; top: 1px; left: 1px; font-size: 0.5rem; background: #ef4444; color: #fff; padding: 0 2px; border-radius: 2px; line-height: 1.15; }
+  .card.public-tag::after { content: "明"; position: absolute; bottom: 1px; left: 1px; font-size: 0.5rem; background: #ef4444; color: #fff; padding: 0 2px; border-radius: 2px; line-height: 1.15; }
 
   @keyframes dealFly { 0% { opacity: 0; transform: translateY(-35px) rotate(-18deg) scale(0.6); } 100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); } }
   .card.deal-anim { animation: dealFly 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
@@ -132,14 +132,6 @@
   .rules-text { text-align: left; font-size: 0.85rem; line-height: 1.5; color: #e5e7eb; }
   .rules-text h4 { color: #fbbf24; margin: 10px 0 4px 0; font-size: 0.92rem; }
 
-  #portrait-warning {
-    display: none; position: fixed; inset: 0; background: #050a0f; z-index: 9998;
-    flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 24px; color: #f8fafc;
-  }
-  @media screen and (orientation: landscape) and (max-height: 550px) {
-    #portrait-warning { display: flex; }
-  }
-
   @media (min-width: 620px) {
     .poker-table-wrap { max-width: 720px; height: 600px; }
     .poker-felt { inset: 54px 48px 82px 48px; }
@@ -159,6 +151,7 @@
 </style>
 </head>
 <body>
+
 <div id="portrait-warning">
   <div style="font-size:44px; margin-bottom:12px;">📱</div>
   <h2 style="color:#fde047; font-size:20px; margin-bottom:8px;">請將手機打直遊玩</h2>
@@ -519,8 +512,9 @@ function initLobby() {
     keepalive: 30
   });
   client.on('connect', () => {
-    document.getElementById('conn-status').innerText = '已連上遊戲大廳';
+    document.getElementById('conn-status').innerText = '已連上全平台遊戲大廳';
     client.subscribe(TOPIC_PREFIX + 'lobby/+');
+    client.subscribe('touwongmacau/tank/lobby/+');
     const urlParams = new URLSearchParams(window.location.search);
     const inviteRoom = urlParams.get('room');
     if (inviteRoom && /^\d{4}$/.test(inviteRoom) && !roomCode && !state) {
@@ -541,10 +535,13 @@ function initLobby() {
   client.on('message', (topic, payload) => {
     try {
       const data = JSON.parse(payload.toString());
-      if (topic.startsWith(TOPIC_PREFIX + 'lobby/')) {
-        const code = topic.split('/').pop();
-        if (data.closed) delete activeRooms[code];
-        else activeRooms[code] = { ...data, ts: Date.now() };
+      if (topic.startsWith(TOPIC_PREFIX + 'lobby/') || topic.startsWith('touwongmacau/tank/lobby/')) {
+        const parts = topic.split('/');
+        const gameType = parts[1];
+        const code = parts[3];
+        const key = gameType + '_' + code;
+        if (data.closed) delete activeRooms[key];
+        else activeRooms[key] = { ...data, gameType, code, ts: Date.now() };
         renderRoomList();
         return;
       }
@@ -601,26 +598,36 @@ setInterval(() => {
   }
 }, 3000);
 
-
 function renderRoomList() {
   const listEl = document.getElementById('room-list');
   if (!listEl) return;
-  const codes = Object.keys(activeRooms);
-  if (codes.length === 0) {
+  const keys = Object.keys(activeRooms);
+  if (keys.length === 0) {
     listEl.innerHTML = '<div style="color:#9ca3af;">暫時未有開放房間，你可以直接建立新房間！</div>';
     return;
   }
-  listEl.innerHTML = codes.map(code => {
-    const r = activeRooms[code];
+  listEl.innerHTML = keys.map(key => {
+    const r = activeRooms[key];
+    const isTank = r.gameType === 'tank';
+    const badge = isTank
+      ? '<span style="background:#38bdf8; color:#082f49; font-size:0.72rem; font-weight:900; padding:1px 5px; border-radius:4px; margin-right:4px;">🚀坦克</span>'
+      : '<span style="background:#f59e0b; color:#111; font-size:0.72rem; font-weight:900; padding:1px 5px; border-radius:4px; margin-right:4px;">🃏Poker5</span>';
+    const maxP = isTank ? 4 : 6;
     const lock = r.hasPwd ? '🔒' : '🔓';
     const statusText = r.phase === 'waiting' ? '等待中' : (r.phase === 'gameover' ? '結算中' : '遊戲中(可觀戰)');
-    return '<div class="room-card" onclick="quickJoin(\'' + code + '\',' + r.hasPwd + ')">' +
-      '<div><strong>' + lock + ' 房號 ' + code + '</strong> <span style="font-size:0.8rem; color:#fcd34d;">(' + r.hostName + ')</span></div>' +
-      '<div style="font-size:0.8rem;">' + r.count + '/6人 · ' + statusText + '</div></div>';
+    return '<div class="room-card" onclick="quickJoin(\'' + r.gameType + '\',\'' + r.code + '\',' + r.hasPwd + ')">' +
+      '<div>' + badge + '<strong>' + lock + ' ' + r.code + '</strong> <span style="font-size:0.8rem; color:#fcd34d;">(' + r.hostName + ')</span></div>' +
+      '<div style="font-size:0.8rem;">' + r.count + '/' + maxP + '人 · ' + statusText + '</div></div>';
   }).join('');
 }
 
-function quickJoin(code, hasPwd) {
+function quickJoin(gameType, code, hasPwd) {
+  const rawName = document.getElementById('player-name').value.trim();
+  localStorage.setItem('pk5_name', rawName);
+  if (gameType === 'tank') {
+    location.href = 'tank.html?room=' + code;
+    return;
+  }
   document.getElementById('room-id-input').value = code;
   if (!hasPwd) {
     document.getElementById('join-pwd-input').value = '';
