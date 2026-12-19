@@ -41,7 +41,7 @@
   .game-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
   .game-card {
     display: flex; align-items: center; gap: 13px; padding: 15px 14px; border-radius: 16px;
-    text-decoration: none; color: #fff; transition: transform 0.18s;
+    color: #fff; transition: transform 0.18s; cursor: pointer;
     border: 2px solid rgba(255,255,255,0.18); position: relative;
   }
   .game-card:active { transform: scale(0.98); }
@@ -119,13 +119,11 @@
     <div class="safari-guide">
       <div class="safari-url">touwongmacau.github.io</div>
       <div class="safari-icons">
-        <span>‹</span>
-        <span>›</span>
+        <span>‹</span><span>›</span>
         <span class="share-circle">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
         </span>
-        <span>📖</span>
-        <span>❐</span>
+        <span>📖</span><span>❐</span>
       </div>
     </div>
     <div style="text-align:left; font-size:0.88rem; color:#f8fafc; line-height:1.7; background:rgba(0,0,0,0.4); padding:10px 12px; border-radius:10px;">
@@ -159,23 +157,23 @@
   </div>
 
   <div class="game-grid">
-    <a href="poker5.html" class="game-card card-poker" onclick="saveGlobalName()">
+    <div class="game-card card-poker" onclick="openGamePage('poker5.html')">
       <div class="game-icon">🃏</div>
       <div class="game-info">
         <div class="game-title">以李會友 Poker5 <span class="tag tag-portrait">📱 直屏單手</span></div>
         <div class="game-desc">2～6人心理博弈撲克！五局制（鬥大細、十點半、三公、廿一點、鬥牛/德州），支援 AI 陪玩。</div>
       </div>
       <div class="go-arrow">❯</div>
-    </a>
+    </div>
 
-    <a href="tank.html" class="game-card card-tank" onclick="saveGlobalName()">
+    <div class="game-card card-tank" onclick="openGamePage('tank.html')">
       <div class="game-icon">🚀</div>
       <div class="game-info">
         <div class="game-title">坦克大戰 <span class="tag tag-landscape">📱 橫屏雙搖桿</span></div>
         <div class="game-desc">1～4人霓虹迷宮坦克亂鬥！4位數房號密碼開房、實體碰撞、中途觀戰、戰績統計與完整複盤。</div>
       </div>
       <div class="go-arrow">❯</div>
-    </a>
+    </div>
   </div>
 
   <div class="box-panel" style="margin-bottom:0;">
@@ -186,7 +184,6 @@
     <div id="all-rooms-list" style="font-size:0.84rem; color:#cbd5e1;">正在搜尋所有遊戲房間...</div>
   </div>
 </div>
-
 <script>
 const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isStandalone = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
@@ -202,9 +199,21 @@ if (isIOS && !isStandalone) {
   }
 }
 
-const mqttScript = document.createElement('script');
-mqttScript.src = 'https://unpkg.' + 'com/mqtt@5.10.1/dist/mqtt.min.js';
-document.head.appendChild(mqttScript);
+(function loadMqttWithFallback() {
+  const urls = Array.of(
+    'https://unpkg.' + 'com/mqtt@5.10.1/dist/mqtt.min.js',
+    'https://cdn.jsdelivr.' + 'net/npm/mqtt@5.10.1/dist/mqtt.min.js'
+  );
+  let idx = 0;
+  function tryNext() {
+    if (typeof mqtt !== 'undefined' || idx >= urls.length) return;
+    const s = document.createElement('script');
+    s.src = urls.at(idx++);
+    s.onerror = tryNext;
+    document.head.appendChild(s);
+  }
+  tryNext();
+})();
 
 (function buildAppIcon() {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
@@ -253,6 +262,11 @@ function updatePreview() { document.getElementById('avatar-preview').src = myAva
 updatePreview();
 
 function saveGlobalName() { localStorage.setItem('pk5_name', nameInp.value.trim()); }
+
+function openGamePage(url) {
+  saveGlobalName();
+  window.location.assign(url);
+}
 
 function handleAvatarUpload(e) {
   const file = e.target.files[0];
@@ -314,7 +328,7 @@ function startPlatformLobby() {
 function enterGameRoom(gameType, code) {
   saveGlobalName();
   const page = gameType === 'tank' ? 'tank.html' : 'poker5.html';
-  location.href = page + '?room=' + code;
+  window.location.assign(page + '?room=' + code);
 }
 
 function renderPlatformRooms() {
@@ -347,4 +361,3 @@ setInterval(renderPlatformRooms, 4000);
 </script>
 </body>
 </html>
-

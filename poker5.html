@@ -13,6 +13,23 @@
   :root { --bg: #0b2919; }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: #fff; padding: 8px 8px 85px 8px; display: flex; flex-direction: column; min-height: 100vh; overflow-x: hidden; }
+  #portrait-warning {
+    display: none !important; position: fixed; inset: 0; background: #071910; z-index: 9998;
+    flex-direction: column; justify-content: center; align-items: center; text-align: center; padding: 24px;
+  }
+  @media screen and (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+    #portrait-warning { display: flex !important; }
+  }
+  .share-circle {
+    display: inline-flex; justify-content: center; align-items: center;
+    width: 32px; height: 32px; border-radius: 50%; border: 2.5px solid #ff2a55;
+    color: #fff; box-shadow: 0 0 12px #ff2a55; animation: pulseRing 1.4s infinite;
+  }
+  @keyframes pulseRing {
+    0% { transform: scale(0.94); box-shadow: 0 0 5px #ff2a55; }
+    50% { transform: scale(1.08); box-shadow: 0 0 16px #ff2a55; }
+    100% { transform: scale(0.94); box-shadow: 0 0 5px #ff2a55; }
+  }
   .box { background: rgba(0,0,0,0.42); border-radius: 12px; padding: 12px; margin-bottom: 8px; border: 1px solid rgba(255,255,255,0.15); }
   h2, h3 { margin: 0 0 8px 0; font-size: 1.1rem; }
   input, button { width: 100%; padding: 10px; border-radius: 8px; border: none; font-size: 0.96rem; margin-bottom: 7px; }
@@ -77,88 +94,13 @@
   .seat-pos-0 .seat-name { max-width: 140px; font-size: 0.86rem; }
   .seat-score { font-size: 0.7rem; color: #fca5a5; font-weight: bold; }
 
-  .chat-bubble { position: absolute; background: #fff; color: #111; padding: 5px 12px; border-radius: 14px; font-size: 0.95rem; font-weight: 900; white-space: nowrap; box-shadow: 0 4px 12px rgba(0,0,0,0.7); border: 2px solid #f59e0b; z-index: 30; animation: popIn 0.2s ease-out; pointer-events: none; }
-  .seat-pos-0 .chat-bubble, .seat-pos-1 .chat-bubble, .seat-pos-2 .chat-bubble { left: 6px; top: -34px; }
-  .seat-pos-4 .chat-bubble, .seat-pos-5 .chat-bubble { right: 6px; top: -34px; }
-  .seat-pos-3 .chat-bubble { left: 50%; transform: translateX(-50%); bottom: -34px; }
-
-  @keyframes floatPenalty { 0% { opacity: 1; transform: translateY(0) scale(0.85); } 40% { opacity: 1; transform: translateY(-18px) scale(1.2); } 100% { opacity: 0; transform: translateY(-34px) scale(1); } }
-  .penalty-float { position: absolute; top: -20px; right: -4px; color: #ff4d4f; font-weight: 900; font-size: 1.05rem; text-shadow: 0 1px 4px #000, 0 0 6px #000; z-index: 35; pointer-events: none; white-space: nowrap; animation: floatPenalty 2.4s ease-out forwards; }
-  .cards-row { display: flex; gap: 3px; justify-content: center; margin-top: 5px; flex-wrap: nowrap; }
-  .cards-row.seat-fan .card { margin-left: -13px; box-shadow: -2px 2px 5px rgba(0,0,0,0.65); }
-  .cards-row.seat-fan .card:first-child { margin-left: 0; }
-  @media (min-width: 620px) { .cards-row.seat-fan .card { margin-left: 0; } }
-  .seat-pos-0 .cards-row { gap: 6px; margin-top: 6px; }
-  .card { width: 35px; height: 50px; background: #fff; color: #111; border-radius: 5px; display: flex; flex-direction: column; justify-content: center; align-items: center; font-weight: 900; font-size: 0.85rem; line-height: 1.05; position: relative; box-shadow: 0 2px 5px rgba(0,0,0,0.55); user-select: none; transition: transform 0.2s, opacity 0.2s; }
-  .seat-pos-0 .card { width: 54px; height: 76px; font-size: 1.15rem; border-radius: 6px; }
-  .card.mini-card { width: 44px; height: 62px; font-size: 0.92rem; border-radius: 5px; flex-shrink: 0; }
-  .cards-row.overlap .card.mini-card { margin-left: -15px; box-shadow: -2px 2px 5px rgba(0,0,0,0.45); }
-  .cards-row.overlap .card.mini-card:first-child { margin-left: 0; }
-  .card.red { color: #dc2626; }
-  .card.back { background: repeating-linear-gradient(45deg, #1e3a8a, #1e3a8a 4px, #1d4ed8 4px, #1d4ed8 8px); color: transparent; border: 1.5px solid #fff; }
-  .card.selected { transform: translateY(-8px); border: 3px solid #f59e0b; }
-  .card.r4-picked { transform: translateY(-5px); border: 2px solid #fbbf24; box-shadow: 0 3px 6px rgba(251,191,36,0.55); }
-  .seat-pos-0 .card.r4-picked { transform: translateY(-7px); border: 3px solid #fbbf24; }
-  .card.r4-discarded { opacity: 0.42; transform: scale(0.88) translateY(3px); }
-  .card.public-tag::before { content: "明"; position: absolute; top: 1px; left: 1px; font-size: 0.5rem; background: #ef4444; color: #fff; padding: 0 2px; border-radius: 2px; line-height: 1.15; }
-  .card.public-tag::after { content: "明"; position: absolute; bottom: 1px; left: 1px; font-size: 0.5rem; background: #ef4444; color: #fff; padding: 0 2px; border-radius: 2px; line-height: 1.15; }
-
-  @keyframes dealFly { 0% { opacity: 0; transform: translateY(-35px) rotate(-18deg) scale(0.6); } 100% { opacity: 1; transform: translateY(0) rotate(0deg) scale(1); } }
-  .card.deal-anim { animation: dealFly 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
-  @keyframes slamCard { 0% { opacity: 0; transform: scale(1.65) translateY(-24px); } 65% { opacity: 1; transform: scale(0.94) translateY(3px); } 100% { opacity: 1; transform: scale(1) translateY(0); } }
-  .slam-anim { animation: slamCard 0.38s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards; }
-  @keyframes popIn { 0% { opacity: 0; transform: scale(0.75); } 100% { opacity: 1; transform: scale(1); } }
-
-  .quick-chat-bar { display: flex; gap: 5px; overflow-x: auto; padding-bottom: 5px; margin-bottom: 5px; }
-  .quick-btn { width: auto; padding: 5px 10px; font-size: 0.8rem; margin: 0; background: rgba(255,255,255,0.14); color: #fff; border: 1px solid rgba(255,255,255,0.25); border-radius: 14px; white-space: nowrap; flex-shrink: 0; }
-  .quick-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-  .badge { font-size: 0.66rem; padding: 1px 4px; border-radius: 3px; background: #10b981; color: #000; margin-left: 2px; }
-  .badge.turn { background: #f59e0b; }
-  .badge.wait { background: #6b7280; color: #fff; }
-  .badge.offline { background: #ef4444; color: #fff; }
-  .my-hint { margin-top: 4px; font-size: 0.84rem; color: #6ee7b7; font-weight: bold; text-align: center; }
-  .log { font-size: 0.78rem; color: #d1fae5; max-height: 98px; overflow-y: auto; line-height: 1.4; padding: 8px 10px; }
-  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .spec-bar { font-size: 0.8rem; color: #fde68a; background: rgba(245,158,11,0.18); padding: 6px 8px; border-radius: 8px; margin-bottom: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-  .room-card { display: flex; justify-content: space-between; align-items: center; background: rgba(255,255,255,0.1); padding: 10px 12px; border-radius: 8px; margin-bottom: 6px; cursor: pointer; border: 1px solid rgba(255,255,255,0.15); }
-  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.88); display: flex; justify-content: center; align-items: center; z-index: 999; padding: 10px; }
-  .modal-card { background: #14452b; border: 3px solid #f59e0b; border-radius: 16px; padding: 16px 12px; width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.85); animation: popIn 0.25s ease-out; }
-  .mult-pill { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.82rem; font-weight: 900; margin-bottom: 6px; background: #f59e0b; color: #111; }
-  .vs-arena { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin: 8px 0; }
-  .vs-side { flex: 1; background: rgba(0,0,0,0.38); border-radius: 10px; padding: 8px 4px; border: 1px solid rgba(255,255,255,0.15); min-height: 132px; display: flex; flex-direction: column; justify-content: center; align-items: center; overflow: hidden; }
-  .vs-badge { font-size: 1.35rem; font-weight: 900; color: #f59e0b; text-shadow: 0 2px 6px rgba(0,0,0,0.9); flex-shrink: 0; animation: slamCard 0.3s ease-out; }
-  .res-win { font-size: 1.45rem; font-weight: 900; color: #fde047; margin: 6px 0 2px 0; }
-  .res-lose { font-size: 1.2rem; font-weight: 800; color: #fca5a5; margin: 0 0 6px 0; }
-  .rules-text { text-align: left; font-size: 0.85rem; line-height: 1.5; color: #e5e7eb; }
-  .rules-text h4 { color: #fbbf24; margin: 10px 0 4px 0; font-size: 0.92rem; }
-
-  @media (min-width: 620px) {
-    .poker-table-wrap { max-width: 720px; height: 600px; }
-    .poker-felt { inset: 54px 48px 82px 48px; }
-    .center-hub-card { max-width: 310px; padding: 14px; }
-    .wm-line1 { font-size: 1.45rem; }
-    .wm-line2 { font-size: 1.1rem; }
-    .seat-node { width: 175px; }
-    .seat-pos-0 { width: 380px; }
-    .seat-pos-3 { width: 190px; }
-    .seat-name { max-width: 120px; font-size: 0.9rem; }
-    .card { width: 48px; height: 68px; font-size: 1.15rem; border-radius: 6px; }
-    .seat-pos-0 .card { width: 66px; height: 92px; font-size: 1.45rem; border-radius: 8px; }
-    .card.mini-card { width: 54px; height: 76px; font-size: 1.1rem; }
-    .cards-row.overlap .card.mini-card { margin-left: -12px; }
-    .chat-bubble { font-size: 1.1rem; padding: 6px 14px; top: -40px; }
-  }
-</style>
-</head>
-<body>
-
-<div id="portrait-warning">
+<div id="portrait-warning" style="display:none;">
   <div style="font-size:44px; margin-bottom:12px;">📱</div>
   <h2 style="color:#fde047; font-size:20px; margin-bottom:8px;">請將手機打直遊玩</h2>
   <p style="color:#94a3b8; font-size:14px;">Poker5 為直屏單手設計，請豎起手機繼續</p>
 </div>
 
-<div id="wx-guide" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:9999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
+<div id="wx-guide" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.94); z-index:99999; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center;">
   <div style="position:fixed; top:14px; right:20px; font-size:2.2rem; color:#fde047; font-weight:bold;">↗</div>
   <div style="position:fixed; top:56px; right:16px; background:#f59e0b; color:#111; padding:6px 12px; border-radius:8px; font-weight:bold; font-size:0.9rem;">點擊右上角「...」</div>
   <div style="background:#14452b; border:2px solid #f59e0b; border-radius:16px; padding:24px 18px; max-width:340px;">
@@ -172,11 +114,32 @@
   </div>
 </div>
 
+<div id="ios-pwa-modal" class="hidden" style="position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:99990; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; text-align:center;">
+  <div style="background:#111827; border:2px solid #f59e0b; border-radius:18px; padding:20px 16px; width:100%; max-width:360px; box-shadow:0 10px 30px rgba(0,0,0,0.95);">
+    <div style="font-size:1.2rem; font-weight:900; color:#fde047; margin-bottom:6px;">📱 建議先存至主畫面（全屏無遮擋）</div>
+    <div style="font-size:0.82rem; color:#cbd5e1; line-height:1.5;">已自動將網址鎖定為<b>《以李會友 遊戲平台》</b>總入口，存好後從桌面圖示打開即享 100% 全屏：</div>
+    <div style="margin:12px 0; background:#1c222d; border-radius:12px; padding:10px 12px; border:1px solid #334155; display:flex; flex-direction:column; align-items:center; gap:8px;">
+      <div style="width:100%; background:#2c3340; border-radius:8px; padding:5px 8px; font-size:12px; color:#cbd5e1; font-family:monospace;">touwongmacau.github.io/.../index.html</div>
+      <div style="width:100%; display:flex; justify-content:space-around; align-items:center; color:#94a3b8; font-size:16px;">
+        <span>‹</span><span>›</span>
+        <span class="share-circle"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg></span>
+        <span>📖</span><span>❐</span>
+      </div>
+    </div>
+    <div style="text-align:left; font-size:0.85rem; color:#f8fafc; line-height:1.65; background:rgba(0,0,0,0.4); padding:10px 12px; border-radius:10px; margin-bottom:12px;">
+      1. 點擊下方紅圈 <b>分享鍵 (⬆️)</b><br>
+      2. 往下拉點選 <b>「加入主畫面」</b>（將自動存為「以李會友」總平台）<br>
+      3. 若要立即跟朋友開局，可先點下方按鈕直接入房：
+    </div>
+    <button class="success" style="margin:0;" onclick="dismissIosPwaModal()">▶️ 暫時直接遊玩（繼續入房）</button>
+  </div>
+</div>
+
 <div id="lobby-view" class="box">
   <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:4px;">
     <h2 style="margin:0; font-size:1.05rem;">🃏 以李會友 Poker5</h2>
     <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px;">
-      <button class="help-btn" style="margin:0;" onclick="location.href='index.html'">🏠 平台</button>
+      <button class="help-btn" style="margin:0;" onclick="goPlatformHome()">🏠 平台</button>
       <button class="help-btn" style="margin:0;" onclick="changeUid()">🔄 重設</button>
       <button class="help-btn" style="margin:0;" onclick="openRules()">📖 說明</button>
     </div>
@@ -248,6 +211,43 @@
       <button class="help-btn" style="padding:2px 8px; font-size:0.72rem;" onclick="openFullLogs()">🔍 完整複盤</button>
     </div>
     <div class="log" id="game-log" style="padding:0;"></div>
+  </div>
+</div>
+<div id="duel-modal" class="modal-overlay hidden"></div>
+
+<div id="stats-modal" class="modal-overlay hidden" onclick="closeStats()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h3 style="color:#fde047; font-size:1.25rem; margin-bottom:8px;">📊 Poker5 — 本房戰績榜</h3>
+    <div id="stats-list" style="text-align:left; font-size:0.88rem; max-height:55vh; overflow-y:auto;"></div>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <button class="danger" style="flex:1; margin:0;" onclick="resetRoomStats()">🗑️ 清空戰績</button>
+      <button class="secondary" style="flex:2; margin:0;" onclick="closeStats()">關閉戰績</button>
+    </div>
+  </div>
+</div>
+
+<div id="logs-modal" class="modal-overlay hidden" onclick="closeFullLogs()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h3 style="color:#fde047; font-size:1.2rem; margin-bottom:8px;">📜 本鋪 5 局完整戰局複盤</h3>
+    <div id="full-logs-list" style="text-align:left; font-size:0.82rem; line-height:1.55; max-height:62vh; overflow-y:auto; background:rgba(0,0,0,0.35); padding:10px; border-radius:10px;"></div>
+    <button class="secondary" style="margin-top:12px;" onclick="closeFullLogs()">關閉複盤</button>
+  </div>
+</div>
+
+<div id="rules-modal" class="modal-overlay hidden" onclick="closeRules()">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <h3 style="color:#fde047; font-size:1.25rem; margin-bottom:6px;">📖 Poker 5 — 遊戲說明書</h3>
+    <div class="rules-text">
+      <h4>🎯 遊戲目標（五局制 · 越低分越勝）</h4>
+      • 支援 <b>2 至 6 人</b>同桌對戰，每人共發 5 張牌進行 5 小局對決，<b>失分最少者奪冠</b>。
+      <h4>🃏 五局流程與勝負規則</h4>
+      • <b>第 1～3 局（單張鬥大細）</b>：A 最大，2 最小；同點比花色（♠ &gt; ♥ &gt; ♣ &gt; ♦）。每局最大者可指定任意一位對手執行懲罰。<br>
+      • <b>第 4 局（五揀三 · 鬥牛三張）</b>：從 5 張手牌選出 3 張（其餘 2 張作廢）；若 3 張點數總和為 10 的倍數即成「牛」，否則比最大單張。<br>
+      • <b>第 5 局（終局二選一 · 德州加倍）</b>：從最後 2 張手牌挑選 1 張與桌面 4 張明牌組成 5 張牌型比拼（同花順 &gt; 四條 &gt; 葫蘆 &gt; 同花 &gt; 順子 &gt; 三條 &gt; 兩對 &gt; 一對 &gt; 高牌），本局<b>失分雙倍</b>！
+      <h4>💥 幸運轉盤與加倍罰分</h4>
+      • 被點名受罰者觸發幸運轉盤（<b>1/6 機率安全過關</b>，5/6 機率扣 1～3 分，第 5 局乘以 2 倍）；被指定者可按「反彈/加倍」反擊！
+    </div>
+    <button class="success" style="margin-top:12px;" onclick="closeRules()">明白，關閉說明</button>
   </div>
 </div>
 <div id="cannon-layer" class="cannon-layer hidden" onclick="skipCannonNow()">
@@ -503,6 +503,83 @@ function openFullLogs() {
 }
 function closeFullLogs() { document.getElementById('logs-modal').classList.add('hidden'); }
 
+const initialUrlParams = new URLSearchParams(window.location.search);
+let pendingInviteRoom = initialUrlParams.get('room') || '';
+if (!/^\d{4}$/.test(pendingInviteRoom)) pendingInviteRoom = '';
+
+const isIOSDevice = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandaloneApp = (window.navigator.standalone === true) || window.matchMedia('(display-mode: standalone)').matches;
+
+function showIosPwaGuideIfNeeded() {
+  if (isIOSDevice && !isStandaloneApp && !/micromessenger/i.test(navigator.userAgent)) {
+    const baseDir = window.location.pathname.replace(/[^/]*$/, '');
+    window.history.replaceState({}, '', baseDir + 'index.html');
+    document.title = '以李會友 遊戲平台';
+    const metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (metaTitle) metaTitle.setAttribute('content', '以李會友');
+    document.getElementById('ios-pwa-modal').classList.remove('hidden');
+  }
+}
+
+function dismissIosPwaModal() {
+  document.getElementById('ios-pwa-modal').classList.add('hidden');
+  const baseDir = window.location.pathname.replace(/[^/]*$/, '');
+  window.history.replaceState({}, '', baseDir + 'poker5.html');
+  document.title = '以李會友 Poker5';
+  const metaTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+  if (metaTitle) metaTitle.setAttribute('content', '以李會友 Poker5');
+  tryAutoJoinInvitedRoom();
+}
+
+function goPlatformHome() {
+  if (isHost && client && client.connected && roomCode) {
+    client.publish(TOPIC_PREFIX + 'lobby/' + roomCode, JSON.stringify({ closed: true }));
+  }
+  setTimeout(() => { window.location.assign('index.html'); }, 80);
+}
+
+let autoJoinCheckTimer = null;
+function tryAutoJoinInvitedRoom() {
+  if (!pendingInviteRoom || roomCode || state) return;
+  const code = pendingInviteRoom;
+  document.getElementById('room-id-input').value = code;
+  document.getElementById('conn-status').innerText = '正在自動連入房間 ' + code + '...';
+
+  let attempts = 0;
+  clearInterval(autoJoinCheckTimer);
+  autoJoinCheckTimer = setInterval(() => {
+    if (roomCode || state || !pendingInviteRoom) {
+      clearInterval(autoJoinCheckTimer);
+      return;
+    }
+    attempts++;
+    const rInfo = activeRooms['poker5_' + code];
+    if (rInfo) {
+      clearInterval(autoJoinCheckTimer);
+      pendingInviteRoom = '';
+      if (!rInfo.hasPwd) {
+        document.getElementById('join-pwd-input').value = '';
+        joinRoom();
+      } else {
+        const inputPwd = prompt('🔒 房間 ' + code + ' 需要 4 位數字密碼，請輸入密碼：');
+        if (inputPwd !== null && inputPwd.trim() !== '') {
+          document.getElementById('join-pwd-input').value = inputPwd.trim();
+          joinRoom();
+        } else {
+          document.getElementById('join-pwd-input').focus();
+          document.getElementById('conn-status').innerText = '請輸入房間 ' + code + ' 的 4 位數字密碼後按「加入房間」';
+        }
+      }
+      return;
+    }
+    if (attempts >= 8) {
+      clearInterval(autoJoinCheckTimer);
+      pendingInviteRoom = '';
+      joinRoom();
+    }
+  }, 350);
+}
+
 function initLobby() {
   if (typeof mqtt === 'undefined') { setTimeout(initLobby, 200); return; }
   const brokerUrl = 'wss://broker.' + 'emqx.io:8084/mqtt';
@@ -515,12 +592,12 @@ function initLobby() {
     document.getElementById('conn-status').innerText = '已連上全平台遊戲大廳';
     client.subscribe(TOPIC_PREFIX + 'lobby/+');
     client.subscribe('touwongmacau/tank/lobby/+');
-    const urlParams = new URLSearchParams(window.location.search);
-    const inviteRoom = urlParams.get('room');
-    if (inviteRoom && /^\d{4}$/.test(inviteRoom) && !roomCode && !state) {
-      document.getElementById('room-id-input').value = inviteRoom;
-      window.history.replaceState({}, '', window.location.pathname);
-      joinRoom();
+    if (pendingInviteRoom && !roomCode && !state) {
+      const baseDir = window.location.pathname.replace(/[^/]*$/, '');
+      if (document.getElementById('ios-pwa-modal').classList.contains('hidden')) {
+        window.history.replaceState({}, '', baseDir + 'poker5.html');
+      }
+      tryAutoJoinInvitedRoom();
       return;
     }
     if (isHost && state) {
@@ -551,6 +628,7 @@ function initLobby() {
         if (data.targetId && data.targetId !== myId) return;
         if (data.type === 'ERR') {
           clearInterval(joinRetryTimer);
+          roomCode = '';
           alert(data.msg);
           document.getElementById('conn-status').innerText = data.msg;
           client.unsubscribe(TOPIC_PREFIX + 'room/' + roomCode + '/state');
@@ -575,6 +653,7 @@ updateAvatarPreview();
 if (/micromessenger/i.test(navigator.userAgent)) {
   document.getElementById('wx-guide').classList.remove('hidden');
 } else {
+  showIosPwaGuideIfNeeded();
   window.addEventListener('load', initLobby);
 }
 
@@ -597,7 +676,6 @@ setInterval(() => {
     if (stateChanged) broadcastState();
   }
 }, 3000);
-
 function renderRoomList() {
   const listEl = document.getElementById('room-list');
   if (!listEl) return;
@@ -625,7 +703,7 @@ function quickJoin(gameType, code, hasPwd) {
   const rawName = document.getElementById('player-name').value.trim();
   localStorage.setItem('pk5_name', rawName);
   if (gameType === 'tank') {
-    location.href = 'tank.html?room=' + code;
+    window.location.assign('tank.html?room=' + code);
     return;
   }
   document.getElementById('room-id-input').value = code;
@@ -757,85 +835,38 @@ function joinRoom() {
   if (!client || !client.connected) return alert('正在連接大廳伺服器，請稍等兩秒再試！');
   const name = document.getElementById('player-name').value.trim();
   localStorage.setItem('pk5_name', name);
-  roomCode = document.getElementById('room-id-input').value.trim();
+  const targetCode = document.getElementById('room-id-input').value.trim();
   const pwd = document.getElementById('join-pwd-input').value.trim();
-  if (roomCode.length !== 4) return alert('請輸入 4 位數房號');
-  document.getElementById('conn-status').innerText = '正在連線至房間 ' + roomCode + '（房主忙緊，請等等！將於房主返回後自動進入）...';
+  if (targetCode.length !== 4) return alert('請輸入 4 位數房號');
+  roomCode = targetCode;
+  document.getElementById('conn-status').innerText = '正在連線至房間 ' + roomCode + '（若房主正忙，返回後將自動進入）...';
 
+  let retryCount = 0;
   const sendJoinPacket = () => {
-    if (!state && client && client.connected) {
+    if (state || !roomCode) {
+      clearInterval(joinRetryTimer);
+      return;
+    }
+    retryCount++;
+    if (retryCount > 15) {
+      clearInterval(joinRetryTimer);
+      client.unsubscribe(TOPIC_PREFIX + 'room/' + roomCode + '/state');
+      roomCode = '';
+      document.getElementById('conn-status').innerText = '❌ 找不到房間 ' + targetCode + ' 或房主已關閉房間';
+      return;
+    }
+    if (client && client.connected) {
       client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/act', JSON.stringify({ senderId: myId, action: { type: 'JOIN', name, pwd, avatar: myAvatar } }));
     }
   };
 
   client.subscribe(TOPIC_PREFIX + 'room/' + roomCode + '/state', sendJoinPacket);
   clearInterval(joinRetryTimer);
-  joinRetryTimer = setInterval(sendJoinPacket, 2000);
+  joinRetryTimer = setInterval(sendJoinPacket, 1500);
 
   clearInterval(pingTimer);
   pingTimer = setInterval(() => { if (!isHost && state) sendAction({ type: 'PING' }); }, 4000);
 }
-
-function leaveRoom() {
-  clearInterval(joinRetryTimer);
-  clearInterval(pingTimer);
-  clearInterval(hbTimer);
-  clearTimeout(aiTimer);
-  if (!state) { location.reload(); return; }
-  if (isHost) {
-    const humanOthers = state.players.filter(p => !p.isAI && p.id !== myId);
-    if (humanOthers.length > 0) {
-      const nextHost = humanOthers[0];
-      state.hostId = nextHost.id;
-      nextHost.ready = true;
-      state.players = state.players.filter(p => p.id !== myId);
-      state.spectators = state.spectators.filter(s => s.id !== myId);
-      if (state.turnId === myId) {
-        const validLast = state.players.find(p => p.id === state.lastPenalizedId);
-        state.turnId = validLast ? validLast.id : nextHost.id;
-      }
-      broadcastState();
-    } else {
-      client.publish(TOPIC_PREFIX + 'lobby/' + roomCode, JSON.stringify({ closed: true }));
-    }
-  } else {
-    sendAction({ type: 'LEAVE' });
-  }
-  setTimeout(() => location.reload(), 150);
-}
-
-function sendAction(action) {
-  if (isHost) handleClientAction(myId, action);
-  else if (client) client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/act', JSON.stringify({ senderId: myId, action }));
-}
-
-function broadcastState() {
-  render();
-  publishLobby();
-  if (!client) return;
-  const allIds = [...state.players.filter(p => !p.isAI).map(p => p.id), ...state.spectators.map(s => s.id)];
-  allIds.forEach(uid => {
-    if (uid === myId) return;
-    const safeState = JSON.parse(JSON.stringify(state));
-    safeState.deck = [];
-    safeState.players.forEach(p => {
-      if (p.id !== uid && safeState.phase !== 'gameover') {
-        p.cards = p.cards.map(card => card.public ? card : { hidden: true });
-      }
-    });
-    client.publish(TOPIC_PREFIX + 'room/' + roomCode + '/state', JSON.stringify({ type: 'STATE', targetId: uid, state: safeState }));
-  });
-}
-
-function showWaiting() {
-  document.getElementById('lobby-view').classList.add('hidden');
-  document.getElementById('waiting-view').classList.remove('hidden');
-  document.getElementById('display-room-id').innerText = roomCode;
-  document.getElementById('display-room-pwd').innerText = state.pwd ? '(密碼: ' + state.pwd + ')' : '(免密碼)';
-  render();
-}
-
-
 function getRestartControllerId() {
   if (!state || state.players.length === 0) return state.hostId;
   const humans = state.players.filter(p => !p.isAI);
